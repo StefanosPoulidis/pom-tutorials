@@ -65,5 +65,5 @@ test('public pages preserve MBA auth and load only the scoped exercise snapshot'
  assert.match(fs.readFileSync(path.join(base,'js/app.js'),'utf8'),/sessionCards \+ phdCard \+ gameCard/);
 });
 test('local assets and document links in both public pages resolve',()=>{
- for(const name of ['index.html','present.html']){const file=path.join(base,'phd-newsvendor',name),html=fs.readFileSync(file,'utf8');for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){if(/^(https?:|#|mailto:)/.test(m[1]))continue;const rel=decodeURI(m[1].split('#')[0]);assert.ok(fs.existsSync(path.resolve(path.dirname(file),rel)),m[1]);}}
+ for(const name of ['index.html','present.html']){const file=path.join(base,'phd-newsvendor',name),html=fs.readFileSync(file,'utf8');for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){if(/^(https?:|#|mailto:)/.test(m[1]))continue;const rel=decodeURI(m[1].split(/[?#]/)[0]);assert.ok(fs.existsSync(path.resolve(path.dirname(file),rel)),m[1]);}}
 });
