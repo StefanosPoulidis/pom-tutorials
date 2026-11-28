@@ -119,7 +119,16 @@ function renderDashboard() {
       </div>
     </a>`;
 
-  grid.innerHTML = sessionCards + gameCard;
+  const phdCard = `
+    <a class="card" href="phd-newsvendor/">
+      <div class="card-header">
+        <div class="card-number card-phd-mark">PhD</div>
+        <div class="card-header-text"><h3>PhD Session</h3><div class="card-topic">Newsvendor &amp; Human Decision-Making</div></div>
+      </div>
+      <div class="card-body"><p>Combine the Matt Herron and Banking Crisis exercises from Sessions 3 and 4, derive the critical ratio, and discuss behavioral decisions and AI advice.</p></div>
+      <div class="card-footer"><span class="badge badge-available">Extra session</span><span>About 60 minutes</span></div>
+    </a>`;
+  grid.innerHTML = sessionCards + phdCard + gameCard;
 }
 
 // ─── Render: Session Page ───
@@ -365,6 +374,7 @@ function renderNav() {
     html += `<li><a href="${href}" class="${active}" data-session="${s.number}"${style}${current}${disabled}>S${s.number}</a></li>`;
   });
   html += `<li><a href="newsvendor-game.html" class="${isGame ? "active" : ""}"${isGame ? ' aria-current="page"' : ""}>Game</a></li>`;
+  html += '<li><a href="phd-newsvendor/">PhD</a></li>';
   navLinks.innerHTML = html;
 }
 

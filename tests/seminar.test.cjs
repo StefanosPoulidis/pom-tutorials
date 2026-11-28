@@ -1,66 +1,69 @@
-const {test} = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const base = path.join(__dirname,'..');
-const M = require('../phd-newsvendor/model.js');
-const near = (a,b,tolerance=1e-4) => assert.ok(Math.abs(a-b)<tolerance,`${a} differs from ${b}`);
-
-test('expected profits agree with independent state enumeration and all feasible integer orders', () => {
-  [140,236,288,296,260].forEach((value,i) => near(M.expected((i+1)*20),value));
-  for(let q=0;q<=140;q++) {
-    const independent = [20,40,60,80,100].map(d => d>=q ? 7*q : 12*d+(q-d)-5*q).reduce((a,b)=>a+b)/5;
-    near(M.expected(q),independent);
-    assert.ok(M.expected(q)<=M.expected(80));
-  }
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const base=path.join(__dirname,'..'),M=require('../phd-newsvendor/model.js');
+const near=(a,b,t=1e-4)=>assert.ok(Math.abs(a-b)<t,`${a} differs from ${b}`);
+function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,chapters:PHD_CHAPTERS,source:PHD_SOURCE,solutions:PHD_SOLUTIONS})',c);}
+test('exercise contexts and all questions are copied from original Sessions 3 and 4',()=>{
+ execFileSync(process.execPath,[path.join(base,'scripts/build-phd-source.cjs'),'--check']);
+ const c=course();assert.equal(c.source.cases.length,5);
+ assert.deepEqual(Array.from(c.source.cases,x=>x.questions.length),[3,2,2,4,3]);
 });
-test('normal CDF and quantiles agree with reference values', () => {
-  near(M.cdf(0),.5,1e-8);
-  near(M.cdf(1.95996398454),.975,1e-7);
-  near(M.quantile(.975),1.95996398454,2e-6);
-  near(M.quantile(7/11),.3487556955,2e-6);
-  assert.throws(()=>M.quantile(0),RangeError);
+test('Matt Herron payoff enumeration and optimum agree across all integer orders',()=>{
+ const expected=[5000,9300,10800,9500];[100,200,300,400].forEach((q,i)=>near(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,expected[i]));
+ for(let q=0;q<=500;q++){
+  const independent=[100,200,300,400].reduce((a,d,i)=>a+[.1,.4,.4,.1][i]*(d>=q?50*q:70*d-20*q),0);
+  near(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,independent);
+  assert.ok(independent<=10800+1e-8);
+ }
+ near(M.discrete(300,M.mattDemand,M.mattProb,110,60,40).service,.9);
 });
-test('expected normal performance matches numerical quadrature of the payoff', () => {
-  const result=M.normal(107);
-  let integral=0;
-  const step=.001;
-  for(let d=-80;d<280;d+=step) {
-    const midpoint=d+step/2;
-    const density=Math.exp(-.5*((midpoint-100)/20)**2)/(20*Math.sqrt(2*Math.PI));
-    integral+=M.profit(107,midpoint)*density*step;
-  }
-  near(result.profit,integral,2e-5);
-  near(result.sales+result.shortage,100);
-  near(result.sales+result.leftover,107);
-  near(result.profit,617.4113,.002);
+test('normal quantities match independently calculated Python NormalDist reference values',()=>{
+ near(M.quantile(.95),1.6448536269514722,2e-6);
+ const a=M.optimalNormal(250,Math.sqrt(6500),5/7,110,60,40);
+ near(a.q,295.6282527476866,.0001);near(a.shortage,14.367415881355345,.0001);near(a.profit,10581.715833351394,.002);
+ assert.ok(M.normal(296,250,Math.sqrt(6500),110,60,40).profit>M.normal(295,250,Math.sqrt(6500),110,60,40).profit);
+ near(M.loss(-.32),.5791955932641641,1e-7);
+ assert.throws(()=>M.quantile(0),RangeError);
 });
-test('unlimited recourse optimum matches independent grid search', () => {
-  const q=100+20*M.quantile(3/7);
-  const best=M.normal(q,100,20,12,5,1,8);
-  near(q,96.3998,.002);
-  near(best.profit,645.0457147266,1e-4);
-  for(let candidate=80;candidate<115;candidate+=.01) assert.ok(M.normal(candidate,100,20,12,5,1,8).profit<=best.profit+1e-6);
+test('normal payoff agrees with independent numerical quadrature',()=>{
+ let total=0;const step=.005,q=296,sd=Math.sqrt(6500);
+ for(let d=-400;d<900;d+=step){const x=d+step/2;const density=Math.exp(-.5*((x-250)/sd)**2)/(sd*Math.sqrt(2*Math.PI));total+=M.profit(q,x,110,60,40)*density*step;}
+ near(M.normal(q,250,sd,110,60,40).profit,total,.003);
 });
-test('17 core slides total 50 minutes, separate discussion and optional Q&A total 10 and 30', () => {
-  const context = vm.createContext({});
-  vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor/slides.js'),'utf8')+';globalThis.slides=PHD_SLIDES;',context);
-  const slides=context.slides;
-  const core=slides.filter(s=>!s.group);
-  assert.equal(core.length,17);
-  assert.equal(core.reduce((sum,s)=>sum+s.minutes,0),50);
-  assert.equal(slides.filter(s=>s.group==='discussion').reduce((sum,s)=>sum+s.minutes,0),10);
-  assert.equal(slides.filter(s=>s.group==='qa').length,7);
-  assert.equal(slides.filter(s=>s.group==='qa').reduce((sum,s)=>sum+s.minutes,0),30);
-  assert.equal(new Set(slides.map(s=>s.id)).size,slides.length);
+test('banking optimum, pooling benefit and service target match independent values',()=>{
+ const a=M.banking(),b=M.banking(600,100*Math.SQRT2);
+ near(a.q,268.1360636035625,.0001);near(a.cost,90.16780969228383,.0001);
+ near(b.cost,171.45052217832188,.0001);near(2*a.cost-b.cost,8.88509720624578,.0002);
+ near(300+100*M.quantile(.95),464.48536269514716,.0001);
+ // Independent local grid search of expected financing cost.
+ for(let q=250;q<=285;q+=.05){const cost=.25*q+.4*M.normal(q,300,100).shortage;assert.ok(cost>=a.cost-1e-6);}
 });
-test('public document loads shared presentation engine but no protected MBA data or authentication configuration', () => {
-  const html=fs.readFileSync(path.join(base,'phd-newsvendor/index.html'),'utf8');
-  assert.match(html,/\.\.\/js\/presenter\.js/);
-  assert.doesNotMatch(html,/js\/(content|config|app)\.js|assets\/session|type="password"/);
-  const adapter=fs.readFileSync(path.join(base,'phd-newsvendor/seminar.js'),'utf8');
-  assert.doesNotMatch(adapter,/sessionStorage\.|localStorage\.|fetch\(|XMLHttpRequest|sendBeacon/);
-  const slides=fs.readFileSync(path.join(base,'phd-newsvendor/slides.js'),'utf8');
-  assert.doesNotMatch(slides,/assets\/session|\.pdf["']/);
+test('optional case values use the original inputs with unrounded quantiles',()=>{
+ const e=M.discrete(300,M.eloiseDemand,M.eloiseProb,4,1.8,1);near(e.profit,487.5);near(e.mean,252.5);
+ const a=M.optimalNormal(252.5,73.3,2.2/3,4,1.8,1);near(a.q,298.16045551129946,.0001);near(a.profit,483.2439445427443,.001);
+ assert.ok(M.normal(298,252.5,73.3,4,1.8,1).profit>M.normal(299,252.5,73.3,4,1.8,1).profit);
+ near(M.optimalNormal(600,200,1/3,9000,6000,0).profit,1145520.4055844275,.25);
+});
+test('core takes 45 minutes; every chapter matches the actual slides; extra cases are separate',()=>{
+ const c=course();assert.equal(c.slides.length,20);assert.equal(c.slides.reduce((a,s)=>a+s.minutes,0),45);
+ assert.equal(c.extra.length,6);
+ for(let i=0;i<c.chapters.length;i++){const x=c.chapters[i],start=c.slides.findIndex(s=>s.id===x.start),end=i+1<c.chapters.length?c.slides.findIndex(s=>s.id===c.chapters[i+1].start):c.slides.length-1;assert.equal(c.slides.slice(start,end).reduce((a,s)=>a+s.minutes,0),x.minutes);}
+ const ids=[...c.slides,...c.extra].map(s=>s.id);assert.equal(new Set(ids).size,ids.length);
+ assert.equal(c.extra.reduce((a,s)=>a+s.minutes,0),0);
+});
+test('all authored formulas render with KaTeX',()=>{
+ const katex=require('../vendor/katex/katex.min.js'),c=course();
+ const html=[...c.slides,...c.extra].map(s=>s.content).concat(Object.values(c.solutions).flat()).join('\n');
+ let count=0;for(const m of html.matchAll(/\\\(([\s\S]*?)\\\)/g)){katex.renderToString(m[1],{throwOnError:true});count++;}assert.ok(count>30);
+});
+test('public pages preserve MBA auth and load only the scoped exercise snapshot',()=>{
+ for(const file of ['index.html','present.html']){const html=fs.readFileSync(path.join(base,'phd-newsvendor',file),'utf8');assert.doesNotMatch(html,/js\/(config|content|app)\.js|type="password"/);assert.match(html,/source\.js/);}
+ const adapter=fs.readFileSync(path.join(base,'phd-newsvendor/seminar.js'),'utf8');assert.doesNotMatch(adapter,/sessionStorage\.|localStorage\.|fetch\(|XMLHttpRequest|sendBeacon/);
+ assert.match(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="phd-newsvendor\/"/);
+ assert.match(fs.readFileSync(path.join(base,'js/app.js'),'utf8'),/sessionCards \+ phdCard \+ gameCard/);
+});
+test('local assets and document links in both public pages resolve',()=>{
+ for(const name of ['index.html','present.html']){const file=path.join(base,'phd-newsvendor',name),html=fs.readFileSync(file,'utf8');for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){if(/^(https?:|#|mailto:)/.test(m[1]))continue;const rel=decodeURI(m[1].split('#')[0]);assert.ok(fs.existsSync(path.resolve(path.dirname(file),rel)),m[1]);}}
 });

@@ -1685,3 +1685,8 @@ a.card:hover {
     transition-duration: .01ms !important;
   }
 }
+
+/* Extra public PhD session entry points. */
+.gate-phd-link { display:block; margin-top:1.25rem; padding:1rem; border:1px solid #187e81; border-radius:8px; color:#005f64; font-weight:650; font-size:1rem; line-height:1.5; text-decoration:none; }
+.gate-phd-link:hover { background:#e5f4f1; }
+.card-phd-mark { font-size:1.1rem; }

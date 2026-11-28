@@ -1,160 +1,109 @@
-/* Original public teaching material, adapted from the concepts in MBA Sessions
- * 3–4. No MBA case text, PDFs, exam questions, figures, or solutions are loaded. */
-const PHD_SOURCES = {
-  sc: '<a href="https://doi.org/10.1287/mnsc.46.3.404.12070" target="_blank" rel="noopener">Schweitzer and Cachon (2000)</a>',
-  chess: '<a href="https://knowledge.insead.edu/operations/should-ai-nudge-you-or-tell-you-what-do" target="_blank" rel="noopener">Poulidis, Ge, Bastani and Bastani · INSEAD Knowledge</a>'
+/* PhD Session: source cases from Sessions 3–4, checked solutions, small PhD additions. */
+'use strict';
+const M = SeminarModel;
+const n = (x,d=2) => x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const math = s => `<div class="formula-box">${s}</div>`;
+const prompt = s => `<div class="slide-question">${s}</div>`;
+const reveal = (label,body) => `<details class="solution-reveal"><summary>${label}</summary><div class="solution-content">${body}</div></details>`;
+const table = (heads,rows) => `<div class="table-scroll"><table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const caseById = id => PHD_SOURCE.cases.find(c=>c.id===id);
+const sourceLabel = id => {const c=caseById(id);return `Session ${c.session} · ${c.title}`;};
+const caseContext = id => {
+  let text=caseById(id).context;
+  if(id==='banking') text=text.replace('Expected redemptions follow ', '').replace('D ~ N($300M, $100M²)','Redemptions are normal with mean $300M and standard deviation $100M. All quantities below are in $M.');
+  return text;
 };
-const PHD_SLIDES = [
-  {
-    id:'opening', type:'title', section:'Opening', minutes:1,
-    title:'The Newsvendor Model and Human Decision-Making',
-    subtitle:'Stefanos Poulidis · NUS ISEM campus visit',
-    content:`<p class="eyebrow">PhD teaching seminar</p><p class="lede">How much should a manager commit before demand is known?<br>How can we help a person make that decision?</p><div class="route"><span>Make a decision</span><span>Derive a benchmark</span><span>Study human behavior</span></div><p class="small">50 minutes of teaching · 10 minutes of discussion<br>Optional appendix for the subsequent 30-minute Q&A</p>`,
-    notes:'Set the contract. By the end, students should derive the optimal order, evaluate its expected performance, and distinguish a behavioral regularity from evidence about its mechanism. Use G or the slide counter to navigate. Enable the appendix only for the later Q&A.'
-  },
-  {
-    id:'order', type:'concept', section:'Make a decision', minutes:3,
-    title:'You have one chance to order',
-    content:`<div class="two-col"><div><p>You sell lunch boxes at a one-day campus event.</p><div class="metrics"><div class="metric"><strong>$12</strong><span>Selling price p</span></div><div class="metric"><strong>$5</strong><span>Unit cost c</span></div><div class="metric"><strong>$1</strong><span>Salvage value v</span></div></div><p>Demand is equally likely to be <strong>20, 40, 60, 80, or 100</strong> boxes. Unsatisfied demand is lost.</p></div><div class="panel"><h3>Choose before seeing demand</h3><p>How many boxes will you order?</p><form id="order-form" class="decision-form"><label for="order-q">Order quantity Q<input id="order-q" type="number" min="0" max="140" step="1" value="60" required></label><button class="action" type="submit" id="commit-order">Commit order</button></form><div id="order-result" class="result" role="status"></div><p class="small">One illustrative random draw in your browser. No response is sent or collected.</p></div></div><p class="takeaway">Take 30 seconds individually, then explain your choice to a neighbor.</p>`,
-    notes:'Pause before the calculation. Ask for several quantities and reasons, without labeling any choice wrong. Enter one audience choice. Commit generates one demand draw, held fixed when returning to this slide. The input permits 0–140 whole boxes; the economic optimum lies within this range.'
-  },
-  {
-    id:'debrief', type:'concept', section:'Make a decision', minutes:3,
-    title:'A good outcome and a good decision differ',
-    content:`<p class="lede">One realization cannot tell us whether an ordering policy is good.</p><div id="decision-recap" class="panel"></div><p>We can compare policies using their profit <strong>averaged over every possible demand</strong>.</p><button type="button" id="reveal-benchmark" class="action">Reveal the expected-profit comparison</button><div id="benchmark-result" class="result" role="status"></div><p class="takeaway">Evaluate the choice using information available when it was made.</p>`,
-    notes:'First ask whether the observed profit is evidence of skill. Reveal the comparison only after discussing uncertainty. The mean-demand order earns $288 in expectation; Q=80 earns $296. A small expected-profit difference can coexist with a visible quantity difference. These are teaching calculations, not participant data.'
-  },
-  {
-    id:'assumptions', type:'concept', section:'Build the model', minutes:2,
-    title:'What makes this a newsvendor problem?',
-    content:`<div class="timeline"><span><strong>1. Commit Q</strong><br>Pay c per unit</span><span><strong>2. Observe D</strong><br>Demand becomes known</span><span><strong>3. Sell and salvage</strong><br>Sales at p; leftovers at v</span></div><ul><li>A single selling period and a known demand distribution.</li><li>One order before demand; no replenishment in the base model.</li><li>Fixed prices with p &gt; c &gt; v, no fixed ordering cost or capacity constraint.</li><li>Lost sales and a risk-neutral manager maximizing expected profit.</li></ul><p class="small">Q ≥ 0. The lunch-box activity uses integer units; the continuous model treats quantity as divisible.</p>`,
-    notes:'Ask which assumption breaks for a hospital, a fashion retailer, or cloud capacity. Known distribution separates decision quality from forecasting. Fixed prices remove demand response to price. Risk neutrality is a benchmark to examine, not a claim about all managers.'
-  },
-  {
-    id:'payoffs', type:'formula', section:'Build the model', minutes:3,
-    title:'The cost of being one unit wrong',
-    content:String.raw`<div class="formula-box">\[\pi(Q,D)=p\min(Q,D)+v(Q-D)^+-cQ\]</div><p class="small">Here x<sup>+</sup> = max(x, 0). All payoffs are dollars per selling period.</p><div class="two-col"><div class="panel"><h3>Underage cost</h3><p>An additional box would have sold.</p><p>\(C_u=p-c=12-5=7\)</p></div><div class="panel"><h3>Overage cost</h3><p>An additional box remains unsold.</p><p>\(C_o=c-v=5-1=4\)</p></div></div><p class="takeaway">The order should balance the two marginal consequences.</p>`,
-    notes:'Construct costs from counterfactual payoffs. Underage loses the contribution margin, not the selling price. Overage is net of salvage. Ask students to derive each expression before revealing the numerical substitution.'
-  },
-  {
-    id:'marginal', type:'formula', section:'Derive the benchmark', minutes:3,
-    title:'Should we add one more box?',
-    content:String.raw`<p>For integer demand, compare ordering Q+1 with ordering Q.</p><div class="two-col"><div class="panel"><h3>If D ≥ Q+1</h3><p>The extra unit sells.<br>Gain = C<sub>u</sub>, probability = 1−F(Q).</p></div><div class="panel"><h3>If D ≤ Q</h3><p>The extra unit is salvaged.<br>Loss = C<sub>o</sub>, probability = F(Q).</p></div></div><div class="formula-box">\[\mathbb E[\pi(Q+1,D)-\pi(Q,D)] = C_u[1-F(Q)]-C_oF(Q)\]</div><p>Stop adding units when this expected gain first becomes nonpositive.</p>`,
-    notes:'Define F(Q)=P(D≤Q). In an integer model there is no event between Q and Q+1. Rearrange the inequality aloud. At exact equality, adjacent orders can tie; the smallest crossing is one optimal choice. The lunch-box support has gaps, but the same marginal formula applies at each integer quantity.'
-  },
-  {
-    id:'critical-ratio', type:'formula', section:'Derive the benchmark', minutes:3,
-    title:'The critical ratio selects a quantile',
-    content:String.raw`<p>For continuous demand with CDF F and density f,</p><div class="formula-box">\[\frac{d\,\mathbb E[\pi(Q,D)]}{dQ}=C_u[1-F(Q)]-C_oF(Q)\]\[F(Q^*)=\frac{C_u}{C_u+C_o}=\frac{p-c}{p-v}\]</div><p>The derivative decreases with Q because \(\pi''_{\mathrm{expected}}(Q)=-(C_u+C_o)f(Q)\leq0\).</p><p class="takeaway">A larger underage cost raises the target quantile. A larger overage cost lowers it.</p><p class="small">Use the generalized inverse F<sup>−1</sup>(CR), with the nonnegative quantity constraint. The interior equality applies when the quantile is feasible.</p>`,
-    notes:'Link the continuous derivative to the previous extra-unit comparison. Concavity makes the first-order condition sufficient. Strictly positive density at the crossing gives a unique interior optimum; concavity alone does not. A quantile is not generally the mean.'
-  },
-  {
-    id:'discrete', type:'table', section:'Use the benchmark', minutes:3,
-    title:'Discrete demand crosses the threshold',
-    content:String.raw`<p>Our critical ratio is \(7/(7+4)=0.6364\). Choose the smallest Q with F(Q) ≥ CR.</p><table class="compact-table"><thead><tr><th scope="col">Q (boxes)</th><th scope="col">P(D=Q)</th><th scope="col">F(Q)</th><th scope="col">Expected profit</th></tr></thead><tbody><tr><td>20</td><td>0.20</td><td>0.20</td><td>$140</td></tr><tr><td>40</td><td>0.20</td><td>0.40</td><td>$236</td></tr><tr><td>60</td><td>0.20</td><td>0.60</td><td>$288</td></tr><tr class="highlight"><td><strong>80</strong></td><td>0.20</td><td><strong>0.80</strong></td><td><strong>$296</strong></td></tr><tr><td>100</td><td>0.20</td><td>1.00</td><td>$260</td></tr></tbody></table><p class="takeaway">F(60) is below the target. F(80) is the first crossing, so Q* = 80.</p><p class="small">The target is 0.6364; the achieved no-stockout probability here is 0.80.</p>`,
-    notes:'Let a student identify the row. We do not interpolate a nonexistent probability mass to claim a 63.64% achieved service level. This rule concerns unconstrained unit ordering; pack-size or capacity constraints require comparing feasible quantities. Exact equality at a CDF step may yield multiple optima.'
-  },
-  {
-    id:'normal', type:'formula', section:'Use the benchmark', minutes:3,
-    title:'Normal demand turns a quantile into an order',
-    content:String.raw`<p>Baseline example · a larger event has \(D\sim N(100,20^2)\), retaining p=12, c=5, v=1.</p><div class="formula-box">\[Q^*=\mu+\sigma\Phi^{-1}(CR)\approx100+20(0.349)=106.98\]</div><div class="two-col"><div><label for="normal-sigma">Demand standard deviation σ <output id="sigma-label">20</output><input id="normal-sigma" type="range" min="8" max="35" value="20" step="1"></label><label for="normal-price">Selling price p ($)<input id="normal-price" type="number" min="6" max="20" value="12" step="1"></label><p class="small">μ=100, c=5, v=1 remain fixed. Explore one change at a time.</p></div><div id="normal-output" class="panel" aria-live="polite"></div></div><p class="small">Φ is the standard normal CDF. We use an untruncated normal approximation; at σ=20, P(D&lt;0)≈0.00000029.</p>`,
-    notes:'Ask for a prediction before moving σ or price. For CR above one-half, more uncertainty raises Q; below one-half it lowers Q. Distinguish this illustrative normal distribution from the discrete demand in the opening activity. For indivisible boxes, compare the two neighboring integers (107 wins here). At large σ, inspect the normal approximation’s negative tail.'
-  },
-  {
-    id:'performance', type:'formula', section:'Evaluate performance', minutes:3,
-    title:'An optimal order can still leave shortages',
-    content:String.raw`<p>For Q=107, μ=100 and σ=20, let z=(Q−μ)/σ=0.35.</p><div class="formula-box">\[L(z)=\phi(z)-z[1-\Phi(z)]\qquad \mathbb E[(D-Q)^+]=\sigma L(z)\]</div><div class="metrics"><div class="metric"><strong>4.96</strong><span>Expected lost sales</span></div><div class="metric"><strong>95.04</strong><span>Expected sales</span></div><div class="metric"><strong>11.96</strong><span>Expected leftovers</span></div><div class="metric"><strong>$617.41</strong><span>Expected profit</span></div></div><p>Expected sales = μ − expected lost sales.<br>Expected leftovers = Q − expected sales.</p><p class="takeaway">No-stockout probability ≈ 63.68%. Expected fraction of demand filled ≈ 95.04%. These answer different questions.</p>`,
-    hints:[{label:'Profit calculation',icon:'=',content:String.raw`<p>\(\mathbb E[\pi]=p\mathbb E[\text{sales}]+v\mathbb E[\text{leftovers}]-cQ\).</p><p>Use unrounded moments before rounding the final dollar result. φ is the standard normal density. Fill rate here is E[sales]/E[demand], not the expectation of a daily ratio.</p>`}],
-    notes:'Ask what 63.68% describes. It is the probability demand does not exceed inventory, not the percentage of demand filled. Expected lost sales and expected leftovers can both be positive because they occur in different demand states. Values use the rounded implementable order 107, rather than the continuous optimum.'
-  },
-  {
-    id:'reactive', type:'formula', section:'Change the decision', minutes:3,
-    title:'Reactive capacity changes the cost of underage',
-    content:String.raw`<p>An instant backup supplier can fulfill every shortfall at c<sub>r</sub>=$8 per box, after demand is known.</p><div class="two-col"><div class="panel"><h3>Base order</h3><p>Underage means a lost sale.<br>C<sub>u</sub>=12−5=7, C<sub>o</sub>=5−1=4.</p><p>CR=7/11; Q*≈106.98.</p></div><div class="panel"><h3>Order with recourse</h3><p>Underage means paying a premium.<br>C<sub>u</sub>=8−5=3, C<sub>o</sub>=5−1=4.</p><p>CR=3/7; Q*≈96.40.</p></div></div><p class="takeaway">Commit less in advance because the expensive backup covers the upper tail.</p><p class="small">Assume p &gt; c<sub>r</sub> &gt; c &gt; v, unlimited reliable backup, and delivery before customers leave. Expected profit at the new continuous optimum is about $645.05, before any backup reservation fee.</p>`,
-    notes:'Have students name the new counterfactual cost. The expected shortfall is now backup volume rather than unfilled demand. The profit comparison is about $27.63 per event under the normal approximation. A fixed fee must be subtracted; a finite cap changes the marginal analysis. Use appendix A2 for the capped case.'
-  },
-  {
-    id:'behavior', type:'concept', section:'Study human behavior', minutes:4,
-    title:'People often order toward mean demand',
-    content:`<p class="source">${PHD_SOURCES.sc} · <em>Management Science</em> 46(3), 404–420</p><p>With a known demand distribution, average experimental orders were too close to the mean.</p><div class="two-col"><div class="panel"><h3>High-margin product</h3><p>Optimal order above the mean.</p><p><strong>Average orders below the optimum.</strong></p></div><div class="panel"><h3>Low-margin product</h3><p>Optimal order below the mean.</p><p><strong>Average orders above the optimum.</strong></p></div></div><p class="takeaway">The direction of the deviation reverses when the economics reverse.</p><p class="small">This “pull-to-center” pattern concerns average behavior, not every individual. Our lunch-box activity is an illustration, not a replication of the experiment.</p>`,
-    notes:'Contrast a profit-maximizing benchmark with a behavioral regularity. The original experiment used discrete uniform demand 1–300, price 12, salvage zero, and costs 3 or 9 (critical fractiles .75 or .25). Do not present our 7/11 example as their experimental design. Ask what a pure tendency to order too little would predict in the low-margin condition.'
-  },
-  {
-    id:'mechanisms', type:'concept', section:'Study human behavior', minutes:3,
-    title:'A regularity can have several explanations',
-    content:`<div class="two-col"><div class="panel"><h3>Anchor on mean demand</h3><p>Start at the mean and adjust too little for the cost asymmetry.</p><p>Prediction to test<br>Changing the salient starting point shifts orders.</p></div><div class="panel"><h3>Dislike ex-post inventory errors</h3><p>Value matching supply to realized demand, beyond monetary profit.</p><p>Prediction to test<br>Changing the salience of leftovers and stockouts shifts choices.</p></div></div><p class="source">Both are compatible with evidence in ${PHD_SOURCES.sc}; the pull-to-center pattern alone does not uniquely identify a mechanism.</p><p class="takeaway">Repeated choices with feedback do not automatically eliminate the pattern.</p>`,
-    notes:'The paper considered and rejected several alternatives in its design, including specified risk-aversion, risk-seeking, loss-aversion, waste-aversion, stockout-aversion, and underweighting-opportunity-cost accounts. Do not generalize these tests to every possible preference model. Participants with prior coursework also showed deviations, but this does not establish that training cannot help.'
-  },
-  {
-    id:'support', type:'concept', section:'Design decision support', minutes:3,
-    title:'What should the decision aid tell the manager?',
-    content:`<div class="two-col"><div class="panel"><h3>Prescribe an action</h3><p>“Order 80 boxes.”</p><p>Reduces the calculation needed to implement a benchmark.</p></div><div class="panel"><h3>Direct attention</h3><p>“Reconsider your order. An unsatisfied sale costs $7; a leftover costs $4.”</p><p>Makes a consequential trade-off salient while leaving the choice to the manager.</p></div></div><p class="takeaway">Measure assisted performance and what happens when the aid is later removed.</p><p class="small">Proposed interventions for study. Neither approach is established as superior by the calculations or classroom activity.</p>`,
-    notes:'Invite a prediction. Both messages use the same payoff structure but differ in specificity. This is not automatically an information-equivalent comparison. A careful experiment must decide whether the treatment is signal format, information content, or a practical bundle. Do not infer learning from contemporaneous assisted profit.'
-  },
-  {
-    id:'chess', type:'concept', section:'Connect to research', minutes:4,
-    title:'From ordering decisions to action and attention signals',
-    content:`<p>In our chess research, a player makes a move with or without a signal from an AI system.</p><div class="two-col"><div class="panel"><h3>Action signal</h3><p>Reveals the best move.</p><p>The player can implement the suggested action.</p></div><div class="panel"><h3>Attention signal</h3><p>Flags that a clear best move exists, without revealing the move.</p><p>The player must search for that action.</p></div></div><p class="takeaway">A signal can change the current decision and the reasoning the person must do.</p><p class="source">Research connection · ${PHD_SOURCES.chess}</p><p class="small">Testing analogous support in inventory decisions is a proposed extension. The chess evidence does not establish effects on newsvendor choices.</p>`,
-    notes:'Use the actual study definitions. The published INSEAD account describes four coauthors (Stefanos Poulidis, Haosen Ge, Hamsa Bastani, and Osbert Bastani). Keep immediate assistance distinct from later decisions. Do not transfer chess effect sizes, task difficulty, or causal conclusions to inventory. Ask what finding would distinguish copying an answer from understanding a trade-off.'
-  },
-  {
-    id:'research-design', type:'concept', section:'Connect to research', minutes:3,
-    title:'Turn the connection into a testable experiment',
-    content:`<ol><li><strong>Randomize decision support</strong><br>No aid, an ordering recommendation, or a prompt to examine marginal costs.</li><li><strong>Keep the decision environment comparable</strong><br>Same demand distribution, payoff schedule, practice, and feedback protocol.</li><li><strong>Remove support in a later block</strong><br>Use new payoff schedules to test whether decisions transfer.</li></ol><p class="takeaway">Primary outcome proposal · expected-profit loss relative to the appropriate benchmark.</p><p class="small">Also measure order deviations, decision time, and comprehension. Pre-specify hypotheses and distinguish later performance from a direct measure of learning.</p>`,
-    notes:'This is a research proposal, not a report of a completed experiment. Randomize at participant level to reduce contamination. Match task draws across arms or evaluate expected profit analytically. Register the primary outcome, inferential unit, treatment bundle, carryover strategy, and assistance-removal test. A separate no-aid group is needed to interpret changes across time.'
-  },
-  {
-    id:'takeaways', type:'concept', section:'Close the core seminar', minutes:3,
-    title:'Three ideas to carry forward',
-    content:`<div class="panel"><p><strong>The model</strong><br>Balance marginal underage and overage costs to select a demand quantile.</p><p><strong>The behavior</strong><br>Choices can systematically depart from that benchmark. A pattern does not by itself identify its mechanism.</p><p><strong>The design question</strong><br>Decide what help to provide and when to evaluate its effects.</p></div><p class="lede">An optimal policy is a starting point for understanding human decisions and designing useful support.</p><p class="small">Next · 10 minutes of discussion. The optional appendix supports the subsequent 30-minute Q&A.</p>`,
-    notes:'Use retrieval practice. Ask one student for the ratio, one for the pull-to-center comparison, and one for the distinction between action and attention. Revisit the opening choice without judging individuals. Advance to the discussion screen at minute 50.'
-  },
-  {
-    id:'discussion', type:'concept', section:'Discussion', minutes:10, group:'discussion',
-    title:'Discussion',
-    content:`<p class="eyebrow">10 minutes · after the 50-minute core</p><ol><li>Which assumption would you relax first in an application you care about?</li><li>What experiment would separate a mean-demand anchor from a preference for avoiding inventory errors?</li><li>When would you prescribe a quantity, and when would you direct a manager’s attention?</li></ol><p class="takeaway">Choose one question and propose a prediction that could be wrong.</p><p class="small">For the subsequent 30-minute Q&A, enable the appendix below and select a topic with the slide navigator.</p>`,
-    notes:'Allocate roughly three minutes per question and one minute to synthesize. Invite PhD students to suggest a design before offering one. The discussion screen is not one of the 17 core slides. Enable the appendix for the separate subsequent Q&A.'
-  },
-  {
-    id:'appendix-loss', type:'formula', section:'Q&A A1 · Loss formulation', minutes:5, group:'qa',
-    title:'A1 · Why minimizing mismatch costs works',
-    content:String.raw`<p>Relative to matching every realized unit of demand exactly,</p><div class="formula-box">\[\pi(Q,D)=(p-c)D-C_u(D-Q)^+-C_o(Q-D)^+\]</div><p>The first term does not depend on Q.</p><div class="formula-box">\[\min_{Q\geq0}\; C_u\,\mathbb E[(D-Q)^+]+C_o\,\mathbb E[(Q-D)^+]\]</div><p>For a distribution with atoms, the optimum satisfies</p><div class="formula-box">\[F(Q^{*-})\leq CR\leq F(Q^*)\]</div><p class="small">Flat portions or exact threshold equality can produce several optimal quantities.</p>`,
-    notes:'Take expectations of the identity and differentiate or use subgradients. For integer decisions, use neighboring expected profits. Explain why mean absolute error implicitly changes the objective when Cu and Co differ.'
-  },
-  {
-    id:'appendix-cap', type:'formula', section:'Q&A A2 · Capped backup', minutes:5, group:'qa',
-    title:'A2 · A backup capacity cap changes the optimum',
-    content:String.raw`<p>Backup covers at most K units at cost c<sub>r</sub>. Let continuous nonnegative demand have CDF F.</p><div class="formula-box">\[\pi=p\min(D,Q+K)+v(Q-D)^+-cQ-c_r\min((D-Q)^+,K)\]</div><p>The expected marginal profit of increasing Q is</p><div class="formula-box">\[(c_r-c)[1-F(Q)]-(c-v)F(Q)\]\[{}+(p-c_r)[1-F(Q+K)]\]</div><p class="takeaway">The final term values rescuing sales beyond the backup cap. A single constant critical ratio generally no longer solves the problem.</p><p class="small">K=0 recovers the base model; unlimited K recovers the premium-based underage cost.</p>`,
-    notes:'Partition demand into D<Q, Q<D<Q+K, and D>Q+K. Marginal payoffs are v−c, cr−c, and p−c respectively. Differentiation at zero-probability boundaries is harmless. The derivative is nonincreasing for p>cr>c>v, so root finding or boundary comparison solves this continuous problem.'
-  },
-  {
-    id:'appendix-forecast', type:'concept', section:'Q&A A3 · Unknown demand', minutes:4, group:'qa',
-    title:'A3 · What if the distribution is estimated?',
-    content:`<p>The known-distribution benchmark separates two sources of error.</p><div class="two-col"><div class="panel"><h3>Forecast error</h3><p>The estimated demand distribution differs from the one generating demand.</p></div><div class="panel"><h3>Decision error</h3><p>The order departs from the optimizer for the distribution the decision-maker has.</p></div></div><p>Estimate a relevant quantile, evaluate on held-out demand, and account for stockout censoring when observed sales hide unmet demand.</p><p class="takeaway">A forecast optimized for squared error need not deliver the quantile needed for the ordering decision.</p>`,
-    notes:'Ask what data identify latent demand. If sales equal min(D,Q), naive quantiles of observed sales can be biased downward. Data-driven or robust optimization needs its own assumptions and out-of-sample evaluation. Do not claim a particular estimator is optimal without those assumptions.'
-  },
-  {
-    id:'appendix-pooling', type:'formula', section:'Q&A A4 · Risk pooling', minutes:4, group:'qa',
-    title:'A4 · Pooling depends on correlation',
-    content:String.raw`<p>For two identical demands with mean μ, standard deviation σ, and correlation ρ,</p><div class="formula-box">\[\mu_{\rm pool}=2\mu,\qquad \sigma_{\rm pool}=\sigma\sqrt{2+2\rho}\]</div><p>If demands are jointly normal with identical unit economics and freely shared inventory,</p><div class="formula-box">\[Q^*_{\rm pool}=2\mu+z^*\sigma\sqrt{2+2\rho}\]</div><p>At ρ=0, standard deviation grows by √2 while mean demand doubles. At ρ=1, this variability benefit disappears.</p><p class="takeaway">Pooling can increase expected profit even when a negative z* makes pooled optimal inventory larger than the sum of separate optimal inventories.</p>`,
-    notes:'This extends the Session 4 risk-pooling concept. Compare optimized expected shortage and leftover costs, not only the inventory difference. Pooling benefit assumes transport, timing, availability, and economics allow shared demand fulfillment. Correlation alone does not imply joint normality.'
-  },
-  {
-    id:'appendix-preferences', type:'concept', section:'Q&A A5 · Preference models', minutes:4, group:'qa',
-    title:'A5 · Whose objective defines a bias?',
-    content:`<p>The expected-profit optimum is a monetary benchmark. A person may also value service reliability, waste reduction, or a reference-dependent payoff.</p><ul><li>State the proposed utility or organizational objective explicitly.</li><li>Derive its predicted orders in both margin conditions.</li><li>Check whether it explains more than the original observation.</li></ul><p class="source">${PHD_SOURCES.sc} test particular alternative accounts; their findings do not rule out every possible preference specification.</p><p class="takeaway">Use additional treatments and predictions to distinguish misunderstanding from a different objective.</p>`,
-    notes:'Do not label every departure irrational. If the organization cares about service or disposal costs, include these payoffs in the normative model. Ask for a preference specification that could be falsified rather than an after-the-fact explanation for any choice.'
-  },
-  {
-    id:'appendix-design', type:'concept', section:'Q&A A6 · Identification', minutes:5, group:'qa',
-    title:'A6 · What would the proposed experiment identify?',
-    content:`<table class="compact-table"><thead><tr><th>Comparison</th><th>Outcome</th><th>Interpretation</th></tr></thead><tbody><tr><td>Randomized aid vs no aid</td><td>Expected profit while assisted</td><td>Effect of the assigned support bundle</td></tr><tr><td>Arms after support removal</td><td>Expected profit on new problems</td><td>Effect on later unaided performance</td></tr><tr><td>Same information, different format</td><td>Orders and comprehension</td><td>Evidence about representation, if other differences are controlled</td></tr></tbody></table><p class="takeaway">Later performance, decision time, and stated reasoning provide different evidence. None alone proves a unique learning mechanism.</p><p class="small">Pre-specify the primary contrast, inference at the randomization unit, attrition handling, and tests of transfer.</p>`,
-    notes:'If recommendations convey an optimal answer and attention prompts do not, call this a practical intervention-bundle comparison. A matched-information design answers a different question. Account for learning across rounds; repeated observations do not increase the number of independently randomized participants.'
-  },
-  {
-    id:'appendix-sources', type:'concept', section:'Q&A A7 · Sources and teaching map', minutes:3, group:'qa',
-    title:'A7 · Sources and teaching map',
-    content:`<p>${PHD_SOURCES.sc}<br><span class="small"><em>Decision Bias in the Newsvendor Problem with a Known Demand Distribution: Experimental Evidence.</em> Management Science 46(3), 404–420. DOI 10.1287/mnsc.46.3.404.12070.</span></p><p>${PHD_SOURCES.chess}<br><span class="small"><em>Should AI Nudge You or Tell You What to Do?</em> Public research account of action and attention signals.</span></p><p class="small">Model sequence adapted from POM MBA Sessions 3–4. All lunch-box examples, calculations, diagrams, and proposed inventory interventions here are newly authored. MBA cases, handouts, and solution files are not included.</p><div class="panel small">Core slides 1–17 · 50 min<br>Discussion screen · 10 min<br>Optional A1–A7 · 30 min of suggested Q&A coverage</div>`,
-    notes:'The Q&A times are a coverage budget, not a requirement to present every appendix in order. Choose topics from questions. This public route uses existing presentation software and mathematical concepts without reproducing protected MBA teaching artifacts.'
-  }
+const matt = M.optimalNormal(250,Math.sqrt(6500),5/7,110,60,40);
+const bank = M.banking(), pooled=M.banking(600,100*Math.SQRT2);
+const serviceQ=300+100*M.quantile(.95);
+const eloiseDiscrete=M.discrete(300,M.eloiseDemand,M.eloiseProb,4,1.8,1);
+const eloise=M.optimalNormal(252.5,73.3,2.2/3,4,1.8,1);
+const electricity=M.optimalNormal(1000000,200000,1.5/2.3);
+const electricityCapital=2.5*1600000+.8*electricity.q;
+const electricityOperating=1.7*electricity.sales+4*electricity.shortage;
+const pipeline=M.optimalNormal(600,600,.5,10000,5000,0);
+const lng=M.optimalNormal(600,200,1/3,9000,6000,0);
+const mattProfitTable=table(['Order Q','D = 100','D = 200','D = 300','D = 400','Expected profit'],[100,200,300,400].map(q=>[q,...M.mattDemand.map(d=>(M.profit(q,d,110,60,40)<0?'−$':'$')+n(Math.abs(M.profit(q,d,110,60,40)),0)),`<strong>$${n(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,0)}</strong>`]));
+const performanceTable=(a,currency)=>table(['Quantity / measure','Value'],[
+  ['Continuous Q*',n(a.q)],['Expected shortage',n(a.shortage)],['Expected sales',n(a.sales)],['Expected leftover',n(a.leftover)],['Expected profit',currency+n(a.profit)]
+]);
+const lossFormula=math(String.raw`\(z=(Q-\mu)/\sigma,\qquad L(z)=\phi(z)-z[1-\Phi(z)]\)<br>\(\mathbb E[(D-Q)^+]=\sigma L(z)\)`);
+const PHD_SOLUTIONS={
+ matt:[
+  math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s(Q-D)^+-cQ\)`)+mattProfitTable+'<p><strong>Q = 300 maximizes expected profit at $10,800.</strong> Weight the four demand outcomes by 0.10, 0.40, 0.40, 0.10.</p>',
+  math(String.raw`\(C_u=110-60=50,\quad C_o=60-40=20,\quad CR=\frac{50}{70}=0.7143\)`)+table(['Q','F(Q)'],[[100,.10],[200,.50],[300,'<strong>0.90</strong>'],[400,1]])+'<p>The first CDF crossing is at <strong>Q = 300</strong>. Actual coverage is 90%, not 71.43%: the discrete CDF jumps across the target. The generalized quantile gives an optimum; it need not give a unique one when the ratio equals a CDF plateau.</p>',
+  math(String.raw`\(\mu=250,\quad \sigma=\sqrt{6500}\approx80.623\)<br>\(z^*=\Phi^{-1}(5/7)\approx0.56595,\quad Q^*\approx295.63\)`)+lossFormula+performanceTable(matt,'$')+'<p>These are continuous-normal approximation values, computed before rounding. For whole coats, compare Q = 295 and Q = 296 under that model; 296 is better. The original discrete model still gives Q = 300.</p>'
+ ],
+ banking:[
+  math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[(D-Q)^+]\)<br>\(C_u=0.40-0.25=0.15,\quad C_o=0.25,\quad CR=0.375\)`)+`<p>Therefore z* = ${n(bank.z,5)} and <strong>Q* = $${n(bank.q)}M</strong>. Commit less than the mean because unused funding costs 25%, while undercommitting costs the 15% backup premium.</p>`,
+  lossFormula+table(['Component','Annualized cost ($M)'],[
+   [`Committed TARP funding: 0.25 × ${n(bank.q)}`,n(.25*bank.q)],
+   [`Expected overnight borrowing: 0.40 × ${n(bank.shortage)}`,n(.40*bank.shortage)],
+   ['Total',`<strong>${n(bank.cost)}</strong>`]
+  ])+`<p>Expected overnight borrowing is $${n(bank.shortage)}M, a quantity; the overnight interest cost is $${n(.4*bank.shortage)}M per year. Rates use the same annual horizon.</p>`,
+  math(String.raw`\(\mu_{\rm pool}=600,\qquad\sigma_{\rm pool}=100\sqrt2\approx141.42\)`)+table(['','Two separate funds','Pooled fund'],[
+   ['Total committed ($M)',n(2*bank.q),n(pooled.q)],['Expected annualized cost ($M)',n(2*bank.cost),n(pooled.cost)]
+  ])+`<p><strong>Pooling saves about $${n(2*bank.cost-pooled.cost)}M per year</strong>, assuming independent normal redemptions, unchanged rates and no merger costs. Pooling here increases cheap committed funding but reduces expensive backup needs.</p>`+math(String.raw`\(\sigma_{\rm pool}=100\sqrt{2+2\rho}\)`)+ '<p>Positive correlation reduces the benefit; at ρ = 1 there is no diversification gain for identical funds.</p>',
+  math(String.raw`\(\Pr(D\le Q)\ge0.95\quad\Rightarrow\quad Q\ge300+100\Phi^{-1}(0.95)\)`)+`<p>The minimum continuous amount is <strong>$${n(serviceQ)}M</strong>, or $465M if commitments must be in whole millions. This is a new service constraint as well as a change in backup availability, so the difference from $${n(bank.q)}M is not by itself a pure valuation of the backup option.</p>`
+ ],
+ eloise:[
+  math(String.raw`\(C_u=2.20,\quad C_o=0.80,\quad CR=2.20/3=0.7333\)`)+table(['Q','100','150','200','250','300','350','400'],[['F(Q)',.05,.15,.35,.60,'<strong>0.85</strong>',.95,1]])+`<p><strong>Q* = 300.</strong> Expected sales = ${n(eloiseDiscrete.sales)}, leftover = ${n(eloiseDiscrete.leftover)}, lost sales = ${n(eloiseDiscrete.shortage)}. Expected profit = <strong>€${n(eloiseDiscrete.profit)}</strong>.</p>`,
+  `<p>Using the supplied rounded σ = 73.3, z* = ${n(eloise.z,5)}.</p>`+performanceTable(eloise,'€')+'<p>Keep the unrounded quantile through the calculation. For whole pastries, compare 298 and 299; 298 gives the higher expected profit under the normal approximation. The exact discrete optimum is 300.</p>'
+ ],
+ electricity:[
+  math(String.raw`\(C_u=6.50-5.00=1.50,\quad C_o=3.30-2.50=0.80\)<br>\(CR=1.50/2.30=0.65217\)`)+`<p>z* = ${n(electricity.z,5)}. Build <strong>${n(electricity.q,0)} base-load units</strong> and <strong>${n(1600000-electricity.q,0)} peak-load units</strong> per week. Total installed capacity stays at 1,600,000.</p>`,
+  table(['Measure','Course approximation'],[
+   ['Expected base-load usage',n(electricity.sales,0)],['Expected peak-load usage',n(electricity.shortage,0)],
+   ['Weekly operating cost','€'+n(electricityOperating,0)],['Weekly capital cost','€'+n(electricityCapital,0)],
+   ['Weekly total','€'+n(electricityOperating+electricityCapital,0)]
+  ])+'<p>The course approximation treats demand above total capacity as negligible (about 0.135% probability). For a strictly capped calculation, subtract E[(D − 1,600,000)⁺] from peak usage and specify how unmet demand is treated. Capital costs must be expressed on the same weekly basis as operating costs.</p>'
+ ],
+ energy:[
+  math(String.raw`\(CR_P=(10000-5000)/10000=0.5\)`)+`<p><strong>Pipeline Q* = ${n(pipeline.q,0)} mcf.</strong> Equal marginal costs place the optimum at the median, which equals the mean in this normal model.</p>`,
+  math(String.raw`\(CR_L=(9000-6000)/9000=1/3\)`)+`<p>z* = ${n(lng.z,5)}. <strong>LNG Q* = ${n(lng.q)} mcf.</strong></p>`,
+  table(['Measure','Pipeline','LNG'],[['Q*',n(pipeline.q),n(lng.q)],['Expected sales',n(pipeline.sales),n(lng.sales)],['Expected leftover capacity',n(pipeline.leftover),n(lng.leftover)],['Expected profit','$'+n(pipeline.profit,0),'$'+n(lng.profit,0)]])+ '<p><strong>LNG has higher expected profit under the stated approximation.</strong> Treat the capital charges as daily-equivalent costs for this comparison. As in the course case, “mcf” denotes million cubic feet.</p><p><strong>Model check:</strong> the pipeline normal model assigns about 15.9% probability to negative demand. These are the untruncated-normal course calculations; a nonnegative demand model should be specified before interpreting them literally. The two options change both variability and unit economics, so this is not a clean estimate of the effect of pooling alone.</p>'
+ ]
+};
+const PROOF_1= '<p>Assume a risk-neutral decision maker, known demand distribution with finite mean, one order Q ≥ 0, no replenishment, and r &gt; c &gt; s. Let Cᵤ = r − c and Cₒ = c − s.</p>'+math(String.raw`\(G(Q)=C_o\,\mathbb E[(Q-D)^+]+C_u\,\mathbb E[(D-Q)^+]\)`)+ '<p>Maximizing expected profit is equivalent to minimizing G(Q):</p>'+math(String.raw`\(\mathbb E[\pi(Q,D)]=(r-c)\mathbb E[D]-G(Q).\)`)+ '<p>For a continuous CDF, differentiate the two expected mismatch terms:</p>'+math(String.raw`\(G'(Q)=C_oF(Q)-C_u[1-F(Q)].\)`);
+const PROOF_2=math(String.raw`\(G'(Q)=(C_u+C_o)F(Q)-C_u\)`)+ '<p>Since F is nondecreasing, G′ is nondecreasing. Thus G is convex, and an interior zero of G′ is a global minimum.</p>'+math(String.raw`\(F(Q^*)=\frac{C_u}{C_u+C_o}.\)`)+ '<p>If a density exists, G″(Q) = (Cᵤ + Cₒ)f(Q) ≥ 0. A strictly increasing F at the crossing gives uniqueness.</p><p>With atoms, use the generalized quantile:</p>'+math(String.raw`\(Q^*=\inf\{q\ge0:F(q)\ge CR\}.\)`)+ '<p>A 50% critical ratio selects a median. It need not select the mean for skewed demand.</p>';
+const BEHAVIOR='<p><strong>Schweitzer &amp; Cachon (2000), Management Science</strong></p><p>With a known demand distribution, participants ordered below the expected-profit optimum for high-profit products and above it for low-profit products.</p>'+table(['Condition (symmetric demand)','Benchmark','Observed direction'],[['High-profit','Q* above mean','Too little'],['Low-profit','Q* below mean','Too much']])+ '<p>The pattern is consistent with anchoring and insufficient adjustment, and with a preference to reduce ex-post inventory error. It does not uniquely identify one mechanism.</p><p class="takeaway">An optimal order can produce a bad realized outcome. Evaluate decisions using their ex-ante consequences.</p><p class="source"><a href="https://doi.org/10.1287/mnsc.46.3.404.12070" target="_blank" rel="noopener">Schweitzer &amp; Cachon (2000), 46(3), 404–420</a></p>';
+const RESEARCH='<p><strong>Action vs. Attention Signals for Human-AI Collaboration: Evidence from Chess</strong><br><span class="small">Poulidis, Ge, H. Bastani &amp; O. Bastani</span></p>'+table(['Action signal','Attention signal'],[['Recommends the best move','Flags a critical decision without giving the move']])+ '<p>In the chess experiment, action signals improved the advised move but were followed by worse subsequent play. Attention signals encouraged deliberation and supported performance beyond the flagged move.</p><p class="takeaway">Decision support can change how people approach the decisions that follow.</p><p class="source"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5128584" target="_blank" rel="noopener">Working paper</a> · <a href="https://knowledge.insead.edu/operations/should-ai-nudge-you-or-tell-you-what-do" target="_blank" rel="noopener">INSEAD research summary</a></p>';
+const PHD_CHAPTERS=[
+ {id:'matt',label:'1. Order before demand',minutes:13,start:'matt-setup',description:'Matt Herron: payoff table, marginal costs and discrete optimum.'},
+ {id:'proof',label:'2. Derive the rule',minutes:10,start:'proof-loss',description:'One short proof, then the original normal-approximation exercise.'},
+ {id:'banking',label:'3. Add a backup source',minutes:12,start:'banking-setup',description:'Banking Crisis: financing, pooling and the 95% service target.'},
+ {id:'behavior',label:'4. Decisions and advice',minutes:8,start:'behavior',description:'Schweitzer–Cachon, Action vs. Attention, and a design question.'}
 ];
+function slide(id,title,minutes,section,content,options={}) {return {id,title,minutes,section,type:'concept',content,notes:'',...options};}
+const PHD_SLIDES=[
+ slide('opening','The Newsvendor Model and Human Decision-Making',1,'Opening',
+ '<p class="eyebrow">PhD Session · POM Tutorials</p><p class="lede">From an ordering decision to a behavioral research question.</p><div class="route"><span>Matt Herron</span><span>Short proof</span><span>Banking Crisis</span><span>Behavior &amp; AI advice</span></div><p>Stefanos Poulidis · INSEAD</p>',
+ {type:'title',notes:'45 minutes of prepared material; allow about 15 more minutes for attempts and discussion. Use two original cases, rather than repeating every exercise. Additional cases are available from the session page.'}),
+ slide('matt-setup','Matt Herron: commit before Christmas',2,'Matt Herron',caseContext('matt')+prompt('Before calculating: would you order 200, 250, 300, or 400 coats? Why?'),{theme:'p1',source:'matt',notes:'Use the original Session 3 case. Let students commit privately; do not reveal the optimum yet.'}),
+ slide('matt-payoff','(a) What does one order earn?',3,'Matt Herron',prompt(caseById('matt').questions[0])+math(String.raw`\(\pi(Q,D)=110\min(D,Q)+40(Q-D)^+-60Q\)`)+ '<p>Try Q = 300 with D = 200. Which costs are incurred even when the coats do not sell?</p>'+reveal('Work through this outcome','<p>Sell 200 coats, salvage 100, and pay for all 300:</p>'+math(String.raw`\(110(200)+40(100)-60(300)=\$8{,}000.\)`)),{theme:'p1',source:'matt',notes:'Draw sales, leftover and cost as separate terms. The order is chosen before the demand realization.'}),
+ slide('matt-profit','(a) Compare expected profits',4,'Matt Herron',prompt('Complete the payoff table, then weight each column by its probability.')+reveal('Show the full payoff table',mattProfitTable+'<p><strong>Order 300 coats; expected profit is $10,800.</strong></p>'),{theme:'p1',source:'matt',notes:'Do one additional row together. The table replaces repetitive arithmetic across several original slides. Discuss expected profit versus a lucky realized profit.'}),
+ slide('matt-costs','(b) What changes at the margin?',2,'Matt Herron',prompt(caseById('matt').questions[1])+table(['One extra coat','If sold','If left over'],[['Incremental payoff','$110 − $60 = +$50','$40 − $60 = −$20']])+reveal('Balance the two outcomes',math(String.raw`\(C_u=50,\quad C_o=20,\quad CR=\frac{50}{50+20}=0.7143.\)`)),{theme:'p1',source:'matt',notes:'Keep the interpretation in terms of the next unit, not a generic service target.'}),
+ slide('matt-cdf','(b) Where does the CDF cross?',2,'Matt Herron',prompt('Does a critical ratio of 0.7143 mean a 71.43% chance of meeting demand?')+reveal('Find the discrete optimum',PHD_SOLUTIONS.matt[1]),{theme:'p1',source:'matt',notes:'Important correction to the earlier slides: at the discrete optimum F(300)=0.90. The ratio is the threshold, not necessarily the realized coverage.'}),
+ slide('proof-loss','Why the critical ratio works',4,'Short proof',PROOF_1,{theme:'p3',notes:'For each realized D, the slope of excess is 1 when D<Q; the slope of shortage is −1 when D>Q. Taking expectations produces the CDF terms. Bounded slopes justify the interchange.'}),
+ slide('proof-optimum','A global optimum, not just a first-order condition',2,'Short proof',PROOF_2,{theme:'p3',notes:'The nondecreasing derivative proves convexity. Do not claim a unique optimum for every discrete distribution. For integer demand, the increment is Cu − (Cu+Co)F(Q).'}),
+ slide('matt-normal','(c) Fit the normal approximation',2,'Normal approximation',prompt(caseById('matt').questions[2])+math(String.raw`\(\mu=250,\qquad \sigma=\sqrt{6500}\approx80.623\)`)+reveal('Find the continuous order',math(String.raw`\(z^*=\Phi^{-1}(5/7)\approx0.56595\)<br>\(Q^*=\mu+\sigma z^*\approx295.63\)`))+ '<p>How should we handle whole coats, and why does this differ from the discrete answer?</p>',{theme:'p1',source:'matt',notes:'Use the unrounded quantile. Compare adjacent integers for an integer decision; do not automatically round every newsvendor solution upward.'}),
+ slide('matt-performance','(c) Expected performance',2,'Normal approximation',lossFormula+reveal('Calculate the five measures',performanceTable(matt,'$'))+'<p>Expected shortage and expected leftover can both be positive: they occur in different demand outcomes.</p>',{theme:'p1',source:'matt',notes:'Values use the continuous optimum and unrounded inputs. For 296 whole coats, recalculate z before calculating performance. Avoid spending time on a normal-table lookup.'}),
+ slide('banking-setup','Banking Crisis: commit now, borrow later',2,'Banking Crisis',
+ '<p>You manage a hedge fund with normally distributed redemptions: <strong>mean $300M, standard deviation $100M</strong>. Assets are illiquid.</p>'+table(['Funding source','Annual interest','Timing'],[['TARP','25%','Requested in advance'],['Overnight credit','40%','Available immediately for any shortfall']])+prompt('What is the quantity decision? What happens when committed funding is too high or too low?'),{theme:'p2',source:'banking',notes:'Original Session 4 case, with the distribution written unambiguously. This is a stylized classroom financing problem, not a description of the real TARP program. Assume unlimited backup for parts (a)–(c).'}),
+ slide('banking-costs','(a) Write the financing cost',2,'Banking Crisis',prompt(caseById('banking').questions[0])+math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[(D-Q)^+]\)`)+reveal('Identify the marginal costs',table(['Too little committed','Too much committed'],[['Pay 40% instead of 25%: Cᵤ = 15%','Pay 25% on unused funds: Cₒ = 25%']]))+'<p>All quantities are in $M; costs are annualized interest costs.</p>',{theme:'p2',source:'banking',notes:'Students often use 40% as Cu. Ask what would have been paid on the same dollar under advance funding.'}),
+ slide('banking-order','(a) How much should we commit?',2,'Banking Crisis',prompt('Should the commitment lie above or below the mean?')+reveal('Solve for the TARP amount',PHD_SOLUTIONS.banking[0]),{theme:'p2',source:'banking',notes:'The negative z is economically sensible. Undercommitting is less expensive at the margin than idle committed funds.'}),
+ slide('banking-performance','(b) What does the policy cost?',2,'Banking Crisis',prompt(caseById('banking').questions[1])+reveal('Work through the annualized costs',PHD_SOLUTIONS.banking[1]),{theme:'p2',source:'banking',notes:'Corrected normal-loss calculation: L(−0.318639)≈0.578345. Annualized total ≈$90.17M, not $90.06M. Distinguish a borrowing quantity from its interest cost.'}),
+ slide('banking-pooling','(c) Should the two funds merge?',2,'Banking Crisis',prompt(caseById('banking').questions[2])+reveal('Compare independent funds',PHD_SOLUTIONS.banking[2]),{theme:'p2',source:'banking',notes:'Discuss correlation and merger costs. Do not say pooling always means less total committed capacity: here cheap funding rises toward the pooled mean while backup use falls.'}),
+ slide('banking-service','(d) What if overnight markets freeze?',2,'Banking Crisis',prompt(caseById('banking').questions[3])+reveal('Apply the 95% constraint',PHD_SOLUTIONS.banking[3]),{theme:'p2',source:'banking',notes:'This is not the same objective as parts (a)–(c). Both the available actions and the required service criterion have changed.'}),
+ slide('behavior','Do people choose the optimal order?',3,'Behavior & advice',BEHAVIOR,{theme:'p4',notes:'Ask what students would expect before revealing the study pattern. Distinguish ex-ante optimality from ex-post inventory error. This evidence concerns known demand, not demand estimation.'}),
+ slide('action-attention','Give the answer, or direct attention?',3,'Behavior & advice',RESEARCH,{theme:'p4',notes:'Keep the own-work connection brief. The evidence is from chess, not inventory. Subsequent performance in a game is not the same outcome as long-term learning.'}),
+ slide('research-question','A newsvendor research question',2,'Behavior & advice',
+ '<p>Return to Matt Herron. Consider two forms of decision support:</p>'+table(['Action recommendation','Attention prompt'],[['“Order 300 coats.”','“This ordering decision deserves extra attention.”']])+prompt('Which would you expect to improve today’s order? Which might help when the costs change and the support is removed?')+'<p>Compare immediate expected-profit loss, later unaided choices, and the reasoning used.</p><p class="small">A proposed inventory experiment inspired by the chess study; these are questions, not established inventory results.</p>',{theme:'p4',notes:'Use this as the discussion bridge rather than a second research talk. Separate correct execution with support from understanding that transfers to a new decision.'}),
+ slide('closing','Three things to take away',1,'Closing',
+ '<ol class="takeaways"><li><strong>Define the decision and the marginal costs.</strong> The same model covers retail orders and advance funding.</li><li><strong>Check what the formula assumes.</strong> Discrete coverage, integer quantities, correlation and service constraints matter.</li><li><strong>Keep the human decision maker in the model.</strong> A benchmark identifies a good policy; it does not explain adoption or learning.</li></ol><p><a href="index.html#extensions">More original exercises and worked solutions</a></p>',{notes:'45 minutes of prepared content ends here. Use the remaining class time for discussion or one extension; do not attempt every additional case.'})
+];
+// Extra cases are outside the 45-minute sequence. Their full questions stay in the workbook.
+const PHD_EXTENSIONS=['eloise','electricity','energy'].flatMap(id=>[
+ slide(id+'-setup',caseById(id).title,0,'Extension',caseContext(id)+prompt(caseById(id).questions.join('<br><br>')),{theme:'p3',source:id,notes:'Optional original exercise. This is not included in the core timing; choose a case only if time allows.'}),
+ slide(id+'-solutions',caseById(id).title+': worked solution',0,'Extension',PHD_SOLUTIONS[id].map((s,i)=>reveal(caseById(id).questions[i],s)).join(''),{theme:'p3',source:id,notes:'Work through only the part selected for discussion. Precision and model caveats are included in the solution.'})
+]);

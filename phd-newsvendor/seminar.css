@@ -1,81 +1,116 @@
-.phd-seminar { margin: 0; background: #003346; }
-.phd-seminar .presenter { background: linear-gradient(120deg,#002e41,#004958); }
-.phd-seminar .slide-container { max-width: 1100px; }
-.phd-seminar .slide-title { padding-top: 2vh; }
-.phd-seminar .slide-title-content h1 { max-width: 1050px; font-size: clamp(2.2rem,4.3vw,4rem); letter-spacing: -.035em; margin-inline: auto; }
-.phd-seminar .slide-subtitle { color: #aee5e7; opacity: 1; }
-.phd-seminar .slide-title .slide-body { max-width: 920px; opacity: 1; }
-.phd-seminar .slide-body { line-height: 1.45; font-size: clamp(1.08rem,1.6vw,1.4rem); }
-.phd-seminar .slide-heading { font-size: clamp(1.65rem,2.8vw,2.8rem); letter-spacing: -.025em; }
-.phd-seminar .slide-viewport { padding: 1.6rem 3.5rem; }
-.phd-seminar .presenter-btn, .phd-seminar .slide-counter, .phd-seminar .hint-btn { font-size: 1rem; min-height: 44px; }
-.seminar-strip { display:flex; justify-content:space-between; gap:1rem; padding:.65rem 1.5rem; font-size:.9rem; color:#b6dce2; border-bottom:1px solid #ffffff15; }
-.eyebrow { text-transform:uppercase; color:#ffb26b; letter-spacing:.15em; font-size:.95rem; font-weight:700; }
-.lede { font-size:clamp(1.3rem,2.2vw,1.8rem); line-height:1.45; }
-.two-col { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start; }
-.panel { padding:1.2rem 1.5rem; background:#ffffff08; border:1px solid #ffffff22; border-radius:12px; }
-.panel h3 { font-size:1.15em; color:#5eead4; margin:0 0 .5rem; }
-.takeaway { border-left:4px solid #ffb26b; background:#ffb26b0c; padding:.8rem 1.2rem; margin-top:1.2rem; }
-.phd-seminar .source, .phd-seminar .small { font-size:1rem; color:#b6dce2; line-height:1.5; }
+/* Shared PhD workbook and presentation styles; scoped to these pages. */
+.phd-workbook { background:#f4f7f8; color:#143340; }
+.phd-workbook .container { max-width:1160px; }
+.phd-nav { display:flex; gap:1.5rem; align-items:center; flex-wrap:wrap; }
+.phd-nav a { color:white; font-size:1rem; text-decoration:none; }
+.phd-hero { background:#003346; color:#fff; padding:3.75rem 1rem 3.25rem; }
+.phd-hero h1 { font-size:clamp(2.2rem,4.8vw,3.8rem); line-height:1.13; letter-spacing:-.035em; margin:.8rem 0 1.3rem; max-width:1000px; }
+.phd-hero .eyebrow { color:#67d9ca; }
+.phd-intro { font-size:1.25rem; max-width:780px; line-height:1.6; color:#d9edef; }
+.phd-byline { margin:1rem 0 1.5rem; color:#c4d9df; }
+.phd-actions { display:flex; gap:.8rem; flex-wrap:wrap; }
+.phd-actions a { min-height:48px; font-size:1rem; }
+.phd-actions .phd-secondary { color:white; border:1px solid #8cb0b9; background:transparent; }
+.phd-timing { color:#b9d6df; font-size:.95rem; margin-top:1rem; }
+.phd-main { padding:2.5rem 1.5rem; }
+.phd-main > section { margin-bottom:3.5rem; scroll-margin-top:5rem; }
+.phd-workbook .eyebrow { color:#087277; text-transform:uppercase; letter-spacing:.1em; font-size:.875rem; font-weight:750; }
+.phd-hero .eyebrow { color:#67d9ca; }
+.section-intro { margin-bottom:1.5rem; }
+.section-intro h2 { font-size:1.85rem; line-height:1.25; margin:.4rem 0 .7rem; }
+.section-intro p { max-width:760px; }
+.phd-sequence { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+.sequence-card { display:block; color:inherit; text-decoration:none; background:white; border:1px solid #d6e3e7; border-top:4px solid #158b87; border-radius:9px; padding:1.3rem; }
+.sequence-card:hover { border-color:#158b87; box-shadow:0 4px 16px #0033460c; }
+.sequence-card > span { color:#087277; font-size:.875rem; font-weight:750; }
+.sequence-card h3 { font-size:1.15rem; margin:.6rem 0; }
+.sequence-card p { color:#526970; font-size:1rem; line-height:1.5; }
+.timing-note { color:#526970; font-size:.9rem; margin-top:1rem; }
+.case-card { background:white; border:1px solid #d6e3e7; border-radius:12px; padding:1.75rem 2rem; margin:1.25rem 0; }
+.case-card h3 { font-size:1.65rem; margin:0 0 .5rem; }
+.case-origin { color:#087277; font-size:.9rem; font-weight:700; margin-bottom:1rem; }
+.case-context { line-height:1.7; }
+.exercise-part { margin-top:1.6rem; }
+.exercise-part h4 { font-size:1.05rem; font-weight:650; line-height:1.6; margin-bottom:.6rem; }
+.phd-workbook .solution-reveal { border:1px solid #c9dddd; background:#f4f9f8; border-radius:7px; margin:.75rem 0; }
+.solution-reveal > summary { cursor:pointer; padding:.85rem 1rem; font-weight:650; font-size:1rem; min-height:44px; }
+.solution-reveal[open] > summary { border-bottom:1px solid #b8d4d455; }
+.solution-content { padding:1rem 1.2rem; }
+.solution-content p { margin:.6rem 0; }
+.case-links { font-size:.95rem; margin-top:1.5rem; }
+.optional-case > summary { font-size:1.25rem; font-weight:700; cursor:pointer; }
+.optional-case[open] > summary { margin-bottom:1rem; }
+.phd-workbook .formula-box { overflow-x:auto; background:#eaf2f3; color:#143340; padding:1rem; border-radius:7px; margin:.8rem 0; font-size:1.05rem; }
+.phd-workbook table { width:100%; border-collapse:collapse; margin:.8rem 0; font-size:1rem; }
+.phd-workbook td, .phd-workbook th { padding:.65rem .8rem; text-align:left; border-bottom:1px solid #dae5e8; }
+.phd-workbook th { background:#eaf2f3; color:#163c49; }
+.table-scroll { overflow-x:auto; max-width:100%; }
+.phd-workbook .small { font-size:.95rem; color:#536b73; line-height:1.6; }
+.phd-workbook .source { font-size:.95rem; }
+.phd-workbook .takeaway { border-left:3px solid #13867e; padding:.8rem 1rem; background:#e4f3ef; margin:1rem 0; }
+.materials { border-top:1px solid #c9dce2; padding-top:2rem; }
+.materials ul { padding-left:1.3rem; margin:1rem 0; }
+.materials li { margin:.7rem 0; }
+.phd-footer { padding:2rem; text-align:center; border-top:1px solid #d6e3e7; }
+.phd-workbook a { text-underline-offset:3px; }
+.phd-workbook :focus-visible, .phd-seminar :focus-visible { outline:3px solid #da963b; outline-offset:4px; }
+/* Projected slides retain the main platform's controls and visual language. */
+.phd-seminar { margin:0; background:#003346; }
+.phd-seminar .slide-container { max-width:1100px; }
+.phd-seminar .slide-title { padding-top:2vh; }
+.phd-seminar .slide-title-content h1 { max-width:1050px; font-size:clamp(2.2rem,4.1vw,3.8rem); letter-spacing:-.035em; margin-inline:auto; }
+.phd-seminar .slide-title .slide-body { opacity:1; }
+.phd-seminar .slide-body { line-height:1.5; font-size:clamp(1.05rem,1.55vw,1.35rem); }
+.phd-seminar .slide-heading { font-size:clamp(1.7rem,2.8vw,2.7rem); letter-spacing:-.025em; }
+.phd-seminar .slide-viewport { padding:1.5rem 3.5rem; }
+.phd-seminar .presenter-btn, .phd-seminar .slide-counter { font-size:.95rem; min-height:44px; }
+.seminar-strip { display:flex; justify-content:space-between; gap:1rem; padding:.55rem 1.5rem; font-size:.9rem; color:#c3dfe5; border-bottom:1px solid #ffffff22; }
+.phd-seminar .eyebrow { text-transform:uppercase; color:#6ce2d1; letter-spacing:.12em; font-size:1rem; font-weight:700; }
+.phd-seminar .lede { font-size:clamp(1.25rem,2vw,1.8rem); line-height:1.5; }
+.phd-seminar .source, .phd-seminar .small { font-size:1rem; color:#c4dce2; line-height:1.5; }
+.phd-seminar .case-source { margin-top:1.5rem; font-size:.875rem; border-top:1px solid #ffffff22; padding-top:.6rem; }
 .phd-seminar a { color:#88f1e1; text-underline-offset:3px; }
-.phd-seminar button { touch-action:manipulation; }
-.phd-seminar button:focus-visible, .phd-seminar a:focus-visible, .phd-seminar input:focus-visible, .phd-seminar summary:focus-visible { outline:3px solid #ffb26b; outline-offset:4px; }
-.phd-seminar .action { border:0; border-radius:7px; background:#5eead4; color:#002e41; font:inherit; font-weight:700; padding:.65rem 1rem; min-height:44px; cursor:pointer; }
-.phd-seminar .action.secondary { background:#ffffff12; border:1px solid #ffffff44; color:white; }
-.phd-seminar .action:disabled { opacity:.6; cursor:default; }
-.decision-form { display:flex; align-items:end; gap:.8rem; flex-wrap:wrap; margin:1rem 0; }
-.decision-form label { display:grid; gap:.35rem; font-size:1rem; }
-.phd-seminar input[type=number] { border:1px solid #ffffff66; border-radius:6px; background:#002638; color:white; padding:.6rem; width:9rem; font:inherit; min-height:44px; }
-.phd-seminar input[type=range] { accent-color:#5eead4; width:100%; min-height:44px; }
-.result { padding:.7rem 0; }
-.metrics { display:flex; gap:1.5rem; flex-wrap:wrap; margin:1rem 0; }
-.metric { display:grid; gap:.2rem; }
-.metric strong { font-size:1.8rem; line-height:1.2; color:#5eead4 !important; }
-.metric span { font-size:1rem; color:#bedfe5; }
-.bar-row { display:grid; grid-template-columns:8rem 1fr 5rem; gap:1rem; align-items:center; margin:.8rem 0; font-size:1.05rem; }
-.bar-track { background:#ffffff10; height:1.2rem; border-radius:4px; overflow:hidden; }
-.bar-fill { display:block; height:100%; background:#5eead4; }
-.bar-row:first-child .bar-fill { background:#ffb26b; }
-.distribution { display:block; width:100%; height:auto; max-height:155px; }
-.phd-seminar .compact-table { min-width:0; font-size:1.05rem; }
-.phd-seminar .compact-table th { text-transform:none; }
-.phd-seminar .compact-table td,.phd-seminar .compact-table th { padding:.45rem .6rem; }
-.timeline { display:flex; gap:.8rem; margin:1.3rem 0; flex-wrap:wrap; }
-.timeline span { flex:1; min-width:9rem; padding:1rem; border-top:3px solid #5eead4; background:#ffffff08; }
+.phd-seminar .solution-reveal { border:1px solid #ffffff44; border-radius:8px; background:#ffffff08; margin:.9rem 0; }
+.phd-seminar .solution-reveal > summary { color:#8af0df; font-size:1.1rem; }
+.phd-seminar .solution-content { padding:.8rem 1rem; }
+.phd-seminar .formula-box { padding:.85rem 1rem; font-size:clamp(1rem,1.65vw,1.35rem); overflow-x:auto; }
+.phd-seminar .formula-box .katex { font-size:1.1em; }
+.phd-seminar .slide-formula .slide-body { text-align:left; }
+.phd-seminar .takeaway { border-left:4px solid #ffbf79; background:#ffb26b0c; padding:.75rem 1rem; margin:1rem 0; }
+.phd-seminar table { font-size:1.05rem; }
+.phd-seminar th { text-transform:none; }
+.phd-seminar td, .phd-seminar th { padding:.55rem .65rem; }
+.phd-seminar .route { display:flex; justify-content:center; flex-wrap:wrap; gap:.7rem; margin:1.5rem 0; }
+.phd-seminar .route span { border:1px solid #ffffff44; border-radius:6px; padding:.5rem .8rem; font-size:1rem; }
 .teaching-notes { max-width:1100px; margin:1.5rem auto 0; background:#001d2c; border:1px solid #ffb26b66; padding:1rem 1.5rem; border-radius:8px; color:#e0edf0; font-size:1rem; line-height:1.6; }
-.teaching-notes h3 { color:#ffb26b; font-size:1rem; margin-bottom:.4rem; }
+.teaching-notes h3 { color:#ffbf79; font-size:1rem; margin-bottom:.4rem; }
 .phd-seminar [hidden] { display:none !important; }
 .phd-seminar .presenter-nav { gap:.6rem; flex-wrap:wrap; }
-.phd-seminar .slide-formula .slide-body { text-align:left; }
-.phd-seminar .formula-box { padding:1rem; font-size:clamp(1rem,1.7vw,1.4rem); }
-.phd-seminar .formula-box .katex { font-size:1.15em; }
-.phd-seminar .formula-box .katex-display { margin:.4em 0; }
-.phd-seminar .slide-body > .formula-box { margin:.75rem 0; }
-.phd-seminar .hint-bar { margin-top:.7rem; padding-top:.5rem; }
-.phd-seminar [data-slide-id="normal"] .panel { padding:.7rem 1rem; }
-.phd-seminar [data-slide-id="normal"] .metrics { margin:.25rem 0; }
-.phd-seminar [data-slide-id="normal"] .distribution { max-height:110px; }
-.phd-seminar [data-slide-id="normal"] .formula-box { padding:.35rem .7rem; }
-.phd-seminar [data-slide-id="normal"] .small { margin:.35rem 0; }
-.route { display:flex; justify-content:center; flex-wrap:wrap; gap:.8rem; margin:1.5rem 0; }
-.route span { border:1px solid #ffffff33; border-radius:6px; padding:.45rem .9rem; font-size:1rem; }
-.skip-link { position:absolute; left:1rem; top:-100px; z-index:100; background:#fff; color:#003346 !important; padding:1rem; }
-.skip-link:focus { top:1rem; }
-@media(min-width:1400px) { .phd-seminar .slide-viewport { padding-top:2.5rem; } }
-@media(max-width:700px) {
-  .two-col { grid-template-columns:1fr; gap:1rem; }
-  .phd-seminar .slide-viewport { padding:1.1rem; }
-  .phd-seminar .slide-title { padding-top:2vh; }
-  .phd-seminar .presenter-toolbar { padding:.4rem .6rem; gap:.3rem; }
-  .phd-seminar .presenter-btn { padding:.4rem .6rem; font-size:.9rem; }
-  .phd-seminar .presenter-actions { gap:.25rem; }
-  .seminar-strip { font-size:.875rem; padding:.5rem .8rem; }
-  .seminar-strip span:first-child { max-width:45%; }
-  .phd-seminar .nav-btn { min-width:70px; }
-  .phd-seminar .presenter-nav { gap:.3rem; padding:.4rem; }
-  .bar-row { grid-template-columns:6.5rem 1fr 4rem; gap:.5rem; }
-  .phd-seminar .slide-counter { font-size:.875rem; }
-  .panel { padding:1rem; }
-  .phd-seminar .formula-box .katex { font-size:1.1em; }
+.phd-seminar .takeaways li { margin:1rem 0; }
+@media(max-width:900px) { .phd-sequence { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:650px) {
+ .phd-sequence { grid-template-columns:1fr; }
+ .phd-hero { padding:2.25rem .25rem; }
+ .phd-main { padding:2rem 1rem; }
+ .case-card { padding:1.25rem 1rem; }
+ .phd-nav { gap:.75rem; }
+ .phd-nav a { font-size:.875rem; }
+ .solution-content { padding:.8rem; }
+ .phd-workbook table { font-size:.9rem; }
+ .phd-workbook td, .phd-workbook th { padding:.45rem; }
+ .case-context { overflow-x:auto; }
+ .phd-seminar .slide-viewport { padding:1rem; }
+ .phd-seminar .presenter-toolbar { padding:.3rem .5rem; gap:.25rem; }
+ .phd-seminar .presenter-btn { padding:.35rem .5rem; font-size:.875rem; }
+ .seminar-strip { padding:.5rem .75rem; font-size:.875rem; }
+ .seminar-strip span:first-child { display:none; }
+ .phd-seminar .presenter-nav { gap:.2rem; padding:.4rem; }
+ .phd-seminar .nav-btn { min-width:65px; }
+ .phd-seminar table { font-size:.95rem; }
+ .phd-seminar .solution-reveal > summary { font-size:1rem; }
 }
-@media(prefers-reduced-motion:reduce) { .phd-seminar * { animation:none !important; transition:none !important; } }
+@media(prefers-reduced-motion:reduce) { .phd-seminar * { animation:none!important;transition:none!important; } }
+/* Keep currency values intact while the wide payoff table scrolls on phones. */
+.phd-seminar [data-slide-id="matt-profit"] td,
+.phd-workbook #case-matt .solution-content table td { white-space:nowrap; }
+.phd-seminar .scroll-cue { bottom:var(--phd-nav-height,66px); }
