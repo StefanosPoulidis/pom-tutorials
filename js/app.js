@@ -120,7 +120,7 @@ function renderDashboard() {
     </a>`;
 
   const phdCard = `
-    <a class="card" href="phd-newsvendor/">
+    <a class="card" href="phd-newsvendor/present.html">
       <div class="card-header">
         <div class="card-number card-phd-mark">PhD</div>
         <div class="card-header-text"><h3>PhD Session</h3><div class="card-topic">Newsvendor &amp; Human Decision-Making</div></div>
@@ -374,7 +374,7 @@ function renderNav() {
     html += `<li><a href="${href}" class="${active}" data-session="${s.number}"${style}${current}${disabled}>S${s.number}</a></li>`;
   });
   html += `<li><a href="newsvendor-game.html" class="${isGame ? "active" : ""}"${isGame ? ' aria-current="page"' : ""}>Game</a></li>`;
-  html += '<li><a href="phd-newsvendor/">PhD</a></li>';
+  html += '<li><a href="phd-newsvendor/present.html">PhD</a></li>';
   navLinks.innerHTML = html;
 }
 

@@ -1,6 +1,8 @@
 # PhD Session: The Newsvendor Model and Human Decision-Making
 
-A public extra session within the existing POM Tutorials platform. The main login page, authenticated dashboard and tutorial navigation link to it. Original MBA sessions, source PDFs, presentation engine and authentication behavior remain intact.
+A public extra session within the existing POM Tutorials platform. The main login page, authenticated dashboard and tutorial navigation open the slides directly. Original MBA sessions, source PDFs, presentation engine and authentication behavior remain intact.
+
+Open the published slides at https://stefanospoulidis.github.io/pom-tutorials/phd-newsvendor/present.html. The toolbar's **Session workbook** link opens the exercises and solutions. A local folder URL displays a directory listing; use the published URL or serve this repository over HTTP for a local preview.
 
 ## Teaching sequence
 

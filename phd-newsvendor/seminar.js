@@ -32,9 +32,6 @@ renderSlide=function(index){
   sharedRenderSlide(index);
   const s=session.teachingSlides[index],extra=index>=PHD_SLIDES.length;
   document.getElementById('slide-container').dataset.slideId=s.id;
-  const counter=document.getElementById('slide-counter');
-  counter.textContent=extra?`Extra ${index-PHD_SLIDES.length+1} / ${PHD_EXTENSIONS.length}`:`${index+1} / ${PHD_SLIDES.length}`;
-  counter.setAttribute('aria-label',`${counter.textContent}. Open slide navigator`);
   const start=PHD_SLIDES.slice(0,index).reduce((a,s)=>a+s.minutes,0);
   document.getElementById('pacing').textContent=extra?'Optional exercise':`${s.section} · ${start}–${start+s.minutes} min`;
   const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide extra exercises':'Extra exercises';btn.setAttribute('aria-pressed',String(seminarState.extensions));
