@@ -8,7 +8,7 @@ function exercise(id,optional=false) {
     `<article class="case-card" id="case-${id}"><h3>${c.title}</h3>${body}</article>`;
 }
 document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('session-timing').textContent=`About one hour · ${PHD_DURATION} minutes of core explanation and worked steps, plus student attempts and discussion · no prior newsvendor knowledge assumed`;
+  document.getElementById('session-timing').textContent=`About one hour of guided teaching · all parts of both cases included · allow longer for discussion · no prior newsvendor knowledge assumed`;
   document.getElementById('sequence').innerHTML=PHD_CHAPTERS.map(c=>`<a class="sequence-card" href="present.html#${c.start}"><span>${c.minutes} min</span><h3>${c.label}</h3><p>${c.description}</p></a>`).join('');
   document.getElementById('theory-reference').innerHTML=[...foundationSlides().slice(1),reactiveSlide(),poolingSlide(),...contractSlides()].map(s=>reveal(s.title,s.content+`<p class="case-links"><a href="present.html#${s.id}">Open this slide</a></p>`)).join('');
   document.getElementById('core-cases').innerHTML=exercise('matt')+exercise('banking');

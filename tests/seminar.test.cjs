@@ -4,11 +4,31 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
 const base=path.join(__dirname,'..'),M=require('../phd-newsvendor/model.js');
 const near=(a,b,t=1e-4)=>assert.ok(Math.abs(a-b)<t,`${a} differs from ${b}`);
-function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','theory.js','readings.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,chapters:PHD_CHAPTERS,source:PHD_SOURCE,solutions:PHD_SOLUTIONS})',c);}
-test('exercise contexts and all questions are copied from original Sessions 3 and 4',()=>{
+function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','originals.js','cases.js','theory.js','readings.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,full:seminarSlides(true),chapters:PHD_CHAPTERS,source:PHD_SOURCE,originals:PHD_ORIGINALS,solutions:PHD_SOLUTIONS})',c);}
+test('the scoped platform source snapshot preserves Sessions 3 and 4',()=>{
  execFileSync(process.execPath,[path.join(base,'scripts/build-phd-source.cjs'),'--check']);
  const c=course();assert.equal(c.source.cases.length,5);
  assert.deepEqual(Array.from(c.source.cases,x=>x.questions.length),[3,2,2,4,3]);
+});
+test('both selected original cases are complete in the main sequence',()=>{
+ const c=course(),ids=c.slides.map(s=>s.id);
+ for(const id of ['matt-setup','matt-inputs','matt-profit-question','matt-payoff','matt-profit','matt-costs','matt-cdf','matt-normal','matt-moments','matt-quantile','matt-performance','banking-setup','banking-financing','banking-costs','banking-order','banking-performance','banking-pooling-question','risk-pooling','banking-pooling','banking-service'])assert.ok(ids.includes(id),`missing core case step ${id}`);
+ assert.equal(c.originals.matt.questions.length,3);assert.equal(c.originals.banking.questions.length,4);
+ assert.match(c.originals.matt.context,/During a recent trip to Hong Kong/);
+ assert.match(c.originals.matt.questions[2],/same mean and standard deviation/);
+ assert.match(c.originals.banking.questions[2],/no more than 100 words/);
+ assert.match(c.originals.banking.questions[3],/95% probability/);
+ const averages=c.slides.find(s=>s.id==='averages').content;
+ assert.match(averages,/<td>6<\/td><td>21<\/td><td>15<\/td>/);
+ assert.ok(ids.includes('service-probability'));
+});
+test('the two supplied QR forms remain on the final slide in both modes',()=>{
+ const c=course();assert.equal(c.slides.at(-1).id,'closing');assert.equal(c.full.at(-1).id,'closing');
+ assert.equal(c.full.length,c.slides.length+c.extra.length);
+ const html=c.slides.at(-1).content;
+ assert.match(html,/Teaching feedback/);assert.match(html,/Seminar attendance/);
+ const urls=[...html.matchAll(/href="(https:[^"]+)"/g)].map(m=>m[1]);assert.equal(urls.length,2);assert.notEqual(urls[0],urls[1]);
+ for(const m of html.matchAll(/src="([^"]+)"/g))assert.ok(fs.existsSync(path.join(base,'phd-newsvendor',m[1])));
 });
 test('Matt Herron payoff enumeration and optimum agree across all integer orders',()=>{
  const expected=[5000,9300,10800,9500];[100,200,300,400].forEach((q,i)=>near(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,expected[i]));

@@ -6,14 +6,14 @@ isAuthenticated=()=>true;
 showApp=()=>{document.getElementById('app-content').style.display='block';};
 function requestedSlide() {
   const slug=location.hash.slice(1);
-  const all=[...PHD_SLIDES,...PHD_EXTENSIONS];
+  const all=seminarSlides(true);
   const numeric=slug.match(/^slide-(\d+)$/);
   return numeric?all[Number(numeric[1])-1]:all.find(s=>s.id===slug);
 }
 initPresenter=function(){
   const requested=requestedSlide();
   seminarState.extensions=!!requested && PHD_EXTENSIONS.includes(requested);
-  session={teachingSlides:seminarState.extensions?[...PHD_SLIDES,...PHD_EXTENSIONS]:PHD_SLIDES.slice()};
+  session={teachingSlides:seminarSlides(seminarState.extensions)};
   totalSlides=session.teachingSlides.length;
   currentSlide=Math.max(0,session.teachingSlides.indexOf(requested));
   renderSlide(currentSlide);
@@ -30,10 +30,9 @@ initPresenter=function(){
 };
 renderSlide=function(index){
   sharedRenderSlide(index);
-  const s=session.teachingSlides[index],extra=index>=PHD_SLIDES.length;
+  const s=session.teachingSlides[index];
   document.getElementById('slide-container').dataset.slideId=s.id;
-  const start=PHD_SLIDES.slice(0,index).reduce((a,s)=>a+s.minutes,0);
-  document.getElementById('pacing').textContent=extra?s.section:`${s.section} · ${start}–${start+s.minutes} min`;
+  document.getElementById('pacing').textContent=s.section;
   const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide optional material':'Optional material';btn.setAttribute('aria-pressed',String(seminarState.extensions));
   history.replaceState(null,'',`#${s.id}`);
   if(s.source){const p=document.createElement('p');p.className='source case-source';p.textContent=sourceLabel(s.source);document.getElementById('slide-container').append(p);}
@@ -48,7 +47,11 @@ function updateNotes(){
   document.getElementById('notes-btn').setAttribute('aria-expanded',String(seminarState.notes));
 }
 function setExtensions(value){
+  const selected=session.teachingSlides[currentSlide];
   seminarState.extensions=value;
-  session.teachingSlides=value?[...PHD_SLIDES,...PHD_EXTENSIONS]:PHD_SLIDES.slice();
-  totalSlides=session.teachingSlides.length;currentSlide=Math.min(currentSlide,totalSlides-1);renderSlide(currentSlide);
+  session.teachingSlides=seminarSlides(value);
+  totalSlides=session.teachingSlides.length;
+  const next=session.teachingSlides.indexOf(selected);
+  currentSlide=next>=0?next:totalSlides-1;
+  renderSlide(currentSlide);
 }

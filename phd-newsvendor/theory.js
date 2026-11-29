@@ -9,7 +9,7 @@ function normalDiagram(){
   const x=z=>left+(z+3.5)/7*(right-left);
   const points=(fn,scale)=>Array.from({length:141},(_,i)=>{const z=-3.5+i*.05;return `${x(z).toFixed(2)},${(bottom-fn(z)*scale).toFixed(2)}`;}).join(' ');
   const panel=(label,fn,scale,color)=>`<svg viewBox="0 0 ${width} 220" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg"><text x="180" y="20" text-anchor="middle">${label}</text><line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="currentColor"/><line x1="${x(0)}" y1="${top}" x2="${x(0)}" y2="${bottom}" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/><polyline points="${points(fn,scale)}" fill="none" stroke="${color}" stroke-width="3"/><text x="${x(-3)}" y="196" text-anchor="middle">−3</text><text x="${x(0)}" y="196" text-anchor="middle">0</text><text x="${x(3)}" y="196" text-anchor="middle">3</text><text x="332" y="196">z</text>${label.startsWith('CDF')?`<text x="8" y="${bottom+4}">0</text><text x="3" y="${bottom-scale*.5+4}">.5</text><text x="8" y="${bottom-scale+4}">1</text>`:''}</svg>`;
-  return `<div class="normal-diagrams">${panel('Density φ(z)',M.density,330,'#72e1cf')}${panel('CDF Φ(z)',M.cdf,140,'#ffbf79')}</div>`;
+  return `<div class="normal-diagrams">${panel('Density φ(z)',M.density,330,'#006eb7')}${panel('CDF Φ(z)',M.cdf,140,'#102b52')}</div>`;
 }
 
 function foundationSlides(){return [
@@ -23,11 +23,11 @@ function foundationSlides(){return [
  '<p class="small">One product, one period, fixed prices and a known demand distribution. No replenishment during the period.</p>'+
  takeaway('Too much leaves costly stock. Too little misses profitable sales.')+theoryOrigin(3),
  {notes:'Single period means one opportunity to commit before this demand is realized. Applications include seasonal coats, pastries and capacity booked in advance. Base assumptions: known demand distribution, fixed prices, one product, no replenishment during the period, lost unmet demand, risk-neutral expected-profit objective.'}),
- slide('notation','The decision and the uncertainty',1,'Foundations',
+ slide('notation','Step 1: collect the demand inputs',1,'Foundations',
  table(['Symbol','Meaning'],[['Q','Order quantity, chosen before demand'],['D','Uncertain demand in the selling period'],['Q*','An order that maximizes expected profit'],['μ, σ','Mean and standard deviation of demand']])+
  '<p><strong>Units</strong> Q, D, μ and σ are quantities of product.</p>'+takeaway('We choose Q. We do not choose D.')+theoryOrigin(3),
  {notes:'A star denotes an optimum. E denotes an expectation, the probability-weighted average over possible demand outcomes. Mean and standard deviation alone do not determine a general distribution; later we explicitly assume a normal approximation.'}),
- slide('unit-economics','Three prices define the trade-off',1,'Foundations',
+ slide('unit-economics','Step 1: collect the product inputs',1,'Foundations',
  table(['Symbol','Meaning','Coat example'],[['c','Purchase cost per ordered unit','$60'],['r','Revenue per unit sold','$110'],['s','Salvage value per unsold unit','$40']])+
  math(String.raw`\(r>c>s\)`)+takeaway('Pay c on every ordered unit, including units that remain unsold.')+theoryOrigin(3),
  {notes:'These are the original Matt Herron prices, which we will reuse in the exercise. All three are dollars per coat. Salvage is the amount recovered after the selling period; it is not extra revenue on coats already sold.'}),
@@ -47,12 +47,12 @@ function foundationSlides(){return [
  '<h3>Continuous demand</h3><p>A distribution over a range of quantities.</p><p>Example: a normal approximation.</p>')+
  math(String.raw`\(F(q)=\Pr(D\le q)\)`)+takeaway('The cumulative distribution function (CDF) gives the probability that q units cover all demand.')+theoryOrigin(3),
  {notes:'Lowercase q is a quantity at which we evaluate the CDF; Q denotes the chosen order. In a discrete distribution, add the probabilities up to q. The CDF is nondecreasing and lies between 0 and 1. Do not confuse probability of covering a period with fraction of units served.'}),
- slide('underage-overage','What is the cost of being one unit wrong?',2,'Foundations',
+ slide('underage-overage','Step 2: underage and overage costs',2,'Foundations',
  columns('<h3>One unit too few</h3><p>Lose the margin that unit could have earned.</p>'+math(String.raw`\(C_u=r-c\)`)+ '<p>Coats: $110 − $60 = <strong>$50</strong>.</p>',
  '<h3>One unit too many</h3><p>Pay for a unit but recover only its salvage value.</p>'+math(String.raw`\(C_o=c-s\)`)+ '<p>Coats: $60 − $40 = <strong>$20</strong>.</p>')+
  takeaway('Underage and overage are marginal losses relative to having the right inventory.')+theoryOrigin(3),
  {notes:'Cu is not full selling price: ordering that missing unit would also have cost c. Co is not full purchase cost when salvage is positive. u and o stand for underage and overage.'}),
- slide('critical-ratio','Balance the next unit’s benefit and cost',2,'Foundations',
+ slide('critical-ratio','Step 3: the critical ratio',2,'Foundations',
  table(['The next unit…','Probability','Marginal payoff'],[['Sells',String.raw`\(1-F(Q)\)`,String.raw`\(+C_u\)`],['Remains unsold',String.raw`\(F(Q)\)`,String.raw`\(-C_o\)`]])+
  math(String.raw`\(C_u[1-F(Q^*)]=C_oF(Q^*)\)`)+math(String.raw`\(CR=\frac{C_u}{C_u+C_o},\qquad F(Q^*)=CR\)`)+
  '<p class="small">The equality applies at an interior optimum with continuous demand. We handle discrete demand next. <a href="present.html#proof-loss">Optional short proof</a></p>'+theoryOrigin(3),
@@ -61,7 +61,7 @@ function foundationSlides(){return [
  table(['Relative marginal costs','Critical ratio','Target'],[['Underage costs more','Above 0.5','A higher demand percentile'],['Costs are equal','0.5','A median'],['Overage costs more','Below 0.5','A lower demand percentile']])+
  takeaway('For symmetric normal demand, the median equals the mean. For skewed demand, they can differ.')+theoryOrigin(3),
  {notes:'This qualifies the original MBA shorthand that compared every critical ratio with the mean. For a fixed distribution, increasing Cu relative to Co weakly increases the optimal quantile. Do not interpret a critical ratio as a fill rate.'}),
- slide('discrete-rule','For discrete demand, find the first crossing',1,'Foundations',
+ slide('discrete-rule','Step 4: order with discrete demand',1,'Foundations',
  '<ol><li>Compute the cumulative probabilities F(q).</li><li>Scan from small quantities to large quantities.</li><li>Choose the first quantity where F(q) ≥ CR.</li></ol>'+
  math(String.raw`\(Q^*=\inf\{q\ge0:F(q)\ge CR\}\)`)+takeaway('A jump in the CDF can put coverage above the target. Do not interpolate across the jump.')+theoryOrigin(3),
  {notes:'Inf means the smallest boundary at which the condition holds. This is a generalized quantile. Discrete demand does not itself restrict order quantities to the demand support. At equality on a plateau there can be multiple optima; if the feasible order grid is separately restricted, compare feasible quantities around the crossing.'}),
@@ -69,7 +69,7 @@ function foundationSlides(){return [
  math(String.raw`\(D\sim N(\mu,\sigma^2),\qquad Z=\frac{D-\mu}{\sigma}\sim N(0,1)\)`)+normalDiagram()+
  '<p><strong>Density φ</strong> describes the curve; area gives probability. <strong>CDF Φ</strong> gives the accumulated probability to the left.</p>'+theoryOrigin(3),
  {notes:'σ is a standard deviation; σ² is a variance. Capital Φ is a CDF, lowercase φ is a density. Knowing μ and σ does not imply normality. Normal demand is an approximation and can assign probability to negative demand, so check whether that tail is negligible in the application.'}),
- slide('normal-quantile','Convert the target probability into an order',1.5,'Foundations',
+ slide('normal-quantile','Step 4: order with normal demand',1.5,'Foundations',
  math(String.raw`\(z^*=\Phi^{-1}(CR),\qquad Q^*=\mu+\sigma z^*\)`)+
  '<p>z* is how many standard deviations the order sits above or below the mean.</p>'+
  table(['CR','z*','Order'],[['0.50','0','μ'],['0.8413','≈ 1','≈ μ + σ'],['0.1587','≈ −1','≈ μ − σ']])+
@@ -82,7 +82,7 @@ function foundationSlides(){return [
  reveal('More common normal-table values',table(['z','Φ(z)'],[0,.26,.40,.57,.63,.84,1,1.28,1.65,2].map(z=>[z,n(M.cdf(z),4)])))+
  takeaway('Keep unrounded values for calculations; round the final answer.')+theoryOrigin(3),
  {notes:'The original Session 3 table is retained as a calculated reference rather than a long table to memorize. For negative z, Φ(−z)=1−Φ(z).'}),
- slide('expected-performance','Evaluate the policy, not just Q*',2,'Foundations',
+ slide('expected-performance','Step 5: calculate performance',2,'Foundations',
  '<p>E[·] denotes the probability-weighted average across demand outcomes.</p>'+
  table(['Measure','Expected quantity'],[['Unmet demand',String.raw`\(\mathbb E[(D-Q)^+]\)`],['Sales',String.raw`\(\mu-\mathbb E[(D-Q)^+]\)`],['Leftover',String.raw`\(Q-\mathbb E[\min(D,Q)]\)`]])+
  '<p class="small">Since Q = sales + leftover, collecting terms in the profit formula gives</p>'+
@@ -97,13 +97,17 @@ function foundationSlides(){return [
  reveal('Formula and reference values',math(String.raw`\(L(z)=\phi(z)-z[1-\Phi(z)]\)`)+table(['z','L(z)'],[-1,-.5,-.32,0,.26,.5,.57,.63,1,1.29,1.65,2].map(z=>[z,n(M.loss(z),4)]))+ '<p>For positive z, L(−z) = L(z) + z.</p>')+
  takeaway('Φ(z) is a probability. σL(z) is a quantity.')+theoryOrigin(3),
  {notes:'Unlike the critical ratio, expected shortage says how many units are missing, not just whether any shortage occurs. The reference values are recomputed from the normal model, correcting inconsistent rounded values in the old teaching tables.'}),
+ slide('service-probability','Step 5: in-stock and stock-out probability',.5,'Foundations',
+ math(String.raw`\(\Pr(\text{no shortage})=F(Q)\)`)+math(String.raw`\(\Pr(\text{shortage})=1-F(Q)\)`)+
+ '<p>In-stock probability is the chance that <strong>every customer</strong> can be served during the selling period.</p>'+takeaway('A probability is not an expected number of units.')+theoryOrigin(3),
+ {notes:'Restored from original Session 3 slide 10. Distinguish probability of covering a period from fill rate, the share of demand served. In the normal model, F(Q)=Φ((Q−μ)/σ).'}),
  slide('averages','Can average shortage and leftover both be positive?',1,'Foundations',
- '<p>Order 300. Consider two equally likely demand outcomes.</p>'+
- table(['Demand','Sales','Shortage','Leftover'],[[200,200,0,100],[400,300,100,0],['Average',250,50,50]])+
+ '<p>Order 15 each day. Here is the original three-day example.</p>'+
+ table(['','Day 1','Day 2','Day 3','Average'],[['Demand',6,21,15,14],['Order',15,15,15,15],['Lost sales',0,6,0,2],['Leftover',9,0,0,3]])+
  takeaway('In one period, only one mismatch occurs. Across periods, each can have a positive average.')+theoryOrigin(3),
- {notes:'This is the same two-outcome illustration used in Session 3, not a replacement for Matt Herron’s four-outcome distribution. It explains an expectation, not an additional exercise.'}),
+ {notes:'Original Session 3 slide 11. The slide averages these three equally weighted days. For a probability interpretation, give each outcome probability one third. This is a separate illustration, not Matt Herron’s demand distribution.'}),
  slide('recipe','A recipe we can now apply',.5,'Foundations',
- '<ol class="takeaways"><li><strong>Define the decision.</strong> What is committed before demand?</li><li><strong>Identify the marginal costs.</strong> What is lost by one unit too few or too many?</li><li><strong>Find the target quantile.</strong> CR = Cᵤ/(Cᵤ + Cₒ).</li><li><strong>Evaluate the policy.</strong> Expected sales, shortage, leftover and profit.</li></ol>'+takeaway('Now apply every step to Matt Herron’s coat order.')+theoryOrigin(3),
+ '<ol class="takeaways"><li><strong>Collect inputs:</strong> c, r, s and the demand distribution.</li><li><strong>Calculate marginal costs:</strong> Cᵤ and Cₒ.</li><li><strong>Find the critical ratio:</strong> Cᵤ/(Cᵤ + Cₒ).</li><li><strong>Find the order:</strong> the corresponding demand quantile.</li><li><strong>Evaluate performance:</strong> sales, shortage, leftover, profit.</li></ol>'+theoryOrigin(3),
  {notes:'This is the handoff from the introductory theory to the original class exercise. Keep the notation available in the workbook for reference.'})
 ];}
 
