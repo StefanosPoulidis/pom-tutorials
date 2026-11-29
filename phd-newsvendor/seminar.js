@@ -1,9 +1,28 @@
 /* Page-local adapter for the existing POM slide engine. MBA authentication is untouched. */
 'use strict';
-const seminarState={extensions:false,notes:false};
+const seminarState={extensions:false};
 const sharedRenderSlide=renderSlide;
+const sharedCloseHint=closeHint;
 isAuthenticated=()=>true;
 showApp=()=>{document.getElementById('app-content').style.display='block';};
+// Student support stays inline, with a visible way back to the slide.
+renderHints=function(hints){
+  if(!hints || !hints.length)return '';
+  return '<div class="hint-bar" aria-label="Examples and explanations">'+hints.map((h,i)=>`<button type="button" class="hint-btn" id="hint-button-${i}" onclick="toggleHint(this,${i})" aria-expanded="false" aria-controls="hint-panel-${i}">${h.label}</button>`).join('')+'</div><div class="hint-panels">'+hints.map((h,i)=>`<section class="hint-panel" id="hint-panel-${i}" role="region" aria-labelledby="hint-button-${i}" hidden><div class="hint-panel-header"><span>${h.label}</span><button type="button" class="hint-close" onclick="closeHint(${i})">Close explanation</button></div><div class="hint-panel-body">${h.content}</div></section>`).join('')+'</div>';
+};
+closeHint=function(index){sharedCloseHint(index);requestAnimationFrame(()=>document.getElementById('hint-button-'+index)?.scrollIntoView({block:'nearest'}));};
+// Keep the shared presenter unchanged for MBA sessions; omit its Help control here.
+openPresenterHelp=function(){};
+setupButtonNav=function(){
+  document.getElementById('prev-btn').addEventListener('click',prevSlide);
+  document.getElementById('next-btn').addEventListener('click',nextSlide);
+  document.getElementById('fullscreen-btn').addEventListener('click',toggleFullscreen);
+  document.getElementById('slide-counter').addEventListener('click',openSlideJump);
+  document.getElementById('slide-counter').title='Choose a slide';
+  document.getElementById('slide-viewport').addEventListener('scroll',updateScrollCue,{passive:true});
+  window.addEventListener('resize',updateScrollCue);
+  document.addEventListener('fullscreenchange',updateFullscreenButton);
+};
 function requestedSlide() {
   const slug=location.hash.slice(1);
   const all=seminarSlides(true);
@@ -20,7 +39,6 @@ initPresenter=function(){
   setupKeyboardNav();setupButtonNav();setupTouchNav();updateFullscreenButton();
   new ResizeObserver(entries=>{const h=entries[0].target.getBoundingClientRect().height;document.querySelector(".presenter").style.setProperty("--phd-nav-height",`${h+8}px`);}).observe(document.querySelector(".presenter-nav"));
   document.getElementById('extensions-btn').addEventListener('click',()=>setExtensions(!seminarState.extensions));
-  document.getElementById('notes-btn').addEventListener('click',()=>{seminarState.notes=!seminarState.notes;updateNotes();requestAnimationFrame(updateScrollCue);});
   document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable=true]') || (e.key===' ' && e.target.closest('summary,button,a')))e.stopImmediatePropagation();},true);
   window.addEventListener('hashchange',()=>{
     const target=requestedSlide();if(!target)return;
@@ -32,20 +50,12 @@ renderSlide=function(index){
   sharedRenderSlide(index);
   const s=session.teachingSlides[index];
   document.getElementById('slide-container').dataset.slideId=s.id;
-  document.getElementById('pacing').textContent=s.section;
+  document.getElementById('section-label').textContent=s.section;
   const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide optional material':'Optional material';btn.setAttribute('aria-pressed',String(seminarState.extensions));
   history.replaceState(null,'',`#${s.id}`);
-  if(s.source){const p=document.createElement('p');p.className='source case-source';p.textContent=sourceLabel(s.source);document.getElementById('slide-container').append(p);}
   document.querySelectorAll('.solution-reveal').forEach(d=>d.addEventListener('toggle',()=>requestAnimationFrame(updateScrollCue)));
-  updateNotes();requestAnimationFrame(updateScrollCue);
+  requestAnimationFrame(updateScrollCue);
 };
-function updateNotes(){
-  const box=document.getElementById('teaching-notes');box.hidden=!seminarState.notes;
-  const h=document.createElement('h3');h.textContent='Teaching notes';
-  const p=document.createElement('p');p.textContent=session.teachingSlides[currentSlide].notes;
-  box.replaceChildren(h,p);
-  document.getElementById('notes-btn').setAttribute('aria-expanded',String(seminarState.notes));
-}
 function setExtensions(value){
   const selected=session.teachingSlides[currentSlide];
   seminarState.extensions=value;

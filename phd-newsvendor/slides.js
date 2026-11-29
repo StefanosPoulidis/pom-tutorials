@@ -97,14 +97,14 @@ const RESEARCH=columns('<h3>Recommend an action</h3><p>Reveal the best chess mov
  takeaway('Evaluate advice beyond the decision on which it is delivered.')+
  '<p class="small">Evidence from chess. Whether these patterns transfer to inventory decisions is an open question.</p>'+
  '<p class="source"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5128584" target="_blank" rel="noopener">Poulidis, Ge, H. Bastani &amp; O. Bastani, Action vs. Attention Signals for Human-AI Collaboration</a> · <a href="https://knowledge.insead.edu/operations/should-ai-nudge-you-or-tell-you-what-do" target="_blank" rel="noopener">Author research summary</a></p>';
-function slide(id,title,minutes,section,content,options={}) {return {id,title,minutes,section,type:'concept',content,notes:'',...options};}
+function slide(id,title,_minutes,section,content,options={}) {return {id,title,section,type:'concept',content,...options};}
 const FEEDBACK_URL='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=Xu-lWwkxd06Fvc_rDTR-goibBJjQJpdBorUVgDN5V5BUREY5VTY1VUpTNTdWT1pGUkY3MFhFRkdSVi4u&origin=QRCode';
 const ATTENDANCE_URL='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=Xu-lWwkxd06Fvc_rDTR-goibBJjQJpdBorUVgDN5V5BUMFpVS1BXRFk0MzY5OTVGSVUwOUZGWjlMWi4u&origin=QRCode';
 function qrCard(label,file,url){return `<a class="qr-card" href="${url}" target="_blank" rel="noopener"><h3>${label}</h3><div class="qr-paper"><div class="qr-crop"><img src="assets/${file}" width="1890" height="1890" alt="QR code for ${label.toLowerCase()}"></div></div><span class="qr-link">Scan or open the form</span></a>`;}
 const PHD_SLIDES=[
  slide('opening','The Newsvendor Model and Human Decision-Making',.5,'Opening',
  '<p class="eyebrow">PhD Session · POM Tutorials</p><p class="lede">Learn the model. Apply it. Study the decision maker.</p><div class="route"><span>Foundations</span><span>Two original cases</span><span>Behavior &amp; advice</span><span>Research directions</span></div><p>Stefanos Poulidis · INSEAD</p>',
- {type:'title',notes:'Beginner introduction for PhD students. Both selected cases are complete in the main sequence. For a one-hour class, demonstrate one payoff row and move quickly through repeated arithmetic. Allow longer for discussion or independent student attempts. The formal proof, contracts and other cases remain optional. Timing is an estimate, not a rehearsed duration.'}),
+ {type:'title'}),
  ...foundationSlides(),
  ...mattSlides(),
  ...bankingSlides(),
@@ -113,12 +113,12 @@ const PHD_SLIDES=[
  '<h3>Funding</h3><p>Balance expensive backup against unused commitments.</p><p><strong>The same quantile logic applies.</strong></p>')+
  takeaway('We have a benchmark for a good decision. We have not yet explained how people choose.')+
  '<p>Next: do people follow the benchmark, and can advice help?</p>',
- {notes:'This is the explicit bridge missing from the earlier deck. The exercises establish an ex-ante policy and a way to quantify mistakes. The remaining slides study behavior around that policy, rather than introducing an unrelated literature.'}),
+ {}),
  slide('behavior','Do people choose the optimal order?',2,'Behavior & advice',BEHAVIOR,
- {theme:'p4',notes:'Connect to the initial private guesses for Matt Herron. The classic experiment separates known demand from the human ordering decision. Do not diagnose a student from one response. Mechanism explanations are compatible with the evidence, not uniquely identified. A single bad realized outcome does not show Q* was wrong.'}),
+ {theme:'p4'}),
  slide('action-attention','If we know the answer, how should we help?',2,'Behavior & advice',
  '<p>Giving Q* is one possible response to ordering bias. Another is to help the person reason. My work studies this design choice in chess.</p>'+RESEARCH,
- {theme:'p4',notes:'Keep this to one research example, not another job talk. Action and attention signals were delivered at the same kinds of critical moments. Separate the advised move from subsequent decisions. Subsequent play is not itself a measure of durable learning. The inventory implication is a proposed research direction, not a finding of this paper.'}),
+ {theme:'p4'}),
  slide('research-question','Return to the coat order',2,'Behavior & advice',
  '<p>Imagine a sequence of one-period orders. Flag selected rounds where a cost change makes the order especially consequential.</p>'+
  columns('<h3>Action recommendation</h3><p>“Order 300 coats.”</p>',
@@ -126,21 +126,21 @@ const PHD_SLIDES=[
  '<p>Use the same signal occasions and demand/cost information. Compare current decisions and later orders after advice is removed.</p>'+
  takeaway('Can support improve the current order while preserving the ability to adapt?')+
  '<p class="small">A proposed inventory experiment. Compare with a no-advice group; the effects are not known in advance.</p>',
- {theme:'p4',notes:'This applies the chess question to repeated independent newsvendor decisions. In selected rounds, a cost change makes mistakes more consequential; both intervention groups are signaled in exactly those rounds. All groups see the same demand and cost data. The action message supplies that round’s Q*, illustrated by 300 in the original coat case; the attention signal supplies timing without the answer. Include a no-advice baseline, measure expected-profit loss relative to the correct Q* for each round, and test subsequent adaptation without advice. There is no inventory carryover. A later transfer task differs from long-term skill formation.'}),
+ {theme:'p4'}),
  slide('research-frontier','The newsvendor remains a research platform',1.5,'Research directions',
  '<p>Each paper changes an assumption we used today.</p>'+readingCards()+
  takeaway('Choose an assumption to relax, then ask how the decision or its implementation changes.'),
- {theme:'p4',notes:'Selected papers, not a comprehensive literature review. Dates are publication years; Lugosi et al. appeared online in 2023 and in the 2024 issue. The workbook has full titles, venues and descriptions. The ML paper adds a price decision; Feng and Gao is laboratory newsvendor evidence, unlike the chess study.'}),
+ {theme:'p4'}),
  slide('takeaways','From a simple model to a research question',.5,'Closing',
- '<ol class="takeaways"><li><strong>Model the timing and the trade-off.</strong> Choose before demand, then pay for shortages or excess.</li><li><strong>Use a quantile, then evaluate performance.</strong> Costs set the percentile; the demand distribution sets Q*.</li><li><strong>Study what the benchmark leaves open.</strong> Learning, incentives, human choices and the design of advice.</li></ol><p><a href="index.html#foundations">Theory reference</a> · <a href="index.html#readings">Research readings</a> · <a href="index.html#extensions">More original exercises</a></p>',
- {notes:'Close with the same two goals as the opening: make a decision and understand the decision maker. The optional material is available for independent study; it need not be taught in this hour.'}),
+ '<ol class="takeaways"><li><strong>Model the timing and the trade-off.</strong> Choose before demand, then pay for shortages or excess.</li><li><strong>Use a quantile, then evaluate performance.</strong> Costs set the percentile; the demand distribution sets Q*.</li><li><strong>Study what the benchmark leaves open.</strong> Learning, incentives, human choices and the design of advice.</li></ol><p><a href="index.html#foundations">Theory reference</a> · <a href="index.html#readings">Research readings</a> · <a href="index.html#extensions">More exercises</a></p>',
+ {}),
  slide('closing','Thank you',.5,'Closing',
  '<p class="closing-intro">Please scan to record your attendance and share your feedback.</p>'+
  '<div class="qr-grid">'+
  qrCard('Teaching feedback','teaching-feedback.png',FEEDBACK_URL)+
  qrCard('Seminar attendance','seminar-attendance.png',ATTENDANCE_URL)+
  '</div>',
- {notes:'NUS supplied both QR codes. Images are preserved byte-for-byte; CSS shows only the QR region on white. Each code and its label also link to the corresponding form. Leave this slide up while participants scan.'})
+ {})
 ];
 
 const chapterStarts=[
@@ -149,16 +149,15 @@ const chapterStarts=[
  {id:'banking',label:'3. Commit funds',start:'reactive-capacity',description:'Normal demand and backup capacity in Banking Crisis, parts (a)–(d), including pooling and a service target.' },
  {id:'behavior',label:'4. Study decisions',start:'exercises-to-research',description:'The optimal benchmark, human choices, AI advice and further research.'}
 ];
-const PHD_CHAPTERS=chapterStarts.map((c,i)=>{const start=PHD_SLIDES.findIndex(s=>s.id===c.start),end=i+1<chapterStarts.length?PHD_SLIDES.findIndex(s=>s.id===chapterStarts[i+1].start):PHD_SLIDES.length-1;return {...c,minutes:PHD_SLIDES.slice(start,end).reduce((sum,s)=>sum+s.minutes,0)};});
-const PHD_DURATION=PHD_SLIDES.reduce((sum,s)=>sum+s.minutes,0);
+const PHD_CHAPTERS=chapterStarts;
 const PHD_EXTENSIONS=[
- slide('proof-loss','Proof of the critical ratio (1/2)',0,'Optional proof',PROOF_1,{theme:'p3',notes:'Continuous demand with a continuous density. Derive (1) using min(D,Q)=Q−(Q−D)+, then integrate the leftover term over 0≤d≤Q. The optimization variable Q is a nonnegative real quantity.'}),
- slide('proof-optimum','Proof of the critical ratio (2/2)',0,'Optional proof',PROOF_2,{theme:'p3',notes:'Leibniz gives F(Q), since the upper-limit term is zero. The derivative changes from positive to negative and J is concave, so a stationary point exists and is globally optimal. F inverse denotes the generalized quantile; uniqueness is not assumed.'}),
- slide('proof-discrete','Discrete demand and the quantile condition',0,'Optional proof',PROOF_3,{theme:'p3',notes:'For arbitrary nonnegative demand, (Q−D)+ is convex in Q, so J is concave. Its pointwise left and right slopes use indicators D<Q and D≤Q; bounded slopes justify differentiation under the expectation. At zero, only the right derivative is required. A CDF plateau exactly at CR permits an interval of optimal quantities.'}),
+ slide('proof-loss','Proof of the critical ratio (1/2)',0,'Optional proof',PROOF_1,{theme:'p3'}),
+ slide('proof-optimum','Proof of the critical ratio (2/2)',0,'Optional proof',PROOF_2,{theme:'p3'}),
+ slide('proof-discrete','Discrete demand and the quantile condition',0,'Optional proof',PROOF_3,{theme:'p3'}),
  ...contractSlides(),
  ...['eloise','electricity','energy'].flatMap(id=>[
-  slide(id+'-setup',caseById(id).title,0,'Extra exercise',caseContext(id)+prompt(caseById(id).questions.join('<br><br>')),{theme:'p3',source:id,notes:'Optional original exercise, outside the core timing. Choose only if there is additional time.'}),
-  slide(id+'-solutions',caseById(id).title+': worked solution',0,'Extra exercise',PHD_SOLUTIONS[id].map((s,i)=>reveal(caseById(id).questions[i],s)).join(''),{theme:'p3',source:id,notes:'Open only the selected part. Full original questions and solutions are also in the workbook.'})
+  slide(id+'-setup',caseById(id).title,0,'Extra exercise',caseContext(id)+prompt(caseById(id).questions.join('<br><br>')),{theme:'p3',source:id}),
+  slide(id+'-solutions',caseById(id).title+': worked solution',0,'Extra exercise',PHD_SOLUTIONS[id].map((s,i)=>reveal(caseById(id).questions[i],s)).join(''),{theme:'p3',source:id})
  ])
 ];
 

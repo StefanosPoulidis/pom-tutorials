@@ -4,11 +4,13 @@ A public extra session within the existing POM Tutorials platform. The main logi
 
 Open the published slides at https://stefanospoulidis.github.io/pom-tutorials/phd-newsvendor/present.html. The toolbar's **Session workbook** link opens the exercises and solutions. A local folder URL displays a directory listing; use the published URL or serve this repository over HTTP for a local preview.
 
-## Teaching sequence and appearance
+## Student session and appearance
 
 The presentation now has **48 main slides and 11 optional slides**, with every part of Matt Herron (a–c) and Banking Crisis (a–d) in the main sequence. The closing thank-you slide is always last, even with optional material enabled. The toolbar counter, keyboard navigation and ARIA remain owned by the shared presenter engine.
 
-The main path is estimated at 53.5 minutes of guided explanation and worked steps. For an approximately one-hour lecture, demonstrate one payoff row and move quickly through repeated calculations. Allow longer for independent attempts and discussion. The full proof, contracts and three other cases are optional.
+The slides are student-facing. The full proof, contracts and three other cases are optional. Presenter pacing, rationale and suggested explanations are supplied separately in a private instructor guide, not in the public slide data or workbook.
+
+`learning.js` supplies 75 optional explanations across 57 slides: worked examples, hints, common misconceptions and applications. Each opens inline with a visible **Close explanation** button; Escape also closes it. The workbook collects the same explanations for independent study. The PhD session omits the shared presenter's Help overlay and Teaching notes controls, without changing the original MBA presenter.
 
 The optional proof uses numbered equations to derive expected profit, apply Leibniz's rule, establish concavity and obtain the critical ratio. A separate slide gives the one-sided derivative conditions for discrete demand, the nonnegative boundary and the generalized quantile. The workbook contains the same proof.
 
@@ -38,7 +40,7 @@ node scripts/build-phd-source.cjs --check
 node --test tests/seminar.test.cjs
 ```
 
-Tests cover source integrity, complete core case coverage, beginner prerequisite order, independently calculated mathematical results, KaTeX, local assets, public access boundaries, and the final QR slide in both presentation modes. Browser checks cover large text, white contrast, worked-solution disclosures, slide counters, optional content, and 720p/narrow layouts.
+Tests cover source integrity, complete core case coverage, beginner prerequisite order, independently calculated mathematical results, all slide and hint KaTeX, local assets, public access boundaries, student-facing content, and the final QR slide in both presentation modes. Browser checks cover large text, white contrast, explanation opening/closing, worked-solution disclosures, slide counters, optional content, and 720p/narrow layouts.
 
 ## Research scope
 
@@ -48,6 +50,6 @@ The final reading slide links to four publisher records, checked on 29 November 
 
 ## Isolation and verification
 
-The public pages load only the scoped source snapshot, never `config.js`, `content.js` or `app.js`. The presenter adapter does not read or write MBA authentication or storage. Original question wording is checked against its source; quantitative checks include independent reference values and numerical quadrature. Browser QA covers solutions, all core and optional slides, notes, direct links, narrow-screen overflow, and the main-platform entry point.
+The public pages load only the scoped source snapshot, never `config.js`, `content.js` or `app.js`. The presenter adapter does not read or write MBA authentication or storage. Original question wording is checked against its source; quantitative checks include independent reference values and numerical quadrature. Browser QA covers solutions, all core and optional slides, contextual explanations, direct links, narrow-screen overflow, and the main-platform entry point.
 
 Legacy `#slide-N` links on the PhD landing page redirect to the corresponding numbered slide in the rebuilt presentation; new links use stable semantic IDs.
