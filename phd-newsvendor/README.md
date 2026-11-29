@@ -6,9 +6,11 @@ Open the published slides at https://stefanospoulidis.github.io/pom-tutorials/ph
 
 ## Teaching sequence and appearance
 
-The presentation now has **48 main slides and 10 optional slides**, with every part of Matt Herron (a–c) and Banking Crisis (a–d) in the main sequence. The closing thank-you slide is always last, even with optional material enabled. The toolbar counter, keyboard navigation and ARIA remain owned by the shared presenter engine.
+The presentation now has **48 main slides and 11 optional slides**, with every part of Matt Herron (a–c) and Banking Crisis (a–d) in the main sequence. The closing thank-you slide is always last, even with optional material enabled. The toolbar counter, keyboard navigation and ARIA remain owned by the shared presenter engine.
 
 The main path is estimated at 53.5 minutes of guided explanation and worked steps. For an approximately one-hour lecture, demonstrate one payoff row and move quickly through repeated calculations. Allow longer for independent attempts and discussion. The full proof, contracts and three other cases are optional.
+
+The optional proof uses numbered equations to derive expected profit, apply Leibniz's rule, establish concavity and obtain the critical ratio. A separate slide gives the one-sided derivative conditions for discrete demand, the nonnegative boundary and the generalized quantile. The workbook contains the same proof.
 
 The white background, navy text (#102B52), blue accent (#006EB7) and Futura font follow the user's NUS PowerPoint reference. Futura is used when installed, with Avenir Next and sans-serif fallbacks; no proprietary font file is redistributed. Presentation body type is 28–34 px on desktop. The uploaded job-talk PowerPoint is a read-only style reference and is not published.
 

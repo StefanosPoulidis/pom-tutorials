@@ -65,8 +65,28 @@ const PHD_SOLUTIONS={
  ]
 };
 
-const PROOF_1='<p>Assume nonnegative demand with finite mean, r > c > s, and the expected-profit objective. Define the expected cost of excess and shortage:</p>'+math(String.raw`\(G(Q)=C_o\mathbb E[(Q-D)^+]+C_u\mathbb E[(D-Q)^+]\)`)+math(String.raw`\(\mathbb E[\pi(Q,D)]=(r-c)\mathbb E[D]-G(Q)\)`)+ '<p>The first term does not depend on Q. Maximizing expected profit therefore minimizes G.</p>'+reveal('Differentiate the expected mismatch costs','<p>For continuous demand, the slope of excess is 1 when D < Q; the slope of shortage is −1 when D > Q.</p>'+math(String.raw`\(\frac{d}{dQ}\mathbb E[(Q-D)^+]=F(Q),\quad \frac{d}{dQ}\mathbb E[(D-Q)^+]=-[1-F(Q)]\)`)+ '<p>These slopes are bounded, which justifies differentiating under the expectation.</p>');
-const PROOF_2=math(String.raw`\(G'(Q)=(C_u+C_o)F(Q)-C_u\)`)+ '<p>F is nondecreasing, so G′ is nondecreasing and G is convex. An interior zero is a global minimum.</p>'+math(String.raw`\(F(Q^*)=\frac{C_u}{C_u+C_o}\)`)+ '<p>With discrete demand, a minimum satisfies</p>'+math(String.raw`\(F(Q^{*-})\le CR\le F(Q^*)\)`)+ '<p class="small">F(q⁻) = Pr(D < q). At Q = 0, use the one-sided boundary condition. A strictly increasing CDF at the crossing gives a unique continuous optimum; a plateau can give several optima.</p>';
+const PROOF_1='<div class="formal-proof">'+
+ String.raw`<p class="proof-assumptions"><strong>Assumptions.</strong> \(D\ge0\), \(\mathbb E[D]<\infty\), with continuous density \(f\) and CDF \(F\); \(r>c>s\); \(Q\ge0\).</p>`+
+ String.raw`<p><strong>Proof.</strong> Write \(x^+=\max\{x,0\}\). Using \(\min\{D,Q\}=Q-(Q-D)^+\),</p>`+
+ math(String.raw`\(\begin{aligned}\pi(Q,D)&=r\min\{D,Q\}+s(Q-D)^+-cQ\\&=(r-c)Q-(r-s)(Q-D)^+.\end{aligned}\qquad (1)\)`)+
+ '<p>Taking expectations gives</p>'+
+ math(String.raw`\(\begin{aligned}J(Q)&:=\mathbb E[\pi(Q,D)]\\&=(r-c)Q-(r-s)\int_0^Q(Q-d)f(d)\,\mathrm d d.\end{aligned}\qquad (2)\)`)+
+ String.raw`<p class="proof-assumptions">We solve \(\displaystyle\max_{Q\ge0}J(Q)\).</p></div>`;
+const PROOF_2='<div class="formal-proof">'+
+ '<p>By Leibniz’s rule,</p>'+
+ math(String.raw`\(\displaystyle\frac{\mathrm d}{\mathrm dQ}\int_0^Q(Q-d)f(d)\,\mathrm d d=(Q-Q)f(Q)+\int_0^Q f(d)\,\mathrm d d=F(Q).\qquad (3)\)`)+
+ math(String.raw`\(\begin{aligned}J'(Q)&=(r-c)-(r-s)F(Q),\\J''(Q)&=-(r-s)f(Q)\le0.\end{aligned}\qquad (4)\)`)+
+ String.raw`<p class="proof-assumptions">Since \(J'(0)=r-c>0\) and \(\lim_{Q\to\infty}J'(Q)=s-c<0\), a stationary point exists. Concavity makes it a global maximum. Setting \(J'(Q^*)=0\),</p>`+
+ math(String.raw`\(\displaystyle\boxed{F(Q^*)=\frac{r-c}{r-s}=\frac{C_u}{C_u+C_o}=CR}.\qquad (5)\)`)+
+ String.raw`<p class="proof-assumptions">Here \(C_u=r-c\) and \(C_o=c-s\). Thus \(Q^*=F^{-1}(CR)\), choosing the smallest CDF crossing. \(\square\)</p></div>`;
+const PROOF_3='<div class="formal-proof">'+
+ String.raw`<p class="proof-assumptions">With atoms in demand, \(J\) remains concave. Let \(F(q^-)=\Pr(D\lt q)\). The one-sided derivatives are</p>`+
+ math(String.raw`\(\begin{aligned}J'_-(Q)&=(r-c)-(r-s)F(Q^-),\\J'_+(Q)&=(r-c)-(r-s)F(Q).\end{aligned}\qquad (6)\)`)+
+ String.raw`<p class="proof-assumptions">For \(Q^*>0\), concavity gives</p>`+
+ math(String.raw`\(\begin{aligned}Q^*\in\arg\max_{Q\ge0}J(Q)&\iff J'_-(Q^*)\ge0\ge J'_+(Q^*)\\&\iff \boxed{F(Q^{*-})\le CR\le F(Q^*)}.\end{aligned}\qquad (7)\)`)+
+ String.raw`<p class="proof-assumptions">At \(Q^*=0\), optimality requires \(J'_+(0)\le0\), or \(F(0)\ge CR\). In either case, the smallest optimal quantity is</p>`+
+ math(String.raw`\(\displaystyle Q^*=F^{-1}(CR):=\inf\{q\ge0:F(q)\ge CR\}.\qquad (8)\)`)+
+ '<p class="proof-assumptions">A CDF plateau at CR can give several optima; strict increase at the crossing gives uniqueness.</p></div>';
 const BEHAVIOR='<p>Schweitzer &amp; Cachon (2000) let people order with a <strong>known demand distribution</strong>.</p>'+
  table(['Product margin','Expected-profit benchmark','Observed ordering'],[['High','Above the mean','Below the optimum'],['Low','Below the mean','Above the optimum']])+
  takeaway('Knowing the inputs and the optimal rule does not ensure people choose Q*.')+
@@ -132,8 +152,9 @@ const chapterStarts=[
 const PHD_CHAPTERS=chapterStarts.map((c,i)=>{const start=PHD_SLIDES.findIndex(s=>s.id===c.start),end=i+1<chapterStarts.length?PHD_SLIDES.findIndex(s=>s.id===chapterStarts[i+1].start):PHD_SLIDES.length-1;return {...c,minutes:PHD_SLIDES.slice(start,end).reduce((sum,s)=>sum+s.minutes,0)};});
 const PHD_DURATION=PHD_SLIDES.reduce((sum,s)=>sum+s.minutes,0);
 const PHD_EXTENSIONS=[
- slide('proof-loss','A short proof of the critical ratio',0,'Optional proof',PROOF_1,{theme:'p3',notes:'Expand the derivative step if useful. Finite first moment makes the mismatch cost finite; the bounded pointwise derivatives justify taking expectations.'}),
- slide('proof-optimum','Convexity and the discrete quantile',0,'Optional proof',PROOF_2,{theme:'p3',notes:'For atoms, the left and right derivatives straddle zero when F(Q−)≤CR≤F(Q). At a nonnegative boundary use the one-sided condition. Unique solutions require more than convexity.'}),
+ slide('proof-loss','Proof of the critical ratio (1/2)',0,'Optional proof',PROOF_1,{theme:'p3',notes:'Continuous demand with a continuous density. Derive (1) using min(D,Q)=Q−(Q−D)+, then integrate the leftover term over 0≤d≤Q. The optimization variable Q is a nonnegative real quantity.'}),
+ slide('proof-optimum','Proof of the critical ratio (2/2)',0,'Optional proof',PROOF_2,{theme:'p3',notes:'Leibniz gives F(Q), since the upper-limit term is zero. The derivative changes from positive to negative and J is concave, so a stationary point exists and is globally optimal. F inverse denotes the generalized quantile; uniqueness is not assumed.'}),
+ slide('proof-discrete','Discrete demand and the quantile condition',0,'Optional proof',PROOF_3,{theme:'p3',notes:'For arbitrary nonnegative demand, (Q−D)+ is convex in Q, so J is concave. Its pointwise left and right slopes use indicators D<Q and D≤Q; bounded slopes justify differentiation under the expectation. At zero, only the right derivative is required. A CDF plateau exactly at CR permits an interval of optimal quantities.'}),
  ...contractSlides(),
  ...['eloise','electricity','energy'].flatMap(id=>[
   slide(id+'-setup',caseById(id).title,0,'Extra exercise',caseContext(id)+prompt(caseById(id).questions.join('<br><br>')),{theme:'p3',source:id,notes:'Optional original exercise, outside the core timing. Choose only if there is additional time.'}),

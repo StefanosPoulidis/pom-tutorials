@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('core-cases').innerHTML=exercise('matt')+exercise('banking');
   document.getElementById('extra-cases').innerHTML=['eloise','electricity','energy'].map(id=>exercise(id,true)).join('');
   document.getElementById('additions').innerHTML=
-    reveal('A short proof of the critical ratio',PROOF_1+PROOF_2)+
+    reveal('Proof of the critical ratio',PROOF_1+PROOF_2+'<h3>Discrete demand and the quantile condition</h3>'+PROOF_3)+
     reveal('Schweitzer–Cachon: behavioral ordering',BEHAVIOR)+
     reveal('Action vs. Attention: connection to decision support',RESEARCH+PHD_SLIDES.find(s=>s.id==='research-question').content);
   document.getElementById('research-readings').innerHTML=readingList();

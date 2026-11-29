@@ -38,6 +38,9 @@
 .phd-seminar .formula-box { color:var(--ink); background:var(--wash); border:0; border-radius:3px; font-size:1em; margin:.7rem 0; padding:.65rem 1rem; overflow-x:auto; }
 .phd-seminar .formula-box .katex { font-size:1.08em; }
 .phd-seminar .formula-box .katex-display { margin:.3rem 0; }
+.formal-proof .proof-assumptions { font-size:.82em; line-height:1.4; }
+.formal-proof .formula-box { background:white; border-left:2px solid var(--line); text-align:left; }
+.phd-seminar .formal-proof .formula-box { padding:.35rem .85rem; margin:.45rem 0; }
 .phd-seminar .slide-formula .slide-body { text-align:left; }
 .phd-seminar .small { color:var(--muted); font-size:21px; line-height:1.4; }
 .phd-seminar .source { color:var(--muted); font:400 18px/1.4 'Avenir Next',Arial,sans-serif; }
