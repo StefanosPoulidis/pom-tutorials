@@ -58,7 +58,7 @@ function bankingSlides(){return [
  {source:'banking'}),
  slide('banking-costs','Banking Crisis (a): identify the trade-off',1,'Banking Crisis',
  prompt(caseById('banking').questions[0])+reveal('Identify underage and overage costs',table(['One dollar too little','One dollar too much'],[['Pay 40% rather than 25%','Pay 25% on unused funding'],['Cᵤ = 15%','Cₒ = 25%']]))+
- math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[(D-Q)^+]\)`),
+ math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[\max(0,D-Q)]\)`),
  {source:'banking'}),
  slide('banking-order','Banking Crisis (a): choose the commitment',1,'Banking Crisis',
  math(String.raw`\(CR=\frac{0.15}{0.15+0.25}=0.375\)`)+math(String.raw`\(z^*=\Phi^{-1}(0.375)\approx-0.31864\)`)+math(String.raw`\(Q^*=300+100z^*\approx\boxed{\$268.14\text{M}}\)`)+

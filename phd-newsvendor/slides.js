@@ -27,15 +27,15 @@ const mattProfitTable=table(['Order Q','D = 100','D = 200','D = 300','D = 400','
 const performanceTable=(a,currency)=>table(['Quantity / measure','Value'],[
   ['Continuous Q*',n(a.q)],['Expected shortage',n(a.shortage)],['Expected sales',n(a.sales)],['Expected leftover',n(a.leftover)],['Expected profit',currency+n(a.profit)]
 ]);
-const lossFormula=math(String.raw`\(z=(Q-\mu)/\sigma,\qquad L(z)=\phi(z)-z[1-\Phi(z)]\)<br>\(\mathbb E[(D-Q)^+]=\sigma L(z)\)`);
+const lossFormula=math(String.raw`\(z=(Q-\mu)/\sigma,\qquad L(z)=\phi(z)-z[1-\Phi(z)]\)<br>\(\mathbb E[\max(0,D-Q)]=\sigma L(z)\)`);
 const PHD_SOLUTIONS={
  matt:[
-  math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s(Q-D)^+-cQ\)`)+mattProfitTable+'<p><strong>Q = 300 maximizes expected profit at $10,800.</strong> Weight the four demand outcomes by 0.10, 0.40, 0.40, 0.10.</p>',
+  math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s\max(0,Q-D)-cQ\)`)+mattProfitTable+'<p><strong>Q = 300 maximizes expected profit at $10,800.</strong> Weight the four demand outcomes by 0.10, 0.40, 0.40, 0.10.</p>',
   math(String.raw`\(C_u=110-60=50,\quad C_o=60-40=20,\quad CR=\frac{50}{70}=0.7143\)`)+table(['Q','F(Q)'],[[100,.10],[200,.50],[300,'<strong>0.90</strong>'],[400,1]])+'<p>The first CDF crossing is at <strong>Q = 300</strong>. Actual coverage is 90%, not 71.43%: the discrete CDF jumps across the target. The generalized quantile gives an optimum; it need not give a unique one when the ratio equals a CDF plateau.</p>',
   math(String.raw`\(\mu=250,\quad \sigma=\sqrt{6500}\approx80.623\)<br>\(z^*=\Phi^{-1}(5/7)\approx0.56595,\quad Q^*\approx295.63\)`)+lossFormula+performanceTable(matt,'$')+'<p>These are continuous-normal approximation values, computed before rounding. For whole coats, compare Q = 295 and Q = 296 under that model; 296 is better. The original discrete model still gives Q = 300.</p>'
  ],
  banking:[
-  math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[(D-Q)^+]\)<br>\(C_u=0.40-0.25=0.15,\quad C_o=0.25,\quad CR=0.375\)`)+`<p>Therefore z* = ${n(bank.z,5)} and <strong>Q* = $${n(bank.q)}M</strong>. Commit less than the mean because unused funding costs 25%, while undercommitting costs the 15% backup premium.</p>`,
+  math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[\max(0,D-Q)]\)<br>\(C_u=0.40-0.25=0.15,\quad C_o=0.25,\quad CR=0.375\)`)+`<p>Therefore z* = ${n(bank.z,5)} and <strong>Q* = $${n(bank.q)}M</strong>. Commit less than the mean because unused funding costs 25%, while undercommitting costs the 15% backup premium.</p>`,
   lossFormula+table(['Component','Annualized cost ($M)'],[
    [`Committed TARP funding: 0.25 × ${n(bank.q)}`,n(.25*bank.q)],
    [`Expected overnight borrowing: 0.40 × ${n(bank.shortage)}`,n(.40*bank.shortage)],
@@ -56,7 +56,7 @@ const PHD_SOLUTIONS={
    ['Expected base-load usage',n(electricity.sales,0)],['Expected peak-load usage',n(electricity.shortage,0)],
    ['Weekly operating cost','€'+n(electricityOperating,0)],['Weekly capital cost','€'+n(electricityCapital,0)],
    ['Weekly total','€'+n(electricityOperating+electricityCapital,0)]
-  ])+'<p>The course approximation treats demand above total capacity as negligible (about 0.135% probability). For a strictly capped calculation, subtract E[(D − 1,600,000)⁺] from peak usage and specify how unmet demand is treated. Capital costs must be expressed on the same weekly basis as operating costs.</p>'
+  ])+'<p>The course approximation treats demand above total capacity as negligible (about 0.135% probability). For a strictly capped calculation, subtract E[max(0, D − 1,600,000)] from peak usage and specify how unmet demand is treated. Capital costs must be expressed on the same weekly basis as operating costs.</p>'
  ],
  energy:[
   math(String.raw`\(CR_P=(10000-5000)/10000=0.5\)`)+`<p><strong>Pipeline Q* = ${n(pipeline.q,0)} mcf.</strong> Equal marginal costs place the optimum at the median, which equals the mean in this normal model.</p>`,
@@ -67,8 +67,8 @@ const PHD_SOLUTIONS={
 
 const PROOF_1='<div class="formal-proof">'+
  String.raw`<p class="proof-assumptions"><strong>Assumptions.</strong> \(D\ge0\), \(\mathbb E[D]<\infty\), with continuous density \(f\) and CDF \(F\); \(r>c>s\); \(Q\ge0\).</p>`+
- String.raw`<p><strong>Proof.</strong> Write \(x^+=\max\{x,0\}\). Using \(\min\{D,Q\}=Q-(Q-D)^+\),</p>`+
- math(String.raw`\(\begin{aligned}\pi(Q,D)&=r\min\{D,Q\}+s(Q-D)^+-cQ\\&=(r-c)Q-(r-s)(Q-D)^+.\end{aligned}\qquad (1)\)`)+
+ String.raw`<p><strong>Proof</strong> Using \(\min\{D,Q\}=Q-\max(0,Q-D)\),</p>`+
+ math(String.raw`\(\begin{aligned}\pi(Q,D)&=r\min\{D,Q\}+s\max(0,Q-D)-cQ\\&=(r-c)Q-(r-s)\max(0,Q-D).\end{aligned}\qquad (1)\)`)+
  '<p>Taking expectations gives</p>'+
  math(String.raw`\(\begin{aligned}J(Q)&:=\mathbb E[\pi(Q,D)]\\&=(r-c)Q-(r-s)\int_0^Q(Q-d)f(d)\,\mathrm d d.\end{aligned}\qquad (2)\)`)+
  String.raw`<p class="proof-assumptions">We solve \(\displaystyle\max_{Q\ge0}J(Q)\).</p></div>`;
@@ -92,38 +92,40 @@ const BEHAVIOR='<p>Schweitzer &amp; Cachon (2000) let people order with a <stron
  takeaway('Knowing the inputs and the optimal rule does not ensure people choose Q*.')+
  '<p class="small">For the symmetric demand used here, the pattern is called <strong>pull to center</strong>. Anchoring and a desire to reduce realized inventory error are compatible explanations.</p>'+
  '<p class="source"><a href="https://doi.org/10.1287/mnsc.46.3.404.12070" target="_blank" rel="noopener">Schweitzer &amp; Cachon (2000), Management Science</a></p>';
-const RESEARCH=columns('<h3>Recommend an action</h3><p>Reveal the best chess move.</p><p>Better advised moves, but weaker subsequent play.</p>',
- '<h3>Direct attention</h3><p>Flag the same critical moment without revealing the move.</p><p>More deliberation and stronger subsequent play.</p>')+
+const RESEARCH=columns('<h3>Recommend an action</h3>'+bullets(['Reveal the best chess move','Better advised moves, but weaker subsequent play']),
+ '<h3>Direct attention</h3>'+bullets(['Flag the same critical moment without the answer','More deliberation and stronger subsequent play']))+
  takeaway('Evaluate advice beyond the decision on which it is delivered.')+
  '<p class="small">Evidence from chess. Whether these patterns transfer to inventory decisions is an open question.</p>'+
  '<p class="source"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5128584" target="_blank" rel="noopener">Poulidis, Ge, H. Bastani &amp; O. Bastani, Action vs. Attention Signals for Human-AI Collaboration</a> · <a href="https://knowledge.insead.edu/operations/should-ai-nudge-you-or-tell-you-what-do" target="_blank" rel="noopener">Author research summary</a></p>';
-function slide(id,title,_minutes,section,content,options={}) {return {id,title,section,type:'concept',content,...options};}
+// Remove sentence-end punctuation from projected blocks, preserving decimals and prose boundaries.
+function cleanSlideCopy(html){return html.replace(/\.(?=(?:<\/(?:strong|em|b|i|span)>)*\s*<\/(?:p|li|td|th|h[1-6])>)/g,'');}
+function slide(id,title,_minutes,section,content,options={}) {return {id,title,section,type:'concept',content:cleanSlideCopy(content),...options};}
 const FEEDBACK_URL='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=Xu-lWwkxd06Fvc_rDTR-goibBJjQJpdBorUVgDN5V5BUREY5VTY1VUpTNTdWT1pGUkY3MFhFRkdSVi4u&origin=QRCode';
 const ATTENDANCE_URL='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=Xu-lWwkxd06Fvc_rDTR-goibBJjQJpdBorUVgDN5V5BUMFpVS1BXRFk0MzY5OTVGSVUwOUZGWjlMWi4u&origin=QRCode';
 function qrCard(label,file,url){return `<a class="qr-card" href="${url}" target="_blank" rel="noopener"><h3>${label}</h3><div class="qr-paper"><div class="qr-crop"><img src="assets/${file}" width="1890" height="1890" alt="QR code for ${label.toLowerCase()}"></div></div><span class="qr-link">Scan or open the form</span></a>`;}
 const PHD_SLIDES=[
  slide('opening','The Newsvendor Model and Human Decision-Making',.5,'Opening',
- '<p class="eyebrow">PhD Session · POM Tutorials</p><p class="lede">Learn the model. Apply it. Study the decision maker.</p><div class="route"><span>Foundations</span><span>Two original cases</span><span>Behavior &amp; advice</span><span>Research directions</span></div><p>Stefanos Poulidis · INSEAD</p>',
+ '<p class="speaker-name">Stefanos Poulidis</p><img class="title-logo" src="assets/insead-logo.png" width="1280" height="581" alt="INSEAD">',
  {type:'title'}),
  ...foundationSlides(),
  ...mattSlides(),
  ...bankingSlides(),
  slide('exercises-to-research','What did the two exercises establish?',1,'Behavior & advice',
- columns('<h3>Coats</h3><p>Balance missed margin against unwanted stock.</p><p><strong>Choose a demand quantile.</strong></p>',
- '<h3>Funding</h3><p>Balance expensive backup against unused commitments.</p><p><strong>The same quantile logic applies.</strong></p>')+
- takeaway('We have a benchmark for a good decision. We have not yet explained how people choose.')+
+ columns('<h3>Coats</h3>'+bullets(['Missed margin versus unwanted stock','Choose a demand quantile']),
+ '<h3>Funding</h3>'+bullets(['Expensive backup versus unused commitments','Use the same quantile logic']))+
+ takeaway('An optimal benchmark tells us what to choose, not how people choose')+
  '<p>Next: do people follow the benchmark, and can advice help?</p>',
  {}),
  slide('behavior','Do people choose the optimal order?',2,'Behavior & advice',BEHAVIOR,
  {theme:'p4'}),
  slide('action-attention','If we know the answer, how should we help?',2,'Behavior & advice',
- '<p>Giving Q* is one possible response to ordering bias. Another is to help the person reason. My work studies this design choice in chess.</p>'+RESEARCH,
+ '<p>Give the answer or guide the reasoning? My work studies this choice in chess</p>'+RESEARCH,
  {theme:'p4'}),
  slide('research-question','Return to the coat order',2,'Behavior & advice',
- '<p>Imagine a sequence of one-period orders. Flag selected rounds where a cost change makes the order especially consequential.</p>'+
- columns('<h3>Action recommendation</h3><p>“Order 300 coats.”</p>',
- '<h3>Attention signal</h3><p>“This round deserves extra attention.”</p>')+
- '<p>Use the same signal occasions and demand/cost information. Compare current decisions and later orders after advice is removed.</p>'+
+ '<p>Imagine repeated one-period orders, with cost changes in selected rounds</p>'+
+ columns('<h3>Action recommendation</h3><p>“Order 300 coats”</p>',
+ '<h3>Attention signal</h3><p>“This round deserves extra attention”</p>')+
+ bullets(['Hold signal occasions and demand/cost information fixed','Compare current orders and later adaptation without advice'])+
  takeaway('Can support improve the current order while preserving the ability to adapt?')+
  '<p class="small">A proposed inventory experiment. Compare with a no-advice group; the effects are not known in advance.</p>',
  {theme:'p4'}),
@@ -132,7 +134,7 @@ const PHD_SLIDES=[
  takeaway('Choose an assumption to relax, then ask how the decision or its implementation changes.'),
  {theme:'p4'}),
  slide('takeaways','From a simple model to a research question',.5,'Closing',
- '<ol class="takeaways"><li><strong>Model the timing and the trade-off.</strong> Choose before demand, then pay for shortages or excess.</li><li><strong>Use a quantile, then evaluate performance.</strong> Costs set the percentile; the demand distribution sets Q*.</li><li><strong>Study what the benchmark leaves open.</strong> Learning, incentives, human choices and the design of advice.</li></ol><p><a href="index.html#foundations">Theory reference</a> · <a href="index.html#readings">Research readings</a> · <a href="index.html#extensions">More exercises</a></p>',
+ '<ul class="takeaways"><li><strong>Model the timing and trade-off:</strong> choose before demand, then pay for shortages or excess</li><li><strong>Use a quantile, then evaluate:</strong> costs set the percentile; demand sets Q*</li><li><strong>Study what remains open:</strong> learning, incentives, human choices and advice</li></ul><p><a href="index.html#foundations">Theory reference</a> · <a href="index.html#readings">Research readings</a> · <a href="index.html#extensions">More exercises</a></p>',
  {}),
  slide('closing','Thank you',.5,'Closing',
  '<p class="closing-intro">Please scan to record your attendance and share your feedback.</p>'+

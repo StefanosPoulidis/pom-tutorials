@@ -2,6 +2,20 @@
 'use strict';
 const takeaway = text => `<p class="takeaway">${text}</p>`;
 const columns = (left,right) => `<div class="concept-grid"><section>${left}</section><section>${right}</section></div>`;
+const bullets = items => '<ul class="slide-bullets">'+items.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+
+function decisionFlow(){return `<div class="decision-flow" role="group" aria-label="Choose the order before demand is known; demand then arrives; finally observe sales, leftover and shortage">
+ <section><span class="flow-number">1</span><svg viewBox="0 0 100 70" aria-hidden="true"><rect x="27" y="12" width="44" height="49" rx="3"/><path d="M36 24h26M36 34h26M36 44h15"/></svg><h3>Commit</h3><p>Choose Q</p><span>Demand unknown</span></section>
+ <div class="flow-arrow" aria-hidden="true">→</div>
+ <section><span class="flow-number">2</span><svg viewBox="0 0 100 70" aria-hidden="true"><circle cx="50" cy="18" r="9"/><path d="M34 60V43a16 16 0 0 1 32 0v17M19 59V45a12 12 0 0 1 12-12M81 59V45a12 12 0 0 0-12-12"/><circle cx="22" cy="22" r="7"/><circle cx="78" cy="22" r="7"/></svg><h3>Observe</h3><p>Demand D arrives</p><span>No replenishment</span></section>
+ <div class="flow-arrow" aria-hidden="true">→</div>
+ <section><span class="flow-number">3</span><svg viewBox="0 0 100 70" aria-hidden="true"><path d="M15 59h72M22 55V35h14v20M44 55V16h14v39M66 55V43h14v12"/></svg><h3>Evaluate</h3><p>Sales and mismatch</p><span>Leftover or shortage</span></section>
+ </div>`;}
+
+function mismatchDays(){
+ const day=(label,d,left,short)=>`<section><h3>${label}</h3><p>Demand ${d} · Order 15</p><svg viewBox="0 0 280 95" role="img" aria-label="${label}: ${Math.min(d,15)} served, ${left} left over, ${short} unmet"><rect x="20" y="22" width="${Math.min(d,15)*10}" height="30" fill="#006eb7"/>${left?`<rect x="${20+d*10}" y="22" width="${left*10}" height="30" fill="#087d72"/>`:''}${short?`<rect x="170" y="22" width="${short*10}" height="30" fill="#b86116"/>`:''}<line x1="170" y1="8" x2="170" y2="62" stroke="#102b52" stroke-width="2" stroke-dasharray="4 3"/><text x="170" y="84" text-anchor="middle">Q = 15</text></svg><strong class="${left?'leftover-label':short?'shortage-label':'match-label'}">${left?left+' left over':short?short+' unmet':'Exact match'}</strong></section>`;
+ return '<div class="mismatch-days">'+day('Day 1',6,9,0)+day('Day 2',21,0,6)+day('Day 3',15,0,0)+'</div><div class="chart-legend"><span><i class="served-key"></i>Served</span><span><i class="leftover-key"></i>Leftover</span><span><i class="shortage-key"></i>Unmet</span></div>';
+}
 
 function normalDiagram(){
   const width=360,left=36,right=324,top=32,bottom=172;
@@ -13,14 +27,13 @@ function normalDiagram(){
 
 function foundationSlides(){return [
  slide('big-picture','What will we learn?',.5,'Foundations',
- columns('<h3>Make a decision</h3><p>Choose an order before demand is known.</p><p>Balance the costs of too much and too little.</p>',
- '<h3>Understand a decision maker</h3><p>Use the optimum as a benchmark for human choices.</p><p>Ask how information and advice change those choices.</p>')+
- takeaway('First learn the model. Then use it to ask research questions.'),{}),
+ columns('<h3>Make a decision</h3>'+bullets(['Choose before demand is known','Balance too much against too little']),
+ '<h3>Understand the decision maker</h3>'+bullets(['Compare human choices with the optimum','Ask how information and advice change choices']))+
+ takeaway('Learn the model → use it to ask research questions'),{}),
  slide('newsvendor-problem','One order, uncertain demand',1,'Foundations',
- '<p>A newspaper seller buys papers before knowing how many customers will arrive. Unsold papers lose their value after the day ends.</p>'+
- '<ol class="decision-timeline"><li><strong>Before</strong><span>Choose the order</span></li><li><strong>During</strong><span>Demand arrives</span></li><li><strong>After</strong><span>Sell, salvage, or miss sales</span></li></ol>'+
- '<p class="small">One product, one period, fixed prices and a known demand distribution. No replenishment during the period.</p>'+
- takeaway('Too much leaves costly stock. Too little misses profitable sales.'),
+ '<p>A newspaper seller orders before knowing how many customers will arrive</p>'+decisionFlow()+
+ '<p class="small">One product · One selling period · Fixed prices · Known demand distribution</p>'+
+ takeaway('Too much → costly leftover &nbsp; · &nbsp; Too little → missed margin'),
  {}),
  slide('notation','Step 1: collect the demand inputs',1,'Foundations',
  table(['Symbol','Meaning'],[['Q','Order quantity, chosen before demand'],['D','Uncertain demand in the selling period'],['Q*','An order that maximizes expected profit'],['μ, σ','Mean and standard deviation of demand']])+
@@ -31,19 +44,19 @@ function foundationSlides(){return [
  math(String.raw`\(r>c>s\)`)+takeaway('Pay c on every ordered unit, including units that remain unsold.'),
  {}),
  slide('sales-leftover-shortage','What happens after demand arrives?',1.5,'Foundations',
- '<p>Use Q = 300 coats and suppose D = 200 customers want one coat each.</p>'+
- table(['Outcome','Definition','This outcome'],[['Sales',String.raw`\(\min(D,Q)\)`,'200'],['Leftover',String.raw`\((Q-D)^+\)`,'100'],['Unmet demand',String.raw`\((D-Q)^+\)`,'0']])+
- '<p class="small">The positive-part notation x⁺ means max(x, 0).</p>',
+ '<p>Continuing the coat example: order Q = 300, then observe demand D = 200</p>'+
+ table(['Outcome','Definition','This outcome'],[['Sales',String.raw`\(\min(D,Q)\)`,'200'],['Leftover',String.raw`\(\max(0,Q-D)\)`,'100'],['Unmet demand',String.raw`\(\max(0,D-Q)\)`,'0']])+
+ '<p class="small">Taking max with zero keeps leftover and unmet demand nonnegative</p>',
  {}),
  slide('profit-objective','Which order should we choose?',1.5,'Foundations',
- math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s(Q-D)^+-cQ\)`)+
+ math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s\max(0,Q-D)-cQ\)`)+
  '<div class="term-key"><span>Sales revenue</span><span>Salvage revenue</span><span>Purchase cost</span></div>'+
  '<p>π(Q, D) is profit for one realized demand outcome.</p>'+math(String.raw`\(\max_{Q\ge0}\;\mathbb E[\pi(Q,D)]\)`)+
  '<p>Choose Q to maximize the <strong>probability-weighted average profit</strong>. This is the risk-neutral objective.</p>',
  {}),
  slide('demand-cdf','Describe the possible demand outcomes',1.5,'Foundations',
- columns('<h3>Discrete demand</h3><p>A list of quantities and their probabilities.</p><p>Example: 100, 200, 300 or 400 coats.</p>',
- '<h3>Continuous demand</h3><p>A distribution over a range of quantities.</p><p>Example: a normal approximation.</p>')+
+ columns('<h3>Discrete demand</h3>'+bullets(['Listed quantities and probabilities','Example: 100, 200, 300 or 400 coats']),
+ '<h3>Continuous demand</h3>'+bullets(['A range of possible quantities','Example: a normal approximation']))+
  math(String.raw`\(F(q)=\Pr(D\le q)\)`)+takeaway('The cumulative distribution function (CDF) gives the probability that q units cover all demand.'),
  {}),
  slide('underage-overage','Step 2: underage and overage costs',2,'Foundations',
@@ -57,8 +70,9 @@ function foundationSlides(){return [
  '<p class="small">The equality applies at an interior optimum with continuous demand. We handle discrete demand next. <a href="present.html#proof-loss">Optional short proof</a></p>',
  {}),
  slide('critical-ratio-meaning','A target percentile, not generally the mean',1,'Foundations',
- table(['Relative marginal costs','Critical ratio','Target'],[['Underage costs more','Above 0.5','A higher demand percentile'],['Costs are equal','0.5','A median'],['Overage costs more','Below 0.5','A lower demand percentile']])+
- takeaway('For symmetric normal demand, the median equals the mean. For skewed demand, they can differ.'),
+ math(String.raw`\(\Phi(0)=\tfrac12,\qquad Q^*-\mu=\sigma z^*,\quad \sigma>0\)`)+
+ table(['Marginal costs','CR','Normal z*','Normal order'],[[String.raw`\(C_u>C_o\)`,'> 0.5','> 0','Q* > μ'],[String.raw`\(C_u=C_o\)`,'= 0.5','= 0','Q* = μ'],[String.raw`\(C_u\lt C_o\)`,'< 0.5','< 0','Q* < μ']])+
+ takeaway('Normal demand: median = mean. For skewed demand, they can differ'),
  {}),
  slide('discrete-rule','Step 4: order with discrete demand',1,'Foundations',
  '<ol><li>Compute the cumulative probabilities F(q).</li><li>Scan from small quantities to large quantities.</li><li>Choose the first quantity where F(q) ≥ CR.</li></ol>'+
@@ -70,7 +84,7 @@ function foundationSlides(){return [
  {}),
  slide('normal-quantile','Step 4: order with normal demand',1.5,'Foundations',
  math(String.raw`\(z^*=\Phi^{-1}(CR),\qquad Q^*=\mu+\sigma z^*\)`)+
- '<p>z* is how many standard deviations the order sits above or below the mean.</p>'+
+ bullets(['Find CR in Table 1 and read the corresponding z*','Add σz* to the mean to obtain the order'])+
  table(['CR','z*','Order'],[['0.50','0','μ'],['0.8413','≈ 1','≈ μ + σ'],['0.1587','≈ −1','≈ μ − σ']])+
  takeaway('Φ⁻¹ means “find the z whose cumulative probability is CR.”'),
  {}),
@@ -83,15 +97,15 @@ function foundationSlides(){return [
  {}),
  slide('expected-performance','Step 5: calculate performance',2,'Foundations',
  '<p>E[·] denotes the probability-weighted average across demand outcomes.</p>'+
- table(['Measure','Expected quantity'],[['Unmet demand',String.raw`\(\mathbb E[(D-Q)^+]\)`],['Sales',String.raw`\(\mu-\mathbb E[(D-Q)^+]\)`],['Leftover',String.raw`\(Q-\mathbb E[\min(D,Q)]\)`]])+
+ table(['Measure','Expected quantity'],[['Unmet demand',String.raw`\(\mathbb E[\max(0,D-Q)]\)`],['Sales',String.raw`\(\mu-\mathbb E[\max(0,D-Q)]\)`],['Leftover',String.raw`\(Q-\mathbb E[\min(D,Q)]\)`]])+
  '<p class="small">Since Q = sales + leftover, collecting terms in the profit formula gives</p>'+
  math(String.raw`\(\mathbb E[\pi]=C_u\,\mathbb E[\text{sales}]-C_o\,\mathbb E[\text{leftover}]\)`)+
  reveal('See how purchase cost is included',math(String.raw`\(\pi=r\,\text{sales}+s\,\text{leftover}-c(\text{sales}+\text{leftover})\)`)+math(String.raw`\(\pi=(r-c)\,\text{sales}-(c-s)\,\text{leftover}\)`)),
  {}),
  slide('normal-loss','Expected shortage under normal demand',1.5,'Foundations',
  '<p>The standard normal loss function measures <strong>expected unmet demand</strong> in standard-deviation units.</p>'+
- math(String.raw`\(z=\frac{Q-\mu}{\sigma},\qquad L(z)=\mathbb E[(Z-z)^+]\)`)+
- math(String.raw`\(\mathbb E[(D-Q)^+]=\sigma L(z)\)`)+
+ math(String.raw`\(z=\frac{Q-\mu}{\sigma},\qquad L(z)=\mathbb E[\max(0,Z-z)]\)`)+
+ math(String.raw`\(\mathbb E[\max(0,D-Q)]=\sigma L(z)\)`)+
  '<p>At Q = μ, z = 0 and L(0) ≈ 0.3989. Expected unmet demand is about 0.3989σ.</p>'+
  reveal('Formula and reference values',math(String.raw`\(L(z)=\phi(z)-z[1-\Phi(z)]\)`)+table(['z','L(z)'],[-1,-.5,-.32,0,.26,.5,.57,.63,1,1.29,1.65,2].map(z=>[z,n(M.loss(z),4)]))+ '<p>For positive z, L(−z) = L(z) + z.</p>')+
  takeaway('Φ(z) is a probability. σL(z) is a quantity.'),
@@ -101,9 +115,10 @@ function foundationSlides(){return [
  '<p>In-stock probability is the chance that <strong>every customer</strong> can be served during the selling period.</p>'+takeaway('A probability is not an expected number of units.'),
  {}),
  slide('averages','Can average shortage and leftover both be positive?',1,'Foundations',
- '<p>Order 15 each day. Consider three days of demand.</p>'+
- table(['','Day 1','Day 2','Day 3','Average'],[['Demand',6,21,15,14],['Order',15,15,15,15],['Lost sales',0,6,0,2],['Leftover',9,0,0,3]])+
- takeaway('In one period, only one mismatch occurs. Across periods, each can have a positive average.'),
+ mismatchDays()+
+ '<div class="mismatch-averages"><p class="leftover-label">Average leftover: <strong>9 ÷ 3 = 3</strong></p><p class="shortage-label">Average unmet: <strong>6 ÷ 3 = 2</strong></p></div>'+
+ takeaway('Different days create different mismatches → both averages can be positive')+
+ reveal('See the three-day table',table(['','Day 1','Day 2','Day 3','Average'],[['Demand',6,21,15,14],['Order',15,15,15,15],['Lost sales',0,6,0,2],['Leftover',9,0,0,3]])),
  {}),
  slide('recipe','A recipe we can now apply',.5,'Foundations',
  '<ol class="takeaways"><li><strong>Collect inputs:</strong> c, r, s and the demand distribution.</li><li><strong>Calculate marginal costs:</strong> Cᵤ and Cₒ.</li><li><strong>Find the critical ratio:</strong> Cᵤ/(Cᵤ + Cₒ).</li><li><strong>Find the order:</strong> the corresponding demand quantile.</li><li><strong>Evaluate performance:</strong> sales, shortage, leftover, profit.</li></ol>',

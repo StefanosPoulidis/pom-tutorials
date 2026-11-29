@@ -15,10 +15,10 @@ const PHD_LEARNING={
   learningHint('Check the units','<p>Prices and marginal costs are dollars <strong>per coat</strong>. Multiply them by numbers of coats to obtain dollars of profit. Purchase cost applies to every coat ordered, including the ones that do not sell.</p>')],
  'sales-leftover-shortage':[
   learningHint('Try demand above the order','<p>Keep Q = 300, but let demand be 400. How many coats sell, remain, and are unavailable?</p>'+reveal('See the answer','<p>Sales = 300, leftover = 0, unmet demand = 100. The shop cannot sell coats it did not order.</p>')),
-  learningHint('Two identities to remember',math(String.raw`\(Q=\min(D,Q)+(Q-D)^+\)`)+math(String.raw`\(D=\min(D,Q)+(D-Q)^+\)`)+'<p>Every ordered unit is either sold or left over. Every demanded unit is either served or unmet. These identities also hold after taking expectations.</p>')],
+  learningHint('Two identities to remember',math(String.raw`\(Q=\min(D,Q)+\max(0,Q-D)\)`)+math(String.raw`\(D=\min(D,Q)+\max(0,D-Q)\)`)+'<p>Every ordered unit is either sold or left over. Every demanded unit is either served or unmet. These identities also hold after taking expectations.</p>')],
  'profit-objective':[
   learningHint('Work one demand outcome','<p>If Q = 300 and D = 200, revenue is $22,000 from normal sales plus $4,000 from clearance. Purchase cost is $18,000. Profit is therefore <strong>$8,000</strong>.</p><p>That is one outcome. Expected profit averages across all possible demand outcomes using their probabilities.</p>'),
-  learningHint('Why a good order can have a bad outcome','<p>The order must be chosen before demand is known. Maximizing expected profit gives the best average payoff under the assumed distribution, not the highest payoff in every realized scenario.</p><p>A poor sales day does not by itself show that the original order was a bad decision.</p>')],
+  learningHint('Good decision, bad outcome','<p>Choose Q before demand is known. The optimum gives the best expected profit, not the best outcome every day</p><p>One slow sales day does not imply a bad order</p>')],
  'demand-cdf':[
   learningHint('Build the cumulative probabilities','<p>With demand 100, 200, 300, 400 and probabilities 0.10, 0.40, 0.40, 0.10:</p>'+table(['q','F(q)'],[[100,'0.10'],[200,'0.10 + 0.40 = 0.50'],[300,'0.90'],[400,'1.00']])+'<p>F(200) = 0.50 means 200 coats cover all demand in half the periods.</p>'),
   learningHint('Probability is not a quantity','<p>A 90% chance of avoiding a stockout does not mean that 90% of units are sold or 90% of demand is served. Those are different measures. The size of a shortage matters when calculating expected unmet demand.</p>')],
@@ -29,6 +29,7 @@ const PHD_LEARNING={
   learningHint('Why the marginal balance works','<p>If the expected gain from a little more inventory exceeds the expected loss, increase the order. As the order rises, that extra inventory is less likely to sell.</p>'+math(String.raw`\(C_u[1-F(Q)]-C_oF(Q)\)`)+ '<p>At an interior continuous optimum this marginal gain is zero. Solving that equation gives the critical ratio.</p>'),
   learningHint('Example: equal costs','<p>If a unit too many costs exactly as much as a unit too few, the critical ratio is 0.5. Order at the median of demand.</p><p>If a shortage is more costly, choose a higher percentile. This is an economic choice about costs, not a rule to match the average forecast.</p>')],
  'critical-ratio-meaning':[
+  learningHint('Why one half?',math(String.raw`\(CR-\tfrac12=\frac{C_u-C_o}{2(C_u+C_o)}\)`)+ '<p>The sign depends on which marginal cost is larger</p>'+math(String.raw`\(\Phi(0)=\tfrac12,\quad\Phi\text{ is increasing},\quad Q^*-\mu=\sigma z^*\)`)+ '<p>For normal demand: CR above one half implies z* &gt; 0, so Q* &gt; μ. Below one half, both inequalities reverse</p>'),
   learningHint('A skewed-demand counterexample','<p>Suppose demand is 0 with probability 0.9 and 100 with probability 0.1. Average demand is 10, but the median is 0. With equal underage and overage costs, Q* = 0.</p><p>Equal costs imply a median. They imply the mean only for distributions where the two coincide.</p>')],
  'discrete-rule':[
   learningHint('Why not interpolate?','<p>For the coat distribution, F(q) stays at 0.50 for every quantity from 200 up to, but not including, 300. Ordering 250 does not produce 71.43% coverage; it still produces 50%.</p><p>At 300, the CDF jumps to 0.90 and first reaches the target.</p>'),
@@ -135,5 +136,6 @@ const PHD_LEARNING={
  'energy-solutions':[
   learningHint('Check the negative-demand tail','<p>The pipeline normal approximation puts about 15.9% probability on negative demand because its mean equals its standard deviation.</p><p>That is too large to interpret literally. A nonnegative distribution should be specified before using the model as a practical capacity recommendation.</p>')]
 };
+for(const hints of Object.values(PHD_LEARNING))for(const h of hints)h.content=cleanSlideCopy(h.content);
 for(const s of [...PHD_SLIDES,...PHD_EXTENSIONS])s.hints=PHD_LEARNING[s.id]||[];
 function learningDetails(slideId){return (PHD_LEARNING[slideId]||[]).map(h=>reveal(h.label,h.content)).join('');}

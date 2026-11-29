@@ -3,6 +3,9 @@
 const seminarState={extensions:false};
 const sharedRenderSlide=renderSlide;
 const sharedCloseHint=closeHint;
+const sharedNextSlide=nextSlide,sharedPrevSlide=prevSlide;
+nextSlide=function(){if(!advanceBuild())sharedNextSlide();};
+prevSlide=function(){if(!retreatBuild()){sharedPrevSlide();revealAllPoints();}};
 isAuthenticated=()=>true;
 showApp=()=>{document.getElementById('app-content').style.display='block';};
 // Student support stays inline, with a visible way back to the slide.
@@ -19,6 +22,7 @@ setupButtonNav=function(){
   document.getElementById('fullscreen-btn').addEventListener('click',toggleFullscreen);
   document.getElementById('slide-counter').addEventListener('click',openSlideJump);
   document.getElementById('slide-counter').title='Choose a slide';
+  document.getElementById('builds-btn').addEventListener('click',toggleAllPoints);
   document.getElementById('slide-viewport').addEventListener('scroll',updateScrollCue,{passive:true});
   window.addEventListener('resize',updateScrollCue);
   document.addEventListener('fullscreenchange',updateFullscreenButton);
@@ -39,7 +43,7 @@ initPresenter=function(){
   setupKeyboardNav();setupButtonNav();setupTouchNav();updateFullscreenButton();
   new ResizeObserver(entries=>{const h=entries[0].target.getBoundingClientRect().height;document.querySelector(".presenter").style.setProperty("--phd-nav-height",`${h+8}px`);}).observe(document.querySelector(".presenter-nav"));
   document.getElementById('extensions-btn').addEventListener('click',()=>setExtensions(!seminarState.extensions));
-  document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable=true]') || (e.key===' ' && e.target.closest('summary,button,a')))e.stopImmediatePropagation();},true);
+  document.addEventListener('keydown',e=>{if(document.querySelector('#normal-table-dialog[open]') || e.target.closest('input,textarea,select,[contenteditable=true]') || (e.key===' ' && e.target.closest('summary,button,a')))e.stopImmediatePropagation();},true);
   window.addEventListener('hashchange',()=>{
     const target=requestedSlide();if(!target)return;
     if(PHD_EXTENSIONS.includes(target) && !seminarState.extensions)setExtensions(true);
@@ -51,9 +55,12 @@ renderSlide=function(index){
   const s=session.teachingSlides[index];
   document.getElementById('slide-container').dataset.slideId=s.id;
   document.getElementById('section-label').textContent=s.section;
+  document.querySelector('.seminar-strip').hidden=s.id==='opening';
   const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide optional material':'Optional material';btn.setAttribute('aria-pressed',String(seminarState.extensions));
   history.replaceState(null,'',`#${s.id}`);
   document.querySelectorAll('.solution-reveal').forEach(d=>d.addEventListener('toggle',()=>requestAnimationFrame(updateScrollCue)));
+  addReferenceButtons(s.id);
+  configureBuilds(s);
   requestAnimationFrame(updateScrollCue);
 };
 function setExtensions(value){

@@ -112,3 +112,22 @@ test('public pages preserve MBA auth and load only the scoped exercise snapshot'
 test('local assets and document links in both public pages resolve',()=>{
  for(const name of ['index.html','present.html']){const file=path.join(base,'phd-newsvendor',name),html=fs.readFileSync(file,'utf8');for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){if(/^(https?:|#|mailto:)/.test(m[1]))continue;const rel=decodeURI(m[1].split(/[?#]/)[0]);assert.ok(fs.existsSync(path.resolve(path.dirname(file),rel)),m[1]);}}
 });
+test('polished content keeps max notation and preserves meaningful punctuation',()=>{
+ const c=course(),html=[...c.full].flatMap(s=>[s.content,...s.hints.map(h=>h.content)]).concat(Object.values(c.solutions).flat()).join('\n');
+ assert.doesNotMatch(html,/\)\^\+|⁺|x\^\+/);assert.match(html,/\\max\(0,D-Q\)/);
+ assert.doesNotMatch(html,/\\\([^]*?<C_[^]*?\\\)/);
+ const opening=c.slides[0].content;assert.match(opening,/assets\/insead-logo\.png/);assert.doesNotMatch(opening,/Foundations|Original cases|POM Tutorials|PhD Session/);
+ const ctx=vm.createContext({});for(const f of ['model.js','source.js','originals.js','cases.js','theory.js','readings.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),ctx);
+ assert.equal(vm.runInContext(`cleanSlideCopy('<p>CR = 0.7143. Compare costs.</p><li><strong>Next.</strong></li>')`,ctx),'<p>CR = 0.7143. Compare costs</p><li><strong>Next</strong></li>');
+});
+test('full normal reference grid agrees with independent normal approximation and symmetry',()=>{
+ const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor/normal-tables-data.js'),'utf8'),ctx);
+ const rows=vm.runInContext('NORMAL_TABLE_VALUES',ctx);assert.equal(rows.length,599);
+ for(let i=0;i<599;i++){const z=(i-299)/100;near(rows[i][0],M.cdf(z),5.1e-6);near(rows[i][1],M.loss(z),5.3e-6);near(rows[i][0]+rows[598-i][0],1,1e-10);near(rows[598-i][1]-rows[i][1],z,1.1e-5);}
+ near(rows[256][0],.33360,1e-9);near(rows[256][1],.65027,1e-9);near(rows[299][1],.39894,1e-9);
+});
+test('logo matches the supplied deck and original table pages remain available',()=>{
+ const crypto=require('node:crypto');const logo=fs.readFileSync(path.join(base,'phd-newsvendor/assets/insead-logo.png'));
+ assert.equal(crypto.createHash('sha256').update(logo).digest('hex'),'7f445915e3a5731c4326e261ad7a7e1322f82697b82c0c28734104ddf769624f');
+ for(const n of [1,2])assert.ok(fs.readFileSync(path.join(base,`phd-newsvendor/assets/normal-table-${n}.pdf`)).subarray(0,5).equals(Buffer.from('%PDF-')));
+});

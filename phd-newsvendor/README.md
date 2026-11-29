@@ -10,7 +10,13 @@ The presentation now has **48 main slides and 11 optional slides**, with every p
 
 The slides are student-facing. The full proof, contracts and three other cases are optional. Presenter pacing, rationale and suggested explanations are supplied separately in a private instructor guide, not in the public slide data or workbook.
 
-`learning.js` supplies 75 optional explanations across 57 slides: worked examples, hints, common misconceptions and applications. Each opens inline with a visible **Close explanation** button; Escape also closes it. The workbook collects the same explanations for independent study. The PhD session omits the shared presenter's Help overlay and Teaching notes controls, without changing the original MBA presenter.
+`learning.js` supplies 76 optional explanations across 57 slides: worked examples, hints, common misconceptions and applications. Each opens inline with a visible **Close explanation** button; Escape also closes it. The workbook collects the same explanations for independent study. The PhD session omits the shared presenter's Help overlay and Teaching notes controls, without changing the original MBA presenter.
+
+The opening shows only the session title, author and the exact INSEAD logo extracted from slide 1 of the supplied NUS PowerPoint. `builds.js` reveals selected conceptual slides point by point: Next/right arrow reveals the next point before changing slides; Previous/left arrow rewinds points. **Show all points** and **Replay points** support quick review. Hidden points retain their space, preventing layout jumps. Reduced-motion preferences disable the short fade. Slide numbers and the full workbook remain unchanged.
+
+`reference-tables.js` supplies full normal CDF and loss-function tables through clearly labeled buttons, including the normal-order and case-calculation slides. The dialog has a z lookup, both signs, Close/Escape, and the exact original Table 1/2 PDF pages extracted from `Recipe 3_The Newsvendor.pdf` (pages 3/4). The readable HTML values are independently evaluated from the normal CDF/PDF on the original −2.99…2.99 grid, rounded to five decimals. Normal-table rounding is a lookup approximation, not a rule to always round the optimizer upward. The workbook includes the same table controls.
+
+Projected formulas use `max(0, …)` throughout, including the formal proof and hints. Slide 3 illustrates commitment, demand and evaluation; slide 19 shows how leftover and shortage occur on different days. Unnecessary terminal full stops are removed from slide text while internal prose punctuation, mathematical decimals and citations are preserved.
 
 The optional proof uses numbered equations to derive expected profit, apply Leibniz's rule, establish concavity and obtain the critical ratio. A separate slide gives the one-sided derivative conditions for discrete demand, the nonnegative boundary and the generalized quantile. The workbook contains the same proof.
 
