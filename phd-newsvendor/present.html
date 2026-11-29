@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/presenter.css">
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="seminar.css">
+  <link rel="stylesheet" href="seminar.css?v=20261129b">
   <script defer src="../vendor/katex/katex.min.js"></script>
   <script defer src="../vendor/katex/auto-render.min.js"></script>
 </head>
@@ -20,13 +20,13 @@
     <main class="presenter" aria-label="PhD teaching seminar">
       <header class="presenter-toolbar">
         <a href="index.html" id="exit-btn" class="presenter-btn">Session workbook</a>
-        <button type="button" id="slide-counter" class="slide-counter" aria-haspopup="dialog">1 / 20</button>
+        <button type="button" id="slide-counter" class="slide-counter" aria-haspopup="dialog">1 / 35</button>
         <div class="presenter-actions">
           <button type="button" id="help-btn" class="presenter-btn" aria-haspopup="dialog" aria-expanded="false">Help</button>
           <button type="button" id="fullscreen-btn" class="presenter-btn" aria-pressed="false">Fullscreen</button>
         </div>
       </header>
-      <div class="progress-bar" id="progress-bar" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-bar" id="progress-bar" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="35" aria-valuenow="1"><div class="progress-fill" id="progress-fill"></div></div>
       <div class="seminar-strip"><span>PhD Session · POM Tutorials</span><span id="pacing">Opening · 1 min</span></div>
       <div class="slide-viewport" id="slide-viewport" tabindex="0" aria-label="Slide content">
         <div id="slide-container" class="slide-container" aria-live="polite"></div>
@@ -36,7 +36,7 @@
       <footer class="presenter-nav">
         <button type="button" id="prev-btn" class="presenter-btn nav-btn" aria-label="Previous slide">Previous</button>
         <button type="button" id="notes-btn" class="presenter-btn" aria-expanded="false" aria-controls="teaching-notes">Teaching notes</button>
-        <button type="button" id="extensions-btn" class="presenter-btn" aria-pressed="false">Extra exercises</button>
+        <button type="button" id="extensions-btn" class="presenter-btn" aria-pressed="false">Optional material</button>
         <button type="button" id="next-btn" class="presenter-btn nav-btn" aria-label="Next slide">Next</button>
       </footer>
     </main>
@@ -46,8 +46,10 @@
        The page-local adapter below supplies only public seminar data. -->
   <script src="model.js"></script>
   <script src="source.js"></script>
-  <script src="slides.js"></script>
+  <script src="theory.js?v=20261129b"></script>
+  <script src="readings.js?v=20261129b"></script>
+  <script src="slides.js?v=20261129b"></script>
   <script src="../js/presenter.js"></script>
-  <script src="seminar.js?v=20261129"></script>
+  <script src="seminar.js?v=20261129b"></script>
 </body>
 </html>

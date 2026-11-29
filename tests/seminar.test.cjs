@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {execFileSync}=require('node:child_process');
 const base=path.join(__dirname,'..'),M=require('../phd-newsvendor/model.js');
 const near=(a,b,t=1e-4)=>assert.ok(Math.abs(a-b)<t,`${a} differs from ${b}`);
-function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,chapters:PHD_CHAPTERS,source:PHD_SOURCE,solutions:PHD_SOLUTIONS})',c);}
+function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','theory.js','readings.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,chapters:PHD_CHAPTERS,source:PHD_SOURCE,solutions:PHD_SOLUTIONS})',c);}
 test('exercise contexts and all questions are copied from original Sessions 3 and 4',()=>{
  execFileSync(process.execPath,[path.join(base,'scripts/build-phd-source.cjs'),'--check']);
  const c=course();assert.equal(c.source.cases.length,5);
@@ -46,12 +46,23 @@ test('optional case values use the original inputs with unrounded quantiles',()=
  assert.ok(M.normal(298,252.5,73.3,4,1.8,1).profit>M.normal(299,252.5,73.3,4,1.8,1).profit);
  near(M.optimalNormal(600,200,1/3,9000,6000,0).profit,1145520.4055844275,.25);
 });
-test('core takes 45 minutes; every chapter matches the actual slides; extra cases are separate',()=>{
- const c=course();assert.equal(c.slides.length,20);assert.equal(c.slides.reduce((a,s)=>a+s.minutes,0),45);
- assert.equal(c.extra.length,6);
+test('core has a one-hour plan; chapters match actual slides; optional material is separate',()=>{
+ const c=course(),duration=c.slides.reduce((a,s)=>a+s.minutes,0);
+ assert.ok(duration>=45 && duration<=55,'leave room for discussion in the one-hour plan');
  for(let i=0;i<c.chapters.length;i++){const x=c.chapters[i],start=c.slides.findIndex(s=>s.id===x.start),end=i+1<c.chapters.length?c.slides.findIndex(s=>s.id===c.chapters[i+1].start):c.slides.length-1;assert.equal(c.slides.slice(start,end).reduce((a,s)=>a+s.minutes,0),x.minutes);}
  const ids=[...c.slides,...c.extra].map(s=>s.id);assert.equal(new Set(ids).size,ids.length);
  assert.equal(c.extra.reduce((a,s)=>a+s.minutes,0),0);
+});
+test('beginner prerequisites precede their use in exercises and research',()=>{
+ const c=course(),at=id=>{const i=[...c.slides,...c.extra].findIndex(s=>s.id===id);assert.ok(i>=0,`missing ${id}`);return i;};
+ for(const [before,after] of [['newsvendor-problem','notation'],['notation','profit-objective'],['sales-leftover-shortage','profit-objective'],['demand-cdf','critical-ratio'],['underage-overage','critical-ratio'],['critical-ratio','discrete-rule'],['normal-distribution','normal-quantile'],['normal-quantile','normal-table'],['expected-performance','normal-loss'],['normal-loss','matt-performance'],['discrete-rule','matt-cdf'],['reactive-capacity','banking-costs'],['risk-pooling','banking-pooling'],['banking-performance','exercises-to-research'],['exercises-to-research','behavior'],['behavior','action-attention'],['action-attention','research-question'],['research-question','research-frontier']])assert.ok(at(before)<at(after),`${before} must precede ${after}`);
+ for(const id of ['newsvendor-problem','notation','unit-economics','sales-leftover-shortage','profit-objective','demand-cdf','underage-overage','critical-ratio','discrete-rule','normal-distribution','normal-quantile','normal-table','expected-performance','normal-loss','averages'])assert.ok(c.slides.some(s=>s.id===id),`${id} remains in the beginner core`);
+ for(const id of ['proof-loss','proof-optimum','double-marginalization','supply-chain-contracts'])assert.ok(c.extra.some(s=>s.id===id));
+ for(const page of ['index.html','present.html']){
+  const html=fs.readFileSync(path.join(base,'phd-newsvendor',page),'utf8');
+  assert.ok(html.indexOf('theory.js')<html.indexOf('slides.js'));
+  assert.ok(html.indexOf('readings.js')<html.indexOf('slides.js'));
+ }
 });
 test('all authored formulas render with KaTeX',()=>{
  const katex=require('../vendor/katex/katex.min.js'),c=course();

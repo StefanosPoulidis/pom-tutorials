@@ -8,13 +8,16 @@ function exercise(id,optional=false) {
     `<article class="case-card" id="case-${id}"><h3>${c.title}</h3>${body}</article>`;
 }
 document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('session-timing').textContent=`About one hour · ${PHD_DURATION} minutes of core explanation and worked steps, plus student attempts and discussion · no prior newsvendor knowledge assumed`;
   document.getElementById('sequence').innerHTML=PHD_CHAPTERS.map(c=>`<a class="sequence-card" href="present.html#${c.start}"><span>${c.minutes} min</span><h3>${c.label}</h3><p>${c.description}</p></a>`).join('');
+  document.getElementById('theory-reference').innerHTML=[...foundationSlides().slice(1),reactiveSlide(),poolingSlide(),...contractSlides()].map(s=>reveal(s.title,s.content+`<p class="case-links"><a href="present.html#${s.id}">Open this slide</a></p>`)).join('');
   document.getElementById('core-cases').innerHTML=exercise('matt')+exercise('banking');
   document.getElementById('extra-cases').innerHTML=['eloise','electricity','energy'].map(id=>exercise(id,true)).join('');
   document.getElementById('additions').innerHTML=
     reveal('A short proof of the critical ratio',PROOF_1+PROOF_2)+
     reveal('Schweitzer–Cachon: behavioral ordering',BEHAVIOR)+
     reveal('Action vs. Attention: connection to decision support',RESEARCH+PHD_SLIDES.find(s=>s.id==='research-question').content);
+  document.getElementById('research-readings').innerHTML=readingList();
   if(typeof renderMathInElement==='function')renderMathInElement(document.getElementById('main-content'),{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
   // Old bookmarked numbered slide URLs continue to open the presentation.
   if(/^#slide-\d+$/.test(location.hash))location.replace('present.html'+location.hash);

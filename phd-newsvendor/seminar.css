@@ -114,3 +114,47 @@
 .phd-seminar [data-slide-id="matt-profit"] td,
 .phd-workbook #case-matt .solution-content table td { white-space:nowrap; }
 .phd-seminar .scroll-cue { bottom:var(--phd-nav-height,66px); }
+/* One idea per panel: the slide explains the comparison before its formula. */
+.concept-grid, .reading-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1rem 0; }
+.concept-grid > section, .reading-grid > section { border:1px solid #d0e1e4; border-radius:9px; padding:1rem 1.15rem; min-width:0; }
+.concept-grid h3, .reading-grid h3 { font-size:1.15em; margin:0 0 .65rem; }
+.concept-grid p, .reading-grid p { margin:.5rem 0; }
+.phd-seminar .concept-grid > section, .phd-seminar .reading-grid > section { border-color:#ffffff38; background:#ffffff05; }
+.phd-seminar .concept-grid h3, .phd-seminar .reading-grid h3 { color:#8af0df; }
+.phd-seminar .reading-grid { gap:.8rem; }
+.phd-seminar .reading-grid > section { padding:.7rem 1rem; }
+.phd-seminar .reading-grid h3 { font-size:1.1rem; }
+.phd-seminar .reading-grid p { font-size:1.05rem; line-height:1.4; }
+.phd-seminar .reading-grid a { font-size:.95rem; }
+.decision-timeline { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; list-style:none; padding:0; margin:1.5rem 0; }
+.decision-timeline li { border-top:3px solid #13867e; padding:.75rem .5rem; margin:0!important; }
+.decision-timeline strong, .decision-timeline span { display:block; }
+.decision-timeline span { margin-top:.4rem; }
+.phd-seminar .decision-timeline li { border-color:#72e1cf; }
+.term-key { display:flex; justify-content:space-around; flex-wrap:wrap; gap:.5rem; font-size:.9em; margin:.5rem 0 1rem; }
+.normal-diagrams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; max-width:740px; margin:1rem auto; background:#003346; color:#dceef1; border-radius:10px; padding:1rem; }
+.normal-diagrams svg { width:100%; height:auto; }
+.normal-diagrams text { fill:currentColor; font:16px system-ui,sans-serif; }
+.reading-list { list-style:none; padding:0; margin:0; }
+.reading-list li { border-top:1px solid #c9dce2; padding:1.25rem 0; }
+.reading-list a { font-size:1.1rem; font-weight:650; }
+.reading-list p { line-height:1.6; margin:.5rem 0; }
+.phd-workbook .concept-grid > section, .phd-workbook .reading-grid > section { background:white; }
+.phd-workbook .concept-grid h3 { margin-bottom:.6rem; }
+/* Keep the full teaching point visible on a 720p projector without shrinking type. */
+@media(min-width:651px) and (max-height:800px) {
+ .phd-seminar .slide-viewport { padding:1rem 3.5rem; }
+ .phd-seminar .slide-heading { margin-bottom:1rem; }
+ .phd-seminar .slide-body p { margin:.6rem 0; }
+ .phd-seminar .slide-body table { margin:.65rem 0; }
+ .phd-seminar .takeaway { margin:.7rem 0; }
+ .phd-seminar .formula-box { margin:.65rem 0; }
+ .phd-seminar [data-slide-id="expected-performance"] .solution-reveal { margin:.45rem 0; }
+}
+@media(max-width:650px) {
+ .concept-grid, .reading-grid, .normal-diagrams { grid-template-columns:1fr; }
+ .decision-timeline { gap:.4rem; font-size:.95rem; }
+ .concept-grid > section, .reading-grid > section { padding:.8rem; }
+ .normal-diagrams { padding:.5rem; }
+ .normal-diagrams svg { max-height:240px; }
+}

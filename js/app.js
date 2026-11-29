@@ -125,7 +125,7 @@ function renderDashboard() {
         <div class="card-number card-phd-mark">PhD</div>
         <div class="card-header-text"><h3>PhD Session</h3><div class="card-topic">Newsvendor &amp; Human Decision-Making</div></div>
       </div>
-      <div class="card-body"><p>Combine the Matt Herron and Banking Crisis exercises from Sessions 3 and 4, derive the critical ratio, and discuss behavioral decisions and AI advice.</p></div>
+      <div class="card-body"><p>Learn the newsvendor model from the beginning, apply the Matt Herron and Banking Crisis exercises, then explore human decisions, AI advice and further research.</p></div>
       <div class="card-footer"><span class="badge badge-available">Extra session</span><span>About 60 minutes</span></div>
     </a>`;
   grid.innerHTML = sessionCards + phdCard + gameCard;

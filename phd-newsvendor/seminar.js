@@ -33,8 +33,8 @@ renderSlide=function(index){
   const s=session.teachingSlides[index],extra=index>=PHD_SLIDES.length;
   document.getElementById('slide-container').dataset.slideId=s.id;
   const start=PHD_SLIDES.slice(0,index).reduce((a,s)=>a+s.minutes,0);
-  document.getElementById('pacing').textContent=extra?'Optional exercise':`${s.section} · ${start}–${start+s.minutes} min`;
-  const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide extra exercises':'Extra exercises';btn.setAttribute('aria-pressed',String(seminarState.extensions));
+  document.getElementById('pacing').textContent=extra?s.section:`${s.section} · ${start}–${start+s.minutes} min`;
+  const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide optional material':'Optional material';btn.setAttribute('aria-pressed',String(seminarState.extensions));
   history.replaceState(null,'',`#${s.id}`);
   if(s.source){const p=document.createElement('p');p.className='source case-source';p.textContent=sourceLabel(s.source);document.getElementById('slide-container').append(p);}
   document.querySelectorAll('.solution-reveal').forEach(d=>d.addEventListener('toggle',()=>requestAnimationFrame(updateScrollCue)));
