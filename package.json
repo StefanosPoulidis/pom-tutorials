@@ -1,0 +1,6 @@
+{
+  "name": "pom-tutorials",
+  "private": true,
+  "scripts": { "test": "node --test tests/*.test.cjs" },
+  "devDependencies": { "jsdom": "31.0.1" }
+}

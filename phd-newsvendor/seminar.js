@@ -43,7 +43,6 @@ initPresenter=function(){
   setupKeyboardNav();setupButtonNav();setupTouchNav();updateFullscreenButton();
   new ResizeObserver(entries=>{const h=entries[0].target.getBoundingClientRect().height;document.querySelector(".presenter").style.setProperty("--phd-nav-height",`${h+8}px`);}).observe(document.querySelector(".presenter-nav"));
   document.getElementById('extensions-btn').addEventListener('click',()=>setExtensions(!seminarState.extensions));
-  document.addEventListener('keydown',e=>{if(document.querySelector('#normal-table-dialog[open]') || e.target.closest('input,textarea,select,[contenteditable=true]') || (e.key===' ' && e.target.closest('summary,button,a')))e.stopImmediatePropagation();},true);
   window.addEventListener('hashchange',()=>{
     const target=requestedSlide();if(!target)return;
     if(PHD_EXTENSIONS.includes(target) && !seminarState.extensions)setExtensions(true);

@@ -100,7 +100,7 @@ function renderHints(hints) {
     html += `<div class="hint-panel" id="hint-panel-${i}" role="region" aria-labelledby="hint-button-${i}" hidden>
       <div class="hint-panel-header">
         <span>${hint.icon || "\u{1F4A1}"} ${hint.label}</span>
-        <button type="button" class="hint-close" onclick="closeHint(${i})" aria-label="Close hint">✕</button>
+        <button type="button" class="hint-close" onclick="closeHint(${i})">Back to slide</button>
       </div>
       <div class="hint-panel-body">${hint.content}</div>
     </div>`;
@@ -158,35 +158,40 @@ function openSlideJump() {
   overlay.setAttribute("aria-labelledby", "slide-jump-title");
   overlay.tabIndex = -1;
 
-  let gridHTML = '<div class="slide-jump-header"><h3 id="slide-jump-title">Jump to Slide</h3><button type="button" class="hint-close" onclick="closeSlideJump()" aria-label="Close slide navigator">\u2715</button></div>';
+  let gridHTML = '<div class="slide-jump-header"><h3 id="slide-jump-title">Find a slide</h3><button type="button" class="hint-close" onclick="closeSlideJump()">Back to slide</button></div>';
+  if (typeof POMLearning !== 'undefined') gridHTML += POMLearning.navigatorTools(session);
   gridHTML += '<div class="slide-jump-grid">';
-
   session.teachingSlides.forEach((slide, i) => {
-    const isCurrent = (i === currentSlide) ? " current" : "";
+    const isCurrent = i === currentSlide ? " current" : "";
     const themeClass = slide.theme ? " sj-" + slide.theme : "";
-    const label = slide.title.length > 35 ? slide.title.substring(0, 33) + "\u2026" : slide.title;
-    const typeIcon = { title: "\u{1F3AC}", concept: "\u{1F4D6}", formula: "\u{1F9EE}", step: "\u{1F4CB}", table: "\u{1F4CA}", diagram: "\u{1F5BC}" }[slide.type] || "\u{1F4C4}";
-    gridHTML += `<button type="button" class="sj-item${isCurrent}${themeClass}" onclick="jumpToSlide(${i})" title="${slide.title}">
-      <span class="sj-num">${i + 1}</span>
-      <span class="sj-icon">${typeIcon}</span>
-      <span class="sj-label">${label}</span>
-    </button>`;
+    const label = typeof POMLearning !== 'undefined' ? POMLearning.esc(slide.title) : slide.title;
+    const saved = typeof POMLearning !== 'undefined' && POMLearning.isSaved(session,i);
+    const topic = typeof POMLearning !== 'undefined' ? POMLearning.topicFor(session,i) : '';
+    const search = typeof POMLearning !== 'undefined' ? POMLearning.esc(`${i + 1} ${slide.title} ${topic ? POM_PRACTICE[topic].title : ''}`.toLocaleLowerCase()) : label;
+    gridHTML += `<button type="button" class="sj-item${isCurrent}${themeClass}" data-search="${search}" data-saved="${saved}" onclick="jumpToSlide(${i})"${i === currentSlide ? ' aria-current="true"' : ''}>
+      <span class="sj-num">${i + 1}</span><span class="sj-label">${label}</span>${saved ? '<span class="sj-saved">Saved</span>' : ''}</button>`;
   });
-
   gridHTML += '</div>';
   overlay.innerHTML = gridHTML;
   document.querySelector(".presenter").appendChild(overlay);
-
-  const currentItem = overlay.querySelector(".sj-item.current");
-  (currentItem || overlay.querySelector(".hint-close")).focus();
+  setPresenterBackgroundInert(true);
+  if (typeof POMLearning !== 'undefined') POMLearning.filterNavigator();
+  (overlay.querySelector('#slide-search') || overlay.querySelector('.sj-item.current') || overlay.querySelector('.hint-close')).focus();
 }
 
 function closeSlideJump(restoreFocus = true) {
   const overlay = document.getElementById("slide-jump-overlay");
   if (overlay) overlay.remove();
+  setPresenterBackgroundInert(false);
   if (restoreFocus && lastOverlayTrigger && document.contains(lastOverlayTrigger)) {
     lastOverlayTrigger.focus({ preventScroll: true });
   }
+}
+
+function setPresenterBackgroundInert(value) {
+  document.querySelectorAll('.presenter > :not(.slide-jump-overlay):not(.presenter-help-overlay)').forEach(el => {
+    if(value) el.setAttribute('inert',''); else el.removeAttribute('inert');
+  });
 }
 
 function jumpToSlide(index) {
@@ -228,10 +233,12 @@ function openPresenterHelp() {
       </div>
     </div>`;
   document.querySelector(".presenter").appendChild(overlay);
+  setPresenterBackgroundInert(true);
   overlay.querySelector(".hint-close").focus();
 }
 
 function closePresenterHelp() {
+  setPresenterBackgroundInert(false);
   const overlay = document.getElementById("presenter-help-overlay");
   if (overlay) overlay.remove();
   const helpButton = document.getElementById("help-btn");
@@ -324,11 +331,12 @@ function renderSlide(index) {
   }
 
   // Add hints if present
-  if (slide.hints && slide.hints.length > 0) {
-    html += renderHints(slide.hints);
-  }
+  const hints = typeof POMLearning !== 'undefined' ? POMLearning.hints(session,index) : slide.hints;
+  if (hints && hints.length > 0) html += renderHints(hints);
 
   el.innerHTML = html;
+  if (typeof POMLearning !== 'undefined') POMLearning.decorate(session,index);
+  if (session.number) history.replaceState(null,'',`#slide-${index + 1}`);
 
   // Update counter
   const counter = document.getElementById("slide-counter");
@@ -368,6 +376,7 @@ function setupKeyboardNav() {
   document.addEventListener("keydown", (e) => {
     const helpOverlay = document.getElementById("presenter-help-overlay");
     if (helpOverlay) {
+      if (typeof POMLearning !== 'undefined') POMLearning.trapOverlayKey(e,helpOverlay);
       if (e.key === "Escape") {
         closePresenterHelp();
         e.preventDefault();
@@ -377,6 +386,7 @@ function setupKeyboardNav() {
 
     const jumpOverlay = document.getElementById("slide-jump-overlay");
     if (jumpOverlay) {
+      if (typeof POMLearning !== 'undefined') POMLearning.trapOverlayKey(e,jumpOverlay);
       if (e.key === "Escape") {
         closeSlideJump();
         e.preventDefault();
@@ -384,7 +394,9 @@ function setupKeyboardNav() {
       return; // Don't process other keys when jump is open
     }
 
-    const interactiveTarget = e.target.closest && e.target.closest("button, a, input, textarea, select");
+    if (document.querySelector('dialog[open]')) return;
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    const interactiveTarget = e.target.closest && e.target.closest("button, a, summary");
     if (interactiveTarget && (e.key === " " || e.key === "Enter")) return;
 
     switch (e.key) {
@@ -479,7 +491,8 @@ function setupTouchNav() {
     touchStartX = e.changedTouches[0].screenX;
     touchStartY = e.changedTouches[0].screenY;
     const scrollable = e.target.closest && e.target.closest(".slide-body, .formula-box, .hint-panel-body");
-    touchStartedInHorizontalScroller = Boolean(scrollable && scrollable.scrollWidth > scrollable.clientWidth + 4);
+    const interactive = e.target.closest && e.target.closest('input,button,a,summary,dialog,.slide-jump-overlay,.presenter-help-overlay');
+    touchStartedInHorizontalScroller = Boolean(interactive || (scrollable && scrollable.scrollWidth > scrollable.clientWidth + 4));
   }, { passive: true });
 
   document.addEventListener("touchend", (e) => {
@@ -526,7 +539,13 @@ function initPresenter() {
   document.title = `Presenting: Session ${session.number} | POM Tutorials`;
   document.getElementById("exit-btn").href = `session.html?s=${num}`;
 
-  renderSlide(0);
+  const requested = location.hash.match(/^#slide-(\d+)$/);
+  currentSlide = requested ? Math.min(totalSlides - 1, Math.max(0,Number(requested[1]) - 1)) : 0;
+  renderSlide(currentSlide);
+  window.addEventListener('hashchange', () => {
+    const match = location.hash.match(/^#slide-(\d+)$/);
+    if(match) jumpToSlide(Math.min(totalSlides - 1,Math.max(0,Number(match[1]) - 1)));
+  });
   setupKeyboardNav();
   setupButtonNav();
   setupTouchNav();

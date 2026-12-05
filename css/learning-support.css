@@ -1,0 +1,64 @@
+/* Optional learning controls: readable on both slide themes and session pages. */
+[hidden] { display: none !important; }
+.practice-content { font-size: 1rem; line-height: 1.65; text-align: left; }
+.practice-content h3 { margin: 0 0 .8rem; font-size: 1.25rem; color: inherit; }
+.practice-content h4 { margin: 0 0 .5rem; font-size: 1.1rem; color: inherit; }
+.practice-content ol { margin: .5rem 0 1rem; padding-left: 1.5rem; }
+.practice-content li { margin: .45rem 0; }
+.practice-content p { margin: .65rem 0; }
+.practice-content details { border: 1px solid currentColor; border-radius: 8px; padding: .7rem 1rem; margin: .8rem 0; }
+.practice-content summary { cursor: pointer; font-weight: 650; min-height: 28px; }
+.practice-content summary:focus-visible, .practice-topic > summary:focus-visible { outline: 3px solid #12a593; outline-offset: 4px; }
+.practice-caution { border-left: 4px solid #d39f3d; padding: .5rem .8rem; }
+.quick-check { border: 0; padding: 0; margin: 0 0 1.4rem; min-width: 0; }
+.quick-check legend { font-weight: 650; padding-bottom: .5rem; }
+.quick-check label { display: flex; align-items: center; gap: .75rem; border: 1px solid currentColor; border-radius: 6px; padding: .7rem; margin: .5rem 0; cursor: pointer; }
+.quick-check input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; accent-color: #008570; }
+.check-feedback:not(:empty) { border-left: 4px solid #e3b350; padding: .5rem .8rem; }
+.check-feedback[data-correct="true"] { border-color: #20ae8c; }
+.stretch-question { border-top: 1px solid currentColor; padding-top: 1.2rem; }
+.practice-explorer label { display: flex; justify-content: space-between; font-weight: 650; }
+.practice-explorer input[type="range"] { width: 100%; min-height: 44px; accent-color: #008570; }
+.explorer-result { display: block; font-weight: 700; padding: .8rem; background: #e9f7f2; color: #123d35; border-radius: 6px; }
+.practice-lab > p { font-size: 1rem; line-height: 1.6; margin: .7rem 0 1.2rem; }
+.practice-topics { display: grid; gap: .75rem; }
+.practice-topic { background: #fff; border: 1px solid #ccdcd9; border-radius: 10px; padding: 1rem 1.2rem; }
+.practice-topic > summary { cursor: pointer; font-size: 1.1rem; font-weight: 650; min-height: 28px; color: #005e50; }
+.practice-topic > .practice-content { margin: 1.25rem 0; color: #243c42; }
+.study-privacy { font-size: .875rem !important; line-height: 1.5; opacity: .85; }
+.study-resume-link { display: inline-block; padding: .8rem; color: #006858; text-decoration: underline; }
+.study-resume { padding: .8rem; margin: 0 auto 1rem; max-width: 960px; border: 1px solid #67baa4; border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; font-size: 1rem; }
+.study-resume span { flex: 1 1 250px; }
+.study-resume button { padding: .6rem .8rem; border: 1px solid currentColor; border-radius: 6px; color: inherit; background: transparent; cursor: pointer; font: inherit; }
+.slide-search-tools { margin-bottom: 1rem; display: flex; gap: .65rem 1rem; flex-wrap: wrap; align-items: center; }
+.slide-search-tools > label { font-size: 1rem; }
+#slide-search { width: min(100%, 420px); flex: 1 1 230px; border: 1px solid #9babae; border-radius: 6px; padding: .7rem; font: inherit; color: #16343b; background: #fff; }
+.saved-filter { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; min-height: 44px; }
+.saved-filter input { width: 1.1rem; height: 1.1rem; accent-color: #008570; }
+#slide-search-count { flex-basis: 100%; margin: 0; font-size: .9rem; }
+.slide-search-tools .study-privacy { margin: 0; flex-basis: 100%; }
+.slide-jump-grid { flex: 0 0 auto; }
+.slide-jump-grid .sj-item { min-height: 62px; font-size: .95rem; }
+.slide-jump-grid .sj-label { white-space: normal; }
+.slide-jump-grid .sj-num { font-size: .85rem; }
+.sj-saved { margin-left: auto; font-size: .85rem; }
+.presenter .hint-btn { min-height: 44px; font-size: .95rem; }
+.presenter .hint-close { min-height: 44px; padding: .45rem .75rem; color: inherit; font-size: .95rem; }
+.presenter .hint-panel-body { font-size: 1.05rem; }
+.presenter-btn:focus-visible, .hint-btn:focus-visible, .hint-close:focus-visible, .sj-item:focus-visible, .study-resume button:focus-visible { outline: 3px solid #20b99b; outline-offset: 3px; }
+:fullscreen .presenter-toolbar:focus-within, :fullscreen .presenter-nav:focus-within { opacity: 1; }
+.phd-seminar .slide-search-tools { color: #213a40; }
+@media (max-width: 600px) {
+ .presenter-toolbar { grid-template-columns: auto 1fr; gap: .5rem; }
+ .presenter-actions { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; }
+ .presenter-btn { min-height: 40px; font-size: .875rem; }
+ #slide-counter { justify-self: end; font-size: .9rem; }
+ .presenter .hint-btn, .presenter .hint-panel-body, .practice-content { font-size: 1rem; }
+ .practice-content details { padding: .65rem; }
+ .slide-search-tools { display: grid; grid-template-columns: 1fr; }
+ #slide-search { width: 100%; min-width: 0; }
+ .study-resume { padding: .65rem; }
+}
+@media print {
+ .hint-panels, .practice-lab, .study-resume, #save-slide-btn { display: none !important; }
+}

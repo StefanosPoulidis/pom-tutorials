@@ -4,6 +4,28 @@
 
 Interactive static website for Process & Operations Management tutorial sessions, plus a public Newsvendor Challenge. Built for GitHub Pages with a client-side password gate for tutorial content.
 
+## Optional learning support
+
+- **Step-by-step** on relevant slides: a short explanation, a small worked example and a common mistake to watch for
+- **Check & challenge**: an ungraded quick check with feedback, followed by a harder question with separate hint and answer reveals
+- **Practice & challenges** on each MBA session page: the same material organized by topic for independent study
+- **Interactive examples**: vary utilization in an M/M/1 queue or purchase cost in a discrete newsvendor problem; the model assumptions are displayed alongside the controls
+- **Save for later**, slide search and **Saved only**: find slides to revisit; reopen a session to resume, or share a URL ending in `#slide-8` (MBA) or a named PhD slide anchor
+
+Students choose support and challenges freely. There are no ability labels or collected scores. Bookmarks and last-slide positions use local storage in the current browser, with an in-memory fallback when storage is blocked. Clearing browser data clears them. The PhD page remains public; the MBA gate is unchanged.
+
+`js/learning-content.js` contains 19 original practice modules and their explicit slide mappings. `js/learning-support.js` renders the controls without replacing existing hints or original case questions. Review the mapping ranges whenever MBA slide order changes. Shared material contains no additional MBA case data.
+
+The December 2026 revision also corrects derived recycling flows, waiting-time calculations, negative normal-loss values and related Banking/LNG results, and qualifies quantile and service-level statements. Original case questions and source PDFs are preserved; calculations in older downloaded PDFs may therefore differ from corrected online explanations.
+
+## Development checks
+
+The deployed site still needs no build step. For development tests, install the pinned test dependency with `pnpm install --frozen-lockfile`, then run `pnpm test` (or `node --test tests/*.test.cjs`). Node 22 or later is recommended.
+
+The tests check the original case sequence, numerical examples, all MBA/PhD slide rendering, practice answers, reference tables, progressive builds, search, bookmarks, resume, keyboard controls, and authentication boundaries. DOM tests do not replace browser layout checks. Before publishing, preview both the MBA and PhD pages at desktop and phone widths; check a hint, challenge, slider, slide search and the normal tables.
+
+If `js/content.js` changes, run `node scripts/build-phd-source.cjs` and inspect the generated diff. Its provenance hash changes even when the scoped original questions are unchanged.
+
 ## Quick Start
 
 1. Push this folder to a GitHub repo

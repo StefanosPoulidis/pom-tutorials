@@ -289,6 +289,7 @@ function renderSession() {
   ).join("");
 
   const outlineItems = [
+    typeof POMLearning !== "undefined" ? ["practice-lab", "Practice & challenges"] : null,
     session.concepts && session.concepts.length > 0 ? ["concepts", "Concepts"] : null,
     session.diagrams && session.diagrams.length > 0 ? ["diagrams", "Diagrams"] : null,
     (materials.length > 0 || (session.teachingSlides && session.teachingSlides.length > 0) || session.recording) ? ["materials", "Materials"] : null,
@@ -310,12 +311,14 @@ function renderSession() {
     ${outlineHTML}
     ${conceptsHTML}
     ${diagramsHTML}
+    ${typeof POMLearning !== "undefined" ? POMLearning.renderSession(session) : ""}
 
     <div class="section" id="materials">
       <h2>Materials</h2>
       ${session.teachingSlides && session.teachingSlides.length > 0
         ? `<a href="present.html?s=${session.number}" class="present-btn">&#9654;&ensp;Open Interactive Slides</a>`
         : ""}
+      ${typeof POMLearning !== "undefined" ? POMLearning.resumeLink(session) : ""}
       ${recordingHTML}
       <ul class="materials-list">${materialsHTML}</ul>
     </div>
