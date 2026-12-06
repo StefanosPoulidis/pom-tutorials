@@ -150,7 +150,7 @@ const POM_PRACTICE = {
   example: 'Two independent demands each have mean 100 and SD 20. Aggregate mean is 200 and SD is 20√2 ≈ 28.28, not 40. At perfect positive correlation, SD is 40.',
   trap: 'Pooling is not guaranteed to reduce absolute commitment: when CR < .5, lower uncertainty raises the optimal quantity for Normal demand with fixed mean.',
   check: ['With perfect positive correlation, aggregate SD for two SD-20 demands is…', ['20', '28.28', '40'], 2, '20√(2 + 2 × 1) = 40. There is no diversification benefit from these demand shocks.'],
-  challenge: 'For jointly Normal demands with equal means and positive SDs, the same CR, and nonbinding nonnegative-order constraints, compare pooled Q* with the sum of separate Q*s when z < 0 and correlation is less than 1.',
+  challenge: 'For jointly Normal demands with equal means and equal positive SDs, the same CR, and nonbinding nonnegative-order constraints, compare pooled Q* with the sum of separate Q*s when z < 0 and correlation is less than 1.',
   hint: 'Subtract 2μ + 2zσ from 2μ + zσ√(2 + 2ρ).',
   answer: 'Difference = zσ[√(2 + 2ρ) − 2] > 0 for z < 0 and ρ < 1. Pooled optimal commitment is higher, even though pooling can reduce expected mismatch cost.'
  },

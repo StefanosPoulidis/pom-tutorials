@@ -30,7 +30,7 @@ function ensureNormalDialog(){
  dialog=document.createElement('dialog');dialog.id='normal-table-dialog';dialog.setAttribute('aria-labelledby','normal-table-title');
  dialog.innerHTML=`<header class="normal-table-header"><h2 id="normal-table-title"></h2><button type="button" id="normal-table-close" autofocus>Close table</button></header>
  <div class="normal-table-controls"><div class="table-kind" aria-label="Select reference table"><button type="button" data-kind="cdf">Table 1: probabilities</button><button type="button" data-kind="loss">Table 2: expected shortage</button></div>
- <p id="normal-table-definition"></p><form id="normal-table-find"><label for="table-z">Find z</label> <input id="table-z" name="z" type="number" min="-2.99" max="2.99" step=".01" value="0"> <button type="submit">Find in table</button><output id="normal-table-value" aria-live="polite"></output></form>
+ <p id="normal-table-definition"></p><form id="normal-table-find"><label for="table-z">Find z</label> <input id="table-z" name="z" type="number" required min="-2.99" max="2.99" step=".01" value="0"> <button type="submit">Find in table</button><output id="normal-table-value" aria-live="polite"></output></form>
  <div class="table-sign" aria-label="Select z range"><button type="button" data-negative="true">Negative z</button><button type="button" data-negative="false">Zero and positive z</button></div>
  <p id="normal-table-reading"></p></div>
  <div class="normal-grid-scroll" tabindex="0" aria-label="Normal table, scroll for all rows"><table id="normal-grid"></table></div>

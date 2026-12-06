@@ -318,6 +318,7 @@ function renderSession() {
 
     <div class="section" id="materials">
       <h2>Materials</h2>
+      ${session.corrections ? `<details class="solution-tip"><summary>Corrections and calculation notes</summary><p>${session.corrections}</p><p>The interactive slides and worked answers include these corrections. Downloadable course PDFs remain the original source versions and may use older answers or coarser rounding.</p></details>` : ""}
       ${session.teachingSlides && session.teachingSlides.length > 0
         ? `<a href="present.html?s=${session.number}" class="present-btn">&#9654;&ensp;Open Interactive Slides</a>`
         : ""}

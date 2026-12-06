@@ -33,7 +33,13 @@ Open **Study tools** from a slide, or **Open study workspace** on a session page
 
 The design draws on [Khan Academy's progressive hints and explanatory feedback](https://blog.khanacademy.org/how-should-people-practice-on-khan-academy/) and [CMU's guidance on prior knowledge, targeted feedback and self-monitoring](https://www.cmu.edu/teaching/principles/learning.html). It does not copy their exercises or implement an AI tutor.
 
-The follow-up review also clarifies equal-throughput/WIP assumptions in Sport Obermeyer, finished-output capacity after yield loss, unit-integer versus restricted-pack quantile rules, and the distinction between a vaccine production subsidy and the manufacturer's remaining cost. Source PDFs are unchanged.
+The follow-up review also clarifies equal-throughput/WIP assumptions in Sport Obermeyer, finished-output capacity including reworked units, unit-integer versus restricted-pack quantile rules, and the distinction between a vaccine production subsidy and the manufacturer's remaining cost. Source PDFs are unchanged.
+
+## Full content audit (6 December 2026)
+
+The full pass checked all five MBA sessions, the PhD session, shared practice and the game. Independent recalculations covered process/queueing and inventory/revision cases. Corrections include Ceramics output after rework, refinery and Phoenix queueing estimates, EduJoy component costs and reactive sourcing, combined-vaccine profit, and the Energy case's omitted utilization questions. Online notes distinguish table rounding, continuous/discrete demand, service measures, and model assumptions. Each session has a **Corrections and calculation notes** disclosure beside its original materials; source PDFs remain unchanged.
+
+The suite now contains 52 checks, including independent numerical fixtures, every slide's rendering and math, all 48 game scenarios, the complete eight-round game flow, and invalid-input/storage behavior. Desktop and mobile browser checks complement the DOM tests. This records the scope of verification, not a guarantee against every possible error.
 
 ## Development checks
 

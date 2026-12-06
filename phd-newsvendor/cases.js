@@ -62,7 +62,7 @@ function bankingSlides(){return [
  {source:'banking'}),
  slide('banking-order','Banking Crisis (a): choose the commitment',1,'Banking Crisis',
  math(String.raw`\(CR=\frac{0.15}{0.15+0.25}=0.375\)`)+math(String.raw`\(z^*=\Phi^{-1}(0.375)\approx-0.31864\)`)+math(String.raw`\(Q^*=300+100z^*\approx\boxed{\$268.14\text{M}}\)`)+
- '<p class="small">With a rounded table lookup: z = −0.31, Q ≈ $269M.</p>',
+ '<p class="small">The original slides use z = −0.31 and Q ≈ $269M; the result above uses an unrounded inverse CDF.</p>',
  {source:'banking'}),
  slide('banking-performance','Banking Crisis (b): annualized capital costs',1.5,'Banking Crisis',
  prompt(caseById('banking').questions[1])+reveal('Calculate both funding costs',table(['Step','Result ($M)'],[

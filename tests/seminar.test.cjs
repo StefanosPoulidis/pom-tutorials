@@ -8,7 +8,7 @@ function course(){const c=vm.createContext({});for(const f of ['model.js','sourc
 test('the scoped platform source snapshot preserves Sessions 3 and 4',()=>{
  execFileSync(process.execPath,[path.join(base,'scripts/build-phd-source.cjs'),'--check']);
  const c=course();assert.equal(c.source.cases.length,5);
- assert.deepEqual(Array.from(c.source.cases,x=>x.questions.length),[3,2,2,4,3]);
+ assert.deepEqual(Array.from(c.source.cases,x=>x.questions.length),[3,2,2,4,7]);
 });
 test('both selected original cases are complete in the main sequence',()=>{
  const c=course(),ids=c.slides.map(s=>s.id);

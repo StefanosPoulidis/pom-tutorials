@@ -188,7 +188,8 @@ function selectNewsvendorProfile() {
 const NEWSVENDOR_GAME = Object.freeze({
   rounds: 8,
   minimumOrder: 0,
-  maximumOrder: 250
+  maximumOrder: 250,
+  samePredictionTolerance: 2
 });
 
 let newsvendorGameInitialized = false;
@@ -469,7 +470,7 @@ function renderNewsvendorRoundHeader() {
     document.getElementById("prediction-higher-label").textContent = "Above mean";
   } else {
     document.getElementById("prediction-question").textContent =
-      `Compared with the baseline Q* of ${baselineOrder}, should this morning's Q* be lower, about the same, or higher?`;
+      `Compared with the baseline Q* of ${baselineOrder}, should this morning's Q* be lower, about the same (within ${NEWSVENDOR_GAME.samePredictionTolerance} units), or higher?`;
     document.getElementById("prediction-lower-label").textContent = "Lower";
     document.getElementById("prediction-same-label").textContent = "About the same";
     document.getElementById("prediction-higher-label").textContent = "Higher";

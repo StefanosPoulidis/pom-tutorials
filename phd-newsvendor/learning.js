@@ -114,7 +114,7 @@ const PHD_LEARNING={
  'takeaways':[
   learningHint('A final self-check','<p>Can you explain why Q* need not equal mean demand, why the banking underage cost is 15%, and why a 95% coverage requirement changes the order?</p><p>If one is unclear, return to the cost, funding or service-probability slides and open the corresponding explanation.</p>')],
  'proof-loss':[
-  learningHint('Why the integral ends at Q','<p>Leftover inventory is positive only when demand is below the order. For each demand value d between 0 and Q, leftover is Q − d; weighting by its density and integrating gives expected leftover.</p>')],
+  learningHint('Why the integral ends at Q','<p>Leftover inventory is positive only when demand is below the order. For each demand value d between 0 and Q, leftover is Q − d; weighting by its density and integrating gives expected leftover.</p><p>This proof assumes nonnegative demand. For an unbounded Normal approximation, the lower integration limit is −∞; the same marginal equation follows, with the Q ≥ 0 boundary still checked.</p>')],
  'proof-optimum':[
   learningHint('Why the first-order condition is enough','<p>A zero derivative alone can identify a minimum or another stationary point. Here the second derivative is nonpositive, so expected profit is concave.</p><p>The derivative starts positive and eventually becomes negative. Consequently a stationary point exists and is a global maximum, although it need not be unique.</p>')],
  'proof-discrete':[

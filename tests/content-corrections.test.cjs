@@ -69,7 +69,7 @@ test('LNG metrics are computed at the displayed rounded capacity', () => {
   const shortage = 200 * normalLoss(-.43), sales = 600 - shortage, leftover = 514 - sales;
   const profit = 9000 * sales - 6000 * 514;
   near(shortage, 130.0533075035, 1e-8); near(profit, 1145520.232468, 1e-5);
-  const solution = sessions[3].problems[1].parts[2].solution;
+  const solution = sessions[3].problems[1].parts[5].solution;
   for (const value of [shortage.toFixed(2), sales.toFixed(2), leftover.toFixed(2)]) assert.ok(solution.includes(value));
   assert.match(solution, /1,145,520/); assert.doesNotMatch(solution, /0\.6570|1,133/);
   assert.match(slide(4, 'Parts (c–f): Expected Daily Profits').content, /1,146K/);
