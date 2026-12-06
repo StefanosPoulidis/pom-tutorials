@@ -129,6 +129,7 @@ function renderDashboard() {
       <div class="card-footer"><span class="badge badge-available">Extra session</span><span>About 60 minutes</span></div>
     </a>`;
   grid.innerHTML = sessionCards + phdCard + gameCard;
+  const study = document.createElement("p"); study.className = "study-dashboard-link"; study.innerHTML = '<a class="btn btn-primary" href="study.html?s=1">Study workspace: practice, notes &amp; review</a>'; grid.after(study);
 }
 
 // ─── Render: Session Page ───
@@ -289,9 +290,10 @@ function renderSession() {
   ).join("");
 
   const outlineItems = [
-    typeof POMLearning !== "undefined" ? ["practice-lab", "Practice & challenges"] : null,
+    typeof POMStudy !== "undefined" ? ["study-path", "Study path"] : null,
     session.concepts && session.concepts.length > 0 ? ["concepts", "Concepts"] : null,
     session.diagrams && session.diagrams.length > 0 ? ["diagrams", "Diagrams"] : null,
+    typeof POMLearning !== "undefined" ? ["practice-lab", "Practice & challenges"] : null,
     (materials.length > 0 || (session.teachingSlides && session.teachingSlides.length > 0) || session.recording) ? ["materials", "Materials"] : null,
     session.practiceExams && session.practiceExams.length > 0 ? ["practice-exams", "Practice exams"] : null,
     session.problems && session.problems.length > 0 ? ["problems", "Problems"] : null,
@@ -309,6 +311,7 @@ function renderSession() {
       <div><strong>Recommended flow:</strong> review the concepts, work through the interactive slides and optional hints, then attempt each problem before revealing its solution.</div>
     </aside>
     ${outlineHTML}
+    ${typeof POMStudy !== "undefined" ? POMStudy.roadmap(session) : ""}
     ${conceptsHTML}
     ${diagramsHTML}
     ${typeof POMLearning !== "undefined" ? POMLearning.renderSession(session) : ""}
@@ -405,6 +408,7 @@ function setupMobileNav() {
 
 // ─── Init ───
 function init() {
+  if (typeof POMStudy !== "undefined") POMStudy.init();
   renderNav();
   renderDashboard();
   renderSession();

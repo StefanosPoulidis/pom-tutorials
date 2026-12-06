@@ -106,9 +106,9 @@ const POM_PRACTICE = {
  },
  quantile: {
   title: 'From a probability to a quantity',
-  steps: ['For discrete demand, accumulate probabilities from the smallest demand upward', 'Choose the smallest feasible quantity whose CDF reaches the critical ratio', 'For Normal demand, find z with Φ(z) = CR', 'Convert back to demand units: Q* = μ + σz'],
+  steps: ['For discrete demand, accumulate probabilities from the smallest demand upward', 'With unrestricted quantities (or unit-integer orders), choose the smallest quantity whose CDF reaches the critical ratio', 'For Normal demand, find z with Φ(z) = CR', 'Convert back to demand units: Q* = μ + σz'],
   example: 'Demand 10, 20, 30 has probabilities .2, .5, .3. The CDF is .2, .7, 1. At CR = .6, choose 20. For Normal(100, 20²) demand at CR = .8413, z ≈ 1 and Q* ≈ 120.',
-  trap: 'Do not insert CR itself in Q = μ + σz. A probability and a z-score have different meanings.',
+  trap: 'Do not insert CR itself in Q = μ + σz. A probability and a z-score have different meanings. If order quantities are restricted to packs or a fixed menu, compare expected profit at feasible candidates; do not blindly take the first CDF crossing.',
   check: ['Normal demand: μ = 100, σ = 20, CR = .5. Q*?', ['110', '100', '10'], 1, 'Φ(0) = .5, so z = 0 and Q* = 100.'],
   challenge: 'For demand 10, 20, 30 with probabilities .2, .5, .3 and CR = .7, is Q = 20 the only optimum when any integer quantity is feasible?',
   hint: 'For Q from 20 to 29, F(Q) is exactly .7, so consider the expected marginal gain.',

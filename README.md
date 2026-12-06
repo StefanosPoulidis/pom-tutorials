@@ -18,6 +18,23 @@ Students choose support and challenges freely. There are no ability labels or co
 
 The December 2026 revision also corrects derived recycling flows, waiting-time calculations, negative normal-loss values and related Banking/LNG results, and qualifies quantile and service-level statements. Original case questions and source PDFs are preserved; calculations in older downloaded PDFs may therefore differ from corrected online explanations.
 
+## Study workspace (all MBA sessions and PhD)
+
+Open **Study tools** from a slide, or **Open study workspace** on a session page. MBA entry: `study.html?s=1`; public PhD entry: `phd-newsvendor/study.html`.
+
+- Topic roadmaps connect prerequisites, exact slide explanations, practice, and the next topic
+- Fifteen numerical practice types offer twelve variants each, with two progressive hints and separately revealed worked reasoning
+- A conceptual check and extension challenge remain available for every topic, including those that need an argument rather than a numeric answer
+- “Review again” and “Ready to move on” are student self-assessments, not grades; mixed practice prioritizes the student's review list
+- Personal notes save locally and export as text; notes share a topic across MBA sessions and remain separate for PhD study
+- The Normal-distribution bridge and CV example fill prerequisite gaps; revision includes a separate checklist for qualitative exam preparation
+
+`js/study-content.js` owns roadmap metadata and pure numerical generators. `js/study.js` owns the workspace and contextual links. The public PhD workspace does not load MBA case records or the auth configuration. New shared practice examples are original generic problems.
+
+The design draws on [Khan Academy's progressive hints and explanatory feedback](https://blog.khanacademy.org/how-should-people-practice-on-khan-academy/) and [CMU's guidance on prior knowledge, targeted feedback and self-monitoring](https://www.cmu.edu/teaching/principles/learning.html). It does not copy their exercises or implement an AI tutor.
+
+The follow-up review also clarifies equal-throughput/WIP assumptions in Sport Obermeyer, finished-output capacity after yield loss, unit-integer versus restricted-pack quantile rules, and the distinction between a vaccine production subsidy and the manufacturer's remaining cost. Source PDFs are unchanged.
+
 ## Development checks
 
 The deployed site still needs no build step. For development tests, install the pinned test dependency with `pnpm install --frozen-lockfile`, then run `pnpm test` (or `node --test tests/*.test.cjs`). Node 22 or later is recommended.

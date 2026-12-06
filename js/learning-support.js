@@ -113,6 +113,7 @@ const POMLearning = (() => {
       }
     }
     seen.add(key); entry.last = idFor(s,i); persist();
+    if (typeof POMStudy !== "undefined") POMStudy.decorate(s,i);
   }
   function resumeLink(s) {
     const last = storeFor(s).last;
@@ -176,5 +177,5 @@ const POMLearning = (() => {
   });
   document.addEventListener('change', e => { if(e.target.id === 'saved-only') filterNavigator(); });
   document.addEventListener('toggle', () => { if(typeof updateScrollCue === 'function') requestAnimationFrame(updateScrollCue); }, true);
-  return {hints,topicFor,renderSession,decorate,isSaved,navigatorTools,filterNavigator,trapOverlayKey,resumeLink,esc,queueMetrics,orderMetrics};
+  return {hints,topicFor,renderSession,explainHTML,practiceHTML,decorate,isSaved,navigatorTools,filterNavigator,trapOverlayKey,resumeLink,esc,queueMetrics,orderMetrics};
 })();
