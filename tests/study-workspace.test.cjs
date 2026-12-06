@@ -92,3 +92,41 @@ test('fresh practice covers low quantiles, boundary ties and varying shortage an
  const answers=vm.runInContext("new Set(Array.from({length:12},(_,i)=>POMFresh.make('performance',i).answer)).size",c);assert.equal(answers,4);
  assert.match(vm.runInContext("POMFresh.make('queue',0).question",c),/utilization/);assert.match(vm.runInContext("POMFresh.make('newsvendor',0).question",c),/units do you sell/);
 });
+
+test('all session entrances expose slides, workspace and mini-case before the topic roadmap',async()=>{
+ for(let i=1;i<=5;i++){
+  const p=await page('session.html','?s='+i),entry=p.d.querySelector('.session-learning-entry');
+  assert.ok(entry);assert.ok(entry.compareDocumentPosition(p.d.getElementById('study-path'))&p.w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.deepEqual([...entry.querySelectorAll('a')].map(a=>a.getAttribute('href')),[`present.html?s=${i}`,`study.html?s=${i}`,`study.html?s=${i}&mode=case`]);p.close();
+ }
+ const p=await page('phd-newsvendor/index.html','',{auth:false});for(const href of ['present.html','study.html','study.html?mode=case'])assert.ok(p.d.querySelector(`.phd-actions a[href="${href}"]`));p.close();
+});
+
+test('explanations precede practice and conceptual topics expose an actual decision question',async()=>{
+ for(const course of ['1','2','3','4','5','phd']){
+  const p=await page(course==='phd'?'phd-newsvendor/study.html':'study.html','?s='+course);
+  const topics=p.run(`POM_STUDY['${course}'].topics`);
+  for(const topic of topics){p.d.querySelector(`[data-topic="${topic}"]`).click();assert.ok(p.d.getElementById('topic-explanation').compareDocumentPosition(p.d.querySelector('.study-practice'))&p.w.Node.DOCUMENT_POSITION_FOLLOWING);if(['modelchoice','behavior'].includes(topic)){assert.ok(p.d.querySelector('#fresh-problem [data-quickcheck]'));assert.equal(p.d.querySelectorAll('[data-quickcheck]').length,1);}}
+  assert.ok(p.d.getElementById('apply-mini-case'));p.d.getElementById('apply-mini-case').click();assert.equal(p.d.getElementById('case-work').hidden,false);assert.deepEqual(p.errors,[]);p.close();
+ }
+});
+
+test('mini-case review preserves an unsubmitted draft and offers a direct return after reload',async()=>{
+ let p=await page('study.html','?s=2&mode=case');p.d.querySelector('[data-case-step="1"]').click();let input=p.d.getElementById('case-answer');input.value='19.5';input.dispatchEvent(new p.w.Event('input',{bubbles:true}));
+ p.d.querySelector('[data-case-topic]').click();assert.equal(p.d.getElementById('topic-explanation').open,true);assert.match(p.d.getElementById('return-case').textContent,/Step 2/);assert.match(p.w.location.search,/return=case/);
+ const saved=p.w.localStorage.getItem('pom-reflections-v1'),query=p.w.location.search;p.close();p=await page('study.html',query,{saved});p.d.getElementById('return-case').click();assert.equal(p.d.getElementById('case-answer').value,'19.5');assert.match(p.d.getElementById('case-question-title').textContent,/waiting/);
+ input=p.d.getElementById('case-answer');input.value='20';p.d.getElementById('case-form').dispatchEvent(new p.w.Event('submit',{cancelable:true,bubbles:true}));assert.equal(p.d.getElementById('case-step-status').textContent,'Answered');input.value='10';input.dispatchEvent(new p.w.Event('input',{bubbles:true}));assert.equal(p.d.getElementById('case-step-status').textContent,'Not tried');assert.equal(p.d.getElementById('case-feedback').textContent,'');p.d.querySelector('[data-case-step="2"]').click();p.d.querySelector('[data-study-mode="topics"]').click();assert.equal(p.d.getElementById('return-case'),null);assert.deepEqual(p.errors,[]);p.close();
+});
+
+test('slide-to-workspace links retain exact origin and reject unsafe return fragments',async()=>{
+ for(const [file,query,anchor] of [['present.html','?s=1#slide-13','slide-13'],['phd-newsvendor/present.html','#matt-profit','matt-profit']]){
+  let p=await page(file,query),href=p.d.getElementById('study-tools-link').getAttribute('href');assert.match(href,new RegExp('from='+anchor));p.close();
+  const route=new URL(href,'https://example.test/'+file);p=await page(route.pathname.slice(1),route.search);const back=p.d.querySelector('.study-return-slide');assert.equal(new URL(back.href).hash,'#'+anchor);assert.equal(new URL(back.href).pathname,new URL('https://example.test/'+file).pathname);p.d.querySelector('[data-study-mode="case"]').click();assert.match(p.w.location.search,new RegExp('from='+anchor));p.close();
+ }
+ const p=await page('study.html','?s=1&from=%22%3E%3Cscript%3E');assert.equal(p.d.querySelector('.study-return-slide'),null);p.close();
+});
+
+test('revision routes teach foundations first and queue extension declares its exact model upfront',async()=>{
+ for(const [topic,href] of [['quantile','present.html?s=3#slide-8'],['riskpool','present.html?s=4#slide-7'],['reactive','present.html?s=4#slide-6']]){const p=await page('study.html','?s=5&topic='+topic);assert.equal(p.d.querySelector('.study-prerequisite a').getAttribute('href'),href);assert.ok(p.d.querySelector('.study-prerequisite a[href="session.html?s=5#problems"]'));p.close();}
+ const p=await page('study.html','?s=2&topic=queuepool');assert.deepEqual(Array.from(p.run('POM_STUDY[2].topics')),['queue','waiting','flow','queuepool']);assert.match(p.d.querySelector('#fresh-problem .study-prerequisite').textContent,/Optional exact M\/M\/2/);assert.match(p.d.querySelector('#fresh-problem .study-prerequisite').textContent,/course|slides/);assert.match(p.d.querySelector('#fresh-problem .study-prerequisite').textContent,/ρ²/);p.close();
+});

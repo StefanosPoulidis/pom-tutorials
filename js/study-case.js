@@ -28,6 +28,7 @@ const POMCaseStudy = (() => {
     <div class="study-links"><button type="button" data-case-topic="${q.topic}">Review this topic</button><button type="button" data-case-step="${i+1}">${i+1===POM_CASES[course].steps.length?'Review the whole case':'Next step →'}</button></div><p class="study-small" id="case-step-status">${label(r)}</p></section>`;}
   function bindStep(q,i){
     const form=document.getElementById('case-form');
+    form.addEventListener('input',()=>{const raw=q.options?form.querySelector('[name="case-choice"]:checked')?.value:document.getElementById('case-answer').value;if(raw===undefined)return;const r=state(i);if(r.raw!==String(raw)){r.raw=String(raw).slice(0,80);delete r.correct;r.attempted=false;document.getElementById('case-feedback').textContent='';save();updateLabel(i);}});
     form.onsubmit=e=>{e.preventDefault();const raw=q.options?form.querySelector('[name="case-choice"]:checked')?.value:document.getElementById('case-answer').value;
       let valid,correct,message;
       if(q.options){valid=raw!==undefined&&q.options[Number(raw)]!==undefined;correct=valid&&Number(raw)===q.answer;message=valid?q.feedback[Number(raw)]:'Choose an option first';}

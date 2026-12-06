@@ -120,7 +120,7 @@ function renderDashboard() {
     </a>`;
 
   const phdCard = `
-    <a class="card" href="phd-newsvendor/present.html">
+    <a class="card" href="phd-newsvendor/index.html">
       <div class="card-header">
         <div class="card-number card-phd-mark">PhD</div>
         <div class="card-header-text"><h3>PhD Session</h3><div class="card-topic">Newsvendor &amp; Human Decision-Making</div></div>
@@ -306,10 +306,7 @@ function renderSession() {
   </nav>`;
 
   container.innerHTML = `
-    <aside class="session-guide">
-      <span aria-hidden="true">&#128161;</span>
-      <div><strong>Recommended flow:</strong> review the concepts, work through the interactive slides and optional hints, then attempt each problem before revealing its solution.</div>
-    </aside>
+    ${typeof POMStudy !== "undefined" ? POMStudy.sessionEntry(session) : ""}
     ${outlineHTML}
     ${typeof POMStudy !== "undefined" ? POMStudy.roadmap(session) : ""}
     ${conceptsHTML}
@@ -381,7 +378,7 @@ function renderNav() {
     html += `<li><a href="${href}" class="${active}" data-session="${s.number}"${style}${current}${disabled}>S${s.number}</a></li>`;
   });
   html += `<li><a href="newsvendor-game.html" class="${isGame ? "active" : ""}"${isGame ? ' aria-current="page"' : ""}>Game</a></li>`;
-  html += '<li><a href="phd-newsvendor/present.html">PhD</a></li>';
+  html += '<li><a href="phd-newsvendor/index.html">PhD</a></li>';
   navLinks.innerHTML = html;
 }
 

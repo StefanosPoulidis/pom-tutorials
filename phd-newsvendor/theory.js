@@ -69,11 +69,6 @@ function foundationSlides(){return [
  math(String.raw`\(C_u[1-F(Q^*)]=C_oF(Q^*)\)`)+math(String.raw`\(CR=\frac{C_u}{C_u+C_o},\qquad F(Q^*)=CR\)`)+
  '<p class="small">The equality applies at an interior optimum with continuous demand. We handle discrete demand next. <a href="present.html#proof-loss">Optional short proof</a></p>',
  {}),
- slide('critical-ratio-meaning','A target percentile, not generally the mean',1,'Foundations',
- math(String.raw`\(\Phi(0)=\tfrac12,\qquad Q^*-\mu=\sigma z^*,\quad \sigma>0\)`)+
- table(['Marginal costs','CR','Normal z*','Unconstrained Normal order'],[[String.raw`\(C_u>C_o\)`,'> 0.5','> 0','Q* > μ'],[String.raw`\(C_u=C_o\)`,'= 0.5','= 0','Q* = μ'],[String.raw`\(C_u\lt C_o\)`,'< 0.5','< 0','Q* < μ']])+
- takeaway('Normal demand: median = mean. For skewed demand, they can differ')+'<p class="small">For a nonnegative order, use Q*=max(0, μ+σz*); the boundary can bind at low quantiles</p>',
- {}),
  slide('discrete-rule','Step 4: order with discrete demand',1,'Foundations',
  '<ol><li>Compute the cumulative probabilities F(q).</li><li>Scan from small quantities to large quantities.</li><li>Choose the first quantity where F(q) ≥ CR.</li></ol>'+
  math(String.raw`\(Q^*=\inf\{q\ge0:F(q)\ge CR\}\)`)+takeaway('A jump in the CDF can put coverage above the target. Do not interpolate across the jump.'),
@@ -94,6 +89,11 @@ function foundationSlides(){return [
  '<p>For CR = 0.7143, z is between 0.56 and 0.57. An inverse-CDF calculation gives about 0.56595.</p>'+
  reveal('More common normal-table values',table(['z','Φ(z)'],[0,.26,.40,.57,.63,.84,1,1.28,1.65,2].map(z=>[z,n(M.cdf(z),4)])))+
  takeaway('Keep unrounded values for calculations; round the final answer.'),
+ {}),
+ slide('critical-ratio-meaning','A target percentile, not generally the mean',1,'Foundations',
+ math(String.raw`\(\Phi(0)=\tfrac12,\qquad Q^*-\mu=\sigma z^*,\quad \sigma>0\)`)+
+ table(['Marginal costs','CR','Normal z*','Unconstrained Normal order'],[[String.raw`\(C_u>C_o\)`,'> 0.5','> 0','Q* > μ'],[String.raw`\(C_u=C_o\)`,'= 0.5','= 0','Q* = μ'],[String.raw`\(C_u\lt C_o\)`,'< 0.5','< 0','Q* < μ']])+
+ takeaway('Normal demand: median = mean. For skewed demand, they can differ')+'<p class="small">For a nonnegative order, use Q*=max(0, μ+σz*); the boundary can bind at low quantiles</p>',
  {}),
  slide('expected-performance','Step 5: calculate performance',2,'Foundations',
  '<p>E[·] denotes the probability-weighted average across demand outcomes.</p>'+

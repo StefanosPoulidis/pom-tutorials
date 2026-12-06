@@ -1,31 +1,35 @@
 /* Original practice variants, independent of the protected MBA case texts. */
 'use strict';
 const POM_STUDY = {
-  1:{title:'Process improvement', intro:'Trace the flow first, then calculate capacity, output and the effect of a change', topics:['capacity','flow','labor','yields','rework'], slides:[5,11,13,20,34], before:'Use consistent units: time per unit is different from units per time', next:2},
-  2:{title:'Managing variability', intro:'Identify the queue and its assumptions before calculating waiting or comparing designs', topics:['queue','waiting','queuepool','flow'], slides:[3,8,32,10], before:'Review rates, utilization and the difference between capacity and actual throughput', next:3},
-  3:{title:'Managing risks', intro:'Define the one-period decision, price its two errors, then choose and evaluate an order', topics:['newsvendor','marginal','quantile','performance'], slides:[4,6,9,13], before:'Review probabilities, expected values and the meaning of a cumulative probability', next:4},
-  4:{title:'Contracts, flexibility and pooling', intro:'Start from the newsvendor benchmark, then ask which cost or demand assumption has changed', topics:['contracts','reactive','riskpool','service','capacityrisk'], slides:[4,6,7,13,18], before:'Review underage, overage, the critical ratio and expected shortage from Session 3', next:5},
+  1:{title:'Process improvement', intro:'Trace the flow first, then calculate capacity, output and the effect of a change', topics:['capacity','flow','labor','yields','rework'], slides:[5,9,9,19,27], before:'Use consistent units: time per unit is different from units per time', next:2},
+  2:{title:'Managing variability', intro:'Identify the queue and its assumptions before calculating waiting or comparing designs', topics:['queue','waiting','flow','queuepool'], slides:[3,8,10,28], before:'Review rates, utilization and the difference between capacity and actual throughput', next:3},
+  3:{title:'Managing risks', intro:'Define the one-period decision, price its two errors, then choose and evaluate an order', topics:['newsvendor','marginal','quantile','performance'], slides:[4,6,8,12], before:'Review probabilities, expected values and the meaning of a cumulative probability', next:4},
+  4:{title:'Contracts, flexibility and pooling', intro:'Start from the newsvendor benchmark, then ask which cost or demand assumption has changed', topics:['contracts','reactive','riskpool','service','capacityrisk'], slides:[4,6,7,9,16], before:'Review underage, overage, the critical ratio and expected shortage from Session 3', next:5},
   5:{title:'Revision and model selection', intro:'Choose the model before the formula, then check units, assumptions and the decision implication', topics:['modelchoice','capacity','waiting','quantile','riskpool','reactive'], slides:[2,3,4,21,14,22], before:'Use the earlier session links below to revisit any unfamiliar idea before a practice exam'},
-  phd:{title:'Newsvendor and human decision-making', intro:'Learn the trade-off, solve a decision, then use the optimal benchmark to study human behavior', topics:['newsvendor','marginal','quantile','performance','reactive','riskpool','service','behavior'], slides:['newsvendor-problem','underage-overage','discrete-rule','expected-performance','reactive-capacity','risk-pooling','banking-service','behavior'], before:'No prior newsvendor knowledge assumed; start with the decision timeline and definitions'}
+  phd:{title:'Newsvendor and human decision-making', intro:'Learn the trade-off, solve a decision, then use the optimal benchmark to study human behavior', topics:['newsvendor','marginal','quantile','performance','reactive','riskpool','service','behavior'], slides:['newsvendor-problem','underage-overage','discrete-rule','expected-performance','reactive-capacity','risk-pooling','service-probability','behavior'], before:'No prior newsvendor knowledge assumed; start with the decision timeline and definitions'}
+};
+// Keep case inputs before worked applications; review sessions link back to foundations.
+const POM_STUDY_APPLICATIONS = {
+  1:{flow:11,labor:13,yields:20,rework:34},2:{queuepool:32},4:{service:13,capacityrisk:18},phd:{service:'banking-service'}
 };
 const POM_TOPIC_GUIDE = {
   capacity:{goal:'Identify the resource that constrains finished output', prerequisite:'Convert each processing time to a rate on the same basis', origin:[1,5]},
-  flow:{goal:'Keep flow time, cycle time and throughput separate', prerequisite:'Define where the process starts and ends', origin:[1,11]},
-  labor:{goal:'Distinguish paid labor time from work content', prerequisite:'Find actual throughput, not just the fastest resource', origin:[1,13]},
-  yields:{goal:'Trace losses before comparing capacities', prerequisite:'Express every capacity in equivalent finished units', origin:[1,20]},
-  rework:{goal:'Count every visit to a shared resource', prerequisite:'Draw the return loop before doing the arithmetic', origin:[1,34]},
+  flow:{goal:'Keep flow time, cycle time and throughput separate', prerequisite:'Define where the process starts and ends', origin:[1,9]},
+  labor:{goal:'Distinguish paid labor time from work content', prerequisite:'Find actual throughput, not just the fastest resource', origin:[1,9]},
+  yields:{goal:'Trace losses before comparing capacities', prerequisite:'Express every capacity in equivalent finished units', origin:[1,19]},
+  rework:{goal:'Count every visit to a shared resource', prerequisite:'Draw the return loop before doing the arithmetic', origin:[1,27]},
   queue:{goal:'Check stability and state the queue assumptions', prerequisite:'Distinguish arrival rate, service rate per server and server count', origin:[2,3]},
   waiting:{goal:'Explain why variability and utilization create waiting', prerequisite:'Check that arrival rate is below total service capacity', origin:[2,8]},
-  queuepool:{goal:'Separate pooling from adding capacity or cross-training', prerequisite:'Compare like-for-like service rates and variability', origin:[2,32]},
+  queuepool:{goal:'Separate pooling from adding capacity or cross-training', prerequisite:'Compare like-for-like service rates and variability', origin:[2,28]},
   newsvendor:{goal:'Recognize a decision made before uncertain demand', prerequisite:'Name the quantity, selling period and leftover outcome', origin:[3,4]},
   marginal:{goal:'Price the cost of one unit too few or too many', prerequisite:'Compare the profit difference, not total revenue', origin:[3,6]},
-  quantile:{goal:'Turn a critical ratio into an order quantity', prerequisite:'Calculate underage and overage; interpret the demand CDF', origin:[3,9]},
-  performance:{goal:'Evaluate expected shortage, sales, leftovers and profit', prerequisite:'Separate an expected value from the outcome in one scenario', origin:[3,13]},
+  quantile:{goal:'Turn a critical ratio into an order quantity', prerequisite:'Calculate underage and overage; interpret the demand CDF', origin:[3,8]},
+  performance:{goal:'Evaluate expected shortage, sales, leftovers and profit', prerequisite:'Separate an expected value from the outcome in one scenario', origin:[3,12]},
   contracts:{goal:'Distinguish the retailer optimum from the supply-chain optimum', prerequisite:'Recalculate marginal costs for the decision maker', origin:[4,4]},
   reactive:{goal:'Compare advance commitment with later, more expensive supply', prerequisite:'State whether reactive supply is guaranteed and unlimited', origin:[4,6]},
   riskpool:{goal:'Calculate the effect of correlation on total uncertainty', prerequisite:'Add variances and covariances, not standard deviations', origin:[4,7]},
-  service:{goal:'Distinguish coverage probability from fill rate', prerequisite:'A probability target and an expected-shortage target are different', origin:[4,13]},
-  capacityrisk:{goal:'Treat capacity as a costly commitment under uncertainty', prerequisite:'Name what is lost when capacity is insufficient or unused', origin:[4,18]},
+  service:{goal:'Distinguish coverage probability from fill rate', prerequisite:'A probability target and an expected-shortage target are different', origin:[4,9]},
+  capacityrisk:{goal:'Treat capacity as a costly commitment under uncertainty', prerequisite:'Name what is lost when capacity is insufficient or unused', origin:[4,16]},
   modelchoice:{goal:'Choose a model from timing, uncertainty and the decision', prerequisite:'Identify whether the problem is about flow, waiting or a one-shot commitment', origin:[5,2]},
   behavior:{goal:'Separate a model prediction from evidence about human choices', prerequisite:'Explain the benchmark and the assumptions behind it', origin:null}
 };

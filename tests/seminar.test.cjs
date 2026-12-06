@@ -106,7 +106,7 @@ test('new worked illustrations distinguish coverage, fill rate and marginal prof
 test('public pages preserve MBA auth and load only the scoped exercise snapshot',()=>{
  for(const file of ['index.html','present.html']){const html=fs.readFileSync(path.join(base,'phd-newsvendor',file),'utf8');assert.doesNotMatch(html,/js\/(config|content|app)\.js|type="password"/);assert.match(html,/source\.js/);}
  const adapter=fs.readFileSync(path.join(base,'phd-newsvendor/seminar.js'),'utf8');assert.doesNotMatch(adapter,/sessionStorage\.|localStorage\.|fetch\(|XMLHttpRequest|sendBeacon/);
- assert.match(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="phd-newsvendor\/present\.html"/);
+ assert.match(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="phd-newsvendor\/index\.html"/);
  assert.match(fs.readFileSync(path.join(base,'js/app.js'),'utf8'),/sessionCards \+ phdCard \+ gameCard/);
 });
 test('local assets and document links in both public pages resolve',()=>{
@@ -130,4 +130,11 @@ test('logo matches the supplied deck and original table pages remain available',
  const crypto=require('node:crypto');const logo=fs.readFileSync(path.join(base,'phd-newsvendor/assets/insead-logo.png'));
  assert.equal(crypto.createHash('sha256').update(logo).digest('hex'),'7f445915e3a5731c4326e261ad7a7e1322f82697b82c0c28734104ddf769624f');
  for(const n of [1,2])assert.ok(fs.readFileSync(path.join(base,`phd-newsvendor/assets/normal-table-${n}.pdf`)).subarray(0,5).equals(Buffer.from('%PDF-')));
+});
+
+test('Normal notation is introduced before the percentile-versus-mean comparison',()=>{
+ const ids=course().slides.map(s=>s.id);
+ assert.ok(ids.indexOf('normal-distribution')<ids.indexOf('normal-table'));
+ assert.ok(ids.indexOf('normal-table')<ids.indexOf('critical-ratio-meaning'));
+ assert.ok(ids.indexOf('critical-ratio-meaning')<ids.indexOf('matt-setup'));
 });

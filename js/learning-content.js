@@ -208,7 +208,7 @@ const POM_SUPPORT_RANGES = {
 };
 const POM_SESSION_PRACTICE = {
   1:['capacity','flow','labor','yields','rework'],
-  2:['queue','waiting','queuepool','flow'],
+  2:['queue','waiting','flow','queuepool'],
   3:['newsvendor','marginal','quantile','performance'],
   4:['contracts','reactive','riskpool','service','capacityrisk'],
   5:['modelchoice','capacity','waiting','quantile','riskpool','reactive']

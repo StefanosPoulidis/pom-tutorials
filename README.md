@@ -20,7 +20,7 @@ The December 2026 revision also corrects derived recycling flows, waiting-time c
 
 ## Study workspace (all MBA sessions and PhD)
 
-Open **Study tools** from a slide, or **Open study workspace** on a session page. MBA entry: `study.html?s=1`; public PhD entry: `phd-newsvendor/study.html`.
+Open **Study workspace** from a slide, or **Open study workspace** on a session page. MBA entry: `study.html?s=1`; public PhD entry: `phd-newsvendor/study.html`.
 
 - Topic roadmaps connect prerequisites, exact slide explanations, practice, and the next topic
 - Seventeen numerical practice types offer twelve variants each (204 in total), with two progressive hints and separately revealed worked reasoning
@@ -42,9 +42,15 @@ The follow-up review also clarifies equal-throughput/WIP assumptions in Sport Ob
 
 The full pass checked all five MBA sessions, the PhD session, shared practice and the game. Independent recalculations covered process/queueing and inventory/revision cases. Corrections include Ceramics output after rework, refinery and Phoenix queueing estimates, EduJoy component costs and reactive sourcing, combined-vaccine profit, and the Energy case's omitted utilization questions. Online notes distinguish table rounding, continuous/discrete demand, service measures, and model assumptions. Each session has a **Corrections and calculation notes** disclosure beside its original materials; source PDFs remain unchanged.
 
-The suite now contains 59 checks, including independent numerical fixtures, every slide's rendering and math, all 48 game scenarios, the complete eight-round game flow, and invalid-input/storage behavior. Desktop and mobile browser checks complement the DOM tests. This records the scope of verification, not a guarantee against every possible error.
+The suite now contains 65 checks, including independent numerical fixtures, every slide's rendering and math, all 48 game scenarios, the complete eight-round game flow, and invalid-input/storage behavior. Desktop and mobile browser checks complement the DOM tests. This records the scope of verification, not a guarantee against every possible error.
 
 The follow-up workspace pass independently recalculated all 204 practice variants and the numeric mini-case answers, reviewed all 24 mini-case steps, and checked all 63 correlation/critical-ratio settings. It also corrected a missing third day in the PhD averaging hint, qualified the integer-demand CDF rule, and added the nonnegative-order boundary to shared Normal guidance. Contextual links now cover the previously unmapped PhD profit, Normal, pooling and optional energy/electricity slides. Browser checks covered desktop/mobile layout, case feedback and return navigation, formula hints and the pooling controls. Stored case progress is a study reminder, not a mastery score, and remains separate for each session.
+
+## Student navigation review (6 December 2026)
+
+All six session entry pages now expose **Open slides**, **Open study workspace** and **Try the session mini-case**. The homepage and navigation lead to the PhD workbook so its study routes are visible before entering presentation mode. Topic explanations precede practice; conceptual topics show their actual decision questions directly. Mini-case review opens the relevant explanation and provides a direct return to the same step, preserving unsubmitted drafts. Slides carry an exact-slide return link into the workspace.
+
+Study links distinguish case setup, foundations and worked applications. Session 2 introduces flow measures before queue pooling and labels the exact M/M/2 extension separately from the course approximation. The PhD Normal comparison follows its notation and table introduction. Browser walkthroughs covered all five MBA session-to-workspace-to-slide-to-mini-case loops and the public PhD route, with mobile entry, jump and return checks. Six additional regression checks cover these routes, teaching order and draft persistence.
 
 ## Development checks
 
