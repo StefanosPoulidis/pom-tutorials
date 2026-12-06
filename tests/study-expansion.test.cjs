@@ -77,3 +77,32 @@ test('new reference buttons preserve safe markup, corrected averaging and intege
  assert.match(fs.readFileSync(path.join(root,'phd-newsvendor/learning.js'),'utf8'),/day 3 has neither leftover nor shortage/);
  assert.match(m.run('POM_FIELD_GUIDE.quantile.formula'),/max\(0/);
 });
+
+test('case support reveals progressively and keeps outcome tables inside worked reasoning',async()=>{
+ for(const course of ['1','2','3','4','5','phd']){
+  const p=await page(course,'&mode=case'),steps=p.run(`POM_CASES['${course}'].steps`);
+  for(let i=0;i<steps.length;i++){
+   p.d.querySelector(`.case-step-nav [data-case-step="${i}"]`).click();
+   const hint=p.d.getElementById('case-hint'),second=hint.querySelector('details'),reason=p.d.getElementById('case-reasoning');
+   assert.equal(hint.open,false);assert.equal(second.open,false);assert.equal(reason.open,false);
+   assert.ok(reason.querySelectorAll('.worked-steps li').length>=2);
+   if(steps[i].table){const table=reason.querySelector('table');assert.ok(table&&table.caption);assert.equal(table.querySelectorAll('th[scope="col"]').length,steps[i].table.headers.length);assert.equal(p.d.querySelectorAll('table').length,1);}
+   hint.open=true;hint.dispatchEvent(new p.w.Event('toggle'));assert.equal(reason.open,false);assert.equal(p.d.getElementById('case-feedback').textContent,'');
+  }
+  assert.deepEqual(p.errors,[]);p.close();
+ }
+});
+
+test('editing a checked fresh answer clears stale success and all new solutions render safely',async()=>{
+ const p=await page('4','&topic=service');const input=p.d.getElementById('fresh-answer'),form=p.d.getElementById('fresh-form');
+ input.value=p.run('POMFresh.make("service",0).answer').toFixed(2);
+ // The page deliberately starts on a random variant. Use the displayed table to solve its actual question.
+ const rows=[...p.d.querySelectorAll('.fresh-solution tbody tr')].map(r=>[...r.cells].map(c=>parseFloat(c.textContent)));
+ input.value=(100*rows.reduce((a,r)=>a+r[1]*r[2],0)/rows.reduce((a,r)=>a+r[1]*r[0],0)).toFixed(2);
+ form.dispatchEvent(new p.w.Event('submit',{cancelable:true,bubbles:true}));assert.equal(p.d.getElementById('fresh-feedback').dataset.result,'correct');
+ input.value='70';input.dispatchEvent(new p.w.Event('input',{bubbles:true}));assert.equal(p.d.getElementById('fresh-feedback').textContent,'');assert.equal(p.d.getElementById('fresh-feedback').dataset.result,undefined);
+ form.dispatchEvent(new p.w.Event('submit',{cancelable:true,bubbles:true}));assert.match(p.d.getElementById('fresh-feedback').textContent,/probability of covering/);
+ const html=p.run('POMFresh.solutionHTML({work:["<img src=x>"],reason:"a < b",table:{caption:"<input>",headers:["<b>"],rows:[["<script>"]]}})');
+ const box=p.d.createElement('div');box.innerHTML=html;assert.equal(box.querySelector('img,input,script,b'),null);assert.match(box.textContent,/a < b/);
+ assert.deepEqual(p.errors,[]);p.close();
+});

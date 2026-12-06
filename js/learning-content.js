@@ -65,7 +65,7 @@ const POM_PRACTICE = {
  waiting: {
   title: 'Why waiting grows so quickly',
   steps: ['Separate waiting in the queue Wq from total time W = Wq + mean service time', 'For M/M/1, Wq = ρ/(1 − ρ) × mean service time', 'For a general single server, Kingman’s approximation also multiplies by (CVa² + CVs²)/2', 'Near full utilization, even small variability creates long waits'],
-  example: 'With 6-minute mean service and exponential arrivals/service, ρ = .8 gives Wq = 24 minutes. At ρ = .9 it becomes 54 minutes, even though utilization rose by only .1.',
+  example: 'With 6-minute mean service, Poisson arrivals and independent exponential service times, ρ = .8 gives Wq = 24 minutes. At ρ = .9 it becomes 54 minutes, even though utilization rose by only .1.',
   trap: 'Kingman is an approximation. Do not apply a single-server formula to a pooled multi-server system.',
   check: ['In M/M/1 with ρ = .8 and 6-minute service, total time is…', ['24 minutes', '30 minutes', '6 minutes'], 1, 'Total time = 24 waiting + 6 in service = 30 minutes.'],
   challenge: 'For M/M/1 with 6-minute service, derive the utilization limit needed for Wq ≤ 12 minutes.',
@@ -136,7 +136,7 @@ const POM_PRACTICE = {
  },
  reactive: {
   title: 'Committed supply plus an expensive backup',
-  steps: ['Pay c for every unit committed before demand', 'Pay h for each shortage unit supplied later, with h > c', 'One more committed unit saves h − c when used and wastes c when unused', 'With no salvage and unlimited backup, Cu = h − c, Co = c'],
+  steps: ['Pay c for every unit committed before demand', 'Pay h for each shortage unit supplied later, with h > c', 'One more committed unit saves h − c when used; with zero salvage, it wastes c when unused', 'With no salvage and unlimited backup, Cu = h − c, Co = c'],
   example: 'Reserve one unit for $3 or buy it later for $5. Cu = $2, Co = $3, so CR = .4. Buying everything early is not automatically best.',
   trap: 'Backup cost h is not Cu: the extra early unit also costs c. Limited or unreliable backup changes the model.',
   check: ['Early supply costs $3 and later supply $5. Underage cost?', ['$5', '$3', '$2'], 2, 'One extra committed unit costs $3 but avoids $5 later: net saving $2.'],

@@ -28,7 +28,7 @@ const POMLearning = (() => {
   }
   function explorerHTML(id, prefix) {
     if (id === 'queue') return `<details class="practice-explorer"><summary>Explore: utilization and waiting</summary>
-      <p>Predict the wait at 90% utilization, then move the slider. This is an M/M/1 queue: one server, exponential independent arrivals and service, mean service time 6 minutes</p>
+      <p>Predict the wait at 90% utilization, then move the slider. This is an M/M/1 queue: one server, Poisson arrivals and independent exponential service times, mean service time 6 minutes</p>
       <label for="${prefix}-rho">Utilization <output id="${prefix}-rho-label">80%</output></label>
       <input id="${prefix}-rho" type="range" min="10" max="98" value="80" step="1" data-explorer="queue" aria-describedby="${prefix}-result">
       <output id="${prefix}-result" class="explorer-result" aria-live="polite">24.0 minutes waiting · 30.0 minutes total</output>
