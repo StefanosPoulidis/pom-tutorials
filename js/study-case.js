@@ -17,7 +17,7 @@ const POMCaseStudy = (() => {
       <p class="study-small">Progress is saved alongside your private workspace notes when browser storage is available</p>`;
     root.querySelectorAll('[data-case-step]').forEach(b=>b.onclick=()=>{record().index=Number(b.dataset.caseStep);save();render(true);});
     root.querySelectorAll('[data-case-topic]').forEach(b=>b.onclick=()=>onTopic(b.dataset.caseTopic));
-    const reset=root.querySelector('#case-restart');if(reset)reset.onclick=()=>{if(!window.confirm('Start this mini-case again? Its progress will be cleared; your topic notes stay.'))return;const r=record();r.steps={};r.index=0;save();render(true);};
+    const reset=root.querySelector('#case-restart');if(reset)reset.onclick=()=>{if(!window.confirm('Start this mini-case again? Its progress will be cleared; your topic notes stay.'))return;const r=record();r.steps={};r.index=0;save(true);render(true);};
     if(i<data.steps.length)bindStep(data.steps[i],i);
     if(focus)document.getElementById('case-title').focus();
   }
@@ -28,14 +28,14 @@ const POMCaseStudy = (() => {
     <div class="study-links"><button type="button" data-case-topic="${q.topic}">Review this topic</button><button type="button" data-case-step="${i+1}">${i+1===POM_CASES[course].steps.length?'Review the whole case':'Next step →'}</button></div><p class="study-small" id="case-step-status">${label(r)}</p></section>`;}
   function bindStep(q,i){
     const form=document.getElementById('case-form');
-    form.addEventListener('input',()=>{const raw=q.options?form.querySelector('[name="case-choice"]:checked')?.value:document.getElementById('case-answer').value;if(raw===undefined)return;const r=state(i);if(r.raw!==String(raw)){r.raw=String(raw).slice(0,80);delete r.correct;r.attempted=false;document.getElementById('case-feedback').textContent='';save();updateLabel(i);}});
+    form.addEventListener('input',()=>{const raw=q.options?form.querySelector('[name="case-choice"]:checked')?.value:document.getElementById('case-answer').value;if(raw===undefined)return;const r=state(i);if(r.raw!==String(raw)){r.raw=String(raw).slice(0,80);r.correct=null;r.attempted=false;const feedback=document.getElementById('case-feedback');feedback.textContent='';delete feedback.dataset.result;document.getElementById('case-answer')?.removeAttribute('aria-invalid');save({answer:i});updateLabel(i);}});
     form.onsubmit=e=>{e.preventDefault();const raw=q.options?form.querySelector('[name="case-choice"]:checked')?.value:document.getElementById('case-answer').value;
       let valid,correct,message;
       if(q.options){valid=raw!==undefined&&q.options[Number(raw)]!==undefined;correct=valid&&Number(raw)===q.answer;message=valid?q.feedback[Number(raw)]:'Choose an option first';}
       else {const result=POMFresh.check({...q,tolerance:q.tolerance??.01},raw??'');({valid,correct,message}=result);if(valid&&correct)message='That matches the model. '+q.reason;}
       const feedback=document.getElementById('case-feedback');feedback.textContent=message;feedback.dataset.result=valid?(correct?'correct':'retry'):'invalid';
       document.getElementById('case-answer')?.setAttribute('aria-invalid',String(!valid));
-      if(valid){Object.assign(state(i),{raw:String(raw).slice(0,80),correct:!!correct,attempted:true});save();updateLabel(i);}
+      if(valid){Object.assign(state(i),{raw:String(raw).slice(0,80),correct:!!correct,attempted:true});save({answer:i});updateLabel(i);}
     };
     for(const [id,key] of [['case-hint','hint'],['case-reasoning','revealed']])document.getElementById(id).addEventListener('toggle',e=>{if(e.target.open){state(i)[key]=true;save();updateLabel(i);}});
   }

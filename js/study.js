@@ -3,14 +3,14 @@
 const POMStudy = (() => {
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const storageKey='pom-reflections-v1';
-  let records={},durable=true,course,topic,problem,version=Math.floor(Math.random()*12),reviewOnly=false,mode='topics',returnToCase=false,fromSlide='';
-  try { const raw=JSON.parse(localStorage.getItem(storageKey)||'{}');if(raw && typeof raw==='object'&&!Array.isArray(raw))records=raw; } catch(_){durable=false;}
+  const storage=POMLocalState.open(storageKey);
+  let records=storage.read(),durable=storage.available,course,topic,problem,version=Math.floor(Math.random()*12),reviewOnly=false,mode='topics',returnToCase=false,fromSlide='';
   const isPhD=()=>document.body.dataset.study==='phd';
   function entry(key) {
     if(!records[key]||typeof records[key]!=='object'||Array.isArray(records[key]))records[key]={};
     return records[key];
   }
-  function save(){try{localStorage.setItem(storageKey,JSON.stringify(records));}catch(_){durable=false;}privacy();}
+  function save(options){records=storage.save(records,options);durable=storage.available;privacy();}
   function privacy(){const el=document.getElementById('study-storage');if(el)el.textContent=durable?'Your notes, self-assessments and mini-case progress stay in this browser, across sessions. Nothing is sent to your instructor. Export them for a backup.':'Browser storage is unavailable. Notes will last only while this page stays open; export a copy before leaving.';}
   const stateKey=()=>`${isPhD()?'phd':'mba'}:${topic}`;
   function courseKey(){return isPhD()?'phd':String(course);}
@@ -52,12 +52,17 @@ const POMStudy = (() => {
     document.getElementById('review-only').addEventListener('change',e=>{reviewOnly=e.target.checked;renderPath();});
     document.getElementById('mix-practice').addEventListener('click',mix);
     document.getElementById('export-study').addEventListener('click',exportNotes);
-    document.getElementById('clear-study').addEventListener('click',()=>{if(!window.confirm('Delete all workspace notes, self-assessments and mini-case progress in this browser?'))return;records={};save();renderTopic();if(mode==='case')openCase();document.getElementById('study-action-status').textContent='Workspace notes deleted';});
+    document.getElementById('clear-study').addEventListener('click',()=>{if(!window.confirm('Delete all workspace notes, self-assessments and mini-case progress in this browser?'))return;records={};save({replaceAll:true});renderTopic();if(mode==='case')openCase();document.getElementById('study-action-status').textContent=durable?'Workspace notes deleted':'Notes cleared for this page only. The browser copy could not be removed; it may return after reload.';});
     document.querySelectorAll('[data-study-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.studyMode,true));
     renderTopic();setMode(mode);privacy();
   }
   function updateURL(){history.replaceState(null,'',`?s=${course}&topic=${topic}${mode==='case'?'&mode=case':''}${returnToCase?'&return=case':''}${fromSlide?'&from='+encodeURIComponent(fromSlide):''}`);}
-  function openCase(){POMCaseStudy.mount({course:courseKey(),read:()=>entry('case:'+courseKey()),save,onTopic:id=>{
+  function saveCase(change){
+    const base=['case:'+courseKey(),'steps'];
+    const replace=change===true?[base]:Number.isInteger(change?.answer)?['raw','attempted','correct'].map(field=>[...base,String(change.answer),field]):[];
+    save(replace.length?{replace}:undefined);
+  }
+  function openCase(){records=storage.sync(records);POMCaseStudy.mount({course:courseKey(),read:()=>entry('case:'+courseKey()),save:saveCase,onTopic:id=>{
     const data=POM_STUDY[courseKey()];
     if(!data.topics.includes(id))return;
     returnToCase=true;select(id);
@@ -83,6 +88,7 @@ const POMStudy = (() => {
   }
   function select(id){topic=id;version++;mode='topics';renderTopic();setMode('topics');document.getElementById('topic-title').focus();}
   function renderTopic(){
+    records=storage.sync(records);
     const data=POM_STUDY[courseKey()],i=data.topics.indexOf(topic),p=POM_PRACTICE[topic],g=POM_TOPIC_GUIDE[topic],record=entry(stateKey());
     updateURL();
     document.getElementById('topic-work').innerHTML=`<h2 id="topic-title" tabindex="-1">${p.title}</h2><p class="study-goal">${g.goal}</p>${returnToCase?`<button type="button" id="return-case">← Back to the mini-case${Number.isInteger(entry('case:'+courseKey()).index)&&entry('case:'+courseKey()).index<4?' · Step '+(entry('case:'+courseKey()).index+1):''}</button>`:''}
@@ -119,7 +125,18 @@ const POMStudy = (() => {
   function cvBridge(){return `<details class="study-bridge"><summary>Before the general waiting formula: variability</summary><p>Mean service time 6 minutes, SD 3 minutes gives CV = 3/6 = 0.5. With Poisson arrivals, the variability factor is (1² + 0.5²)/2 = 0.625</p><p>If service SD falls but the mean and arrival rate stay the same, what changes?</p><button type="button" data-cv-check="lower">Waiting falls; utilization stays the same</button> <button type="button" data-cv-check="utilization">Utilization falls</button><p id="cv-feedback" role="status"></p><p>The M/M/1 problem below assumes exponential service (CV = 1). Do not use it as the exact formula for other service distributions.</p></details>`;}
   function qualitativeRoute(){return `<details class="study-bridge" open><summary>Prepare for the qualitative exam questions too</summary><p>Numeric practice is only part of exam preparation. For marketplace, incentives and contract-design questions, write a short argument using:</p><ol><li>Who makes the decision?</li><li>What is the incentive or information problem?</li><li>What operational outcome does it affect?</li><li>What change would help, and why?</li><li>What trade-off or assumption could reverse the recommendation?</li></ol><a href="session.html?s=5#practice-exams">Open the original exam materials and solutions →</a></details>`;}
   function mix(){const ids=POM_STUDY[courseKey()].topics,prefix=isPhD()?'phd':'mba',review=ids.filter(id=>entry(`${prefix}:${id}`).status==='review'),pool=review.length?review:ids;const candidates=pool.filter(id=>id!==topic);select((candidates.length?candidates:pool)[Math.floor(Math.random()*(candidates.length||pool.length))]);}
-  function exportText(){return '# My POM study notes\n\n'+Object.entries(records).filter(([k,r])=>/^(mba|phd):/.test(k)&&r&&typeof r==='object'&&(r.note||r.status)).map(([key,r])=>`## ${key.startsWith('phd:')?'PhD':'MBA'} · ${POM_PRACTICE[key.split(':')[1]]?.title||key}\nSelf-assessment: ${r.status==='review'?'Review again':r.status==='ready'?'Ready to move on':'Not assessed'}\n\n${typeof r.note==='string'?r.note:''}\n`).join('\n')+Object.entries(records).filter(([key,r])=>r&&typeof r==='object'&&key.startsWith('case:')&&Object.hasOwn(POM_CASES,key.slice(5))).map(([key,r])=>{const data=POM_CASES[key.slice(5)];return '\n## Mini-case: '+data.title+'\n'+data.steps.map((q,i)=>'Step '+(i+1)+': '+POMCaseStudy.label(r.steps?.[i]||{})).join('\n')+'\n';}).join('');}
+  function exportText(){
+    records=storage.sync(records);
+    const notes=Object.entries(records).filter(([k,r])=>/^(mba|phd):/.test(k)&&r&&typeof r==='object'&&(r.note||r.status)).map(([key,r])=>`## ${key.startsWith('phd:')?'PhD':'MBA'} · ${POM_PRACTICE[key.split(':')[1]]?.title||key}\nSelf-assessment: ${r.status==='review'?'Review again':r.status==='ready'?'Ready to move on':'Not assessed'}\n\n${typeof r.note==='string'?r.note:''}\n`).join('\n');
+    const cases=Object.entries(records).filter(([key,r])=>r&&typeof r==='object'&&key.startsWith('case:')&&Object.hasOwn(POM_CASES,key.slice(5))).map(([key,r])=>{
+      const data=POM_CASES[key.slice(5)];
+      return '\n## Mini-case: '+data.title+'\n'+data.steps.map((q,i)=>{
+        const step=r.steps?.[i]||{},raw=typeof step.raw==='string'?step.raw:'',answer=q.options?(q.options[Number(raw)]??raw):raw+(raw?' '+q.unit:'');
+        return `Step ${i+1}: ${q.question}\nStatus: ${POMCaseStudy.label(step)}\nEntered answer: ${raw?answer:'Not entered'}\n`;
+      }).join('\n')+'\n';
+    }).join('');
+    return '# My POM study notes\n\n'+notes+cases;
+  }
   function exportNotes(){const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='POM-study-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.getElementById('study-action-status').textContent='Notes exported';}
   return {init,sessionEntry,roadmap,decorate,workspaceURL,slideURL,exportText};
 })();

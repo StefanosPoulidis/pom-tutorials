@@ -2,12 +2,8 @@
 'use strict';
 const POMLearning = (() => {
   const storageKey = 'pom-study-v1';
-  let state;
-  let storageAvailable = true;
-  try {
-    const parsed = JSON.parse(localStorage.getItem(storageKey) || '{}');
-    state = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch (_) { state = {}; storageAvailable = false; }
+  const storage = POMLocalState.open(storageKey);
+  let state = storage.read(), storageAvailable = storage.available;
   const seen = new Set();
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const keyFor = s => s.number ? `session-${s.number}` : 'phd';
@@ -19,8 +15,7 @@ const POMLearning = (() => {
     return state[key];
   };
   function persist() {
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); }
-    catch (_) { storageAvailable = false; }
+    state = storage.save(state); storageAvailable = storage.available;
   }
   function topicFor(s, index) {
     if (!s.number) return POM_PHD_SUPPORT[s.teachingSlides[index].id];
@@ -103,8 +98,10 @@ const POMLearning = (() => {
       button.type = 'button'; button.id = 'save-slide-btn'; button.className = 'presenter-btn';
       document.querySelector('.presenter-actions')?.prepend(button);
       button.addEventListener('click', () => {
+        const remove = button.getAttribute('aria-pressed') === 'true';
+        state = storage.sync(state);
         const entry = storeFor(session), id = idFor(session,currentSlide);
-        entry.saved = isSaved(session,currentSlide) ? entry.saved.filter(x => x !== id) : entry.saved.concat(id);
+        entry.saved = remove ? entry.saved.filter(x => x !== id) : [...new Set(entry.saved.concat(id))];
         persist(); updateSaveButton(session,currentSlide);
         const status = document.getElementById('study-save-status');
         status.textContent = storageAvailable ? (isSaved(session,currentSlide) ? 'Slide saved in this browser' : 'Slide removed from saved list') : 'Browser storage unavailable; saved slides will last for this page visit only';
@@ -144,6 +141,7 @@ const POMLearning = (() => {
     document.getElementById('slide-search-count').textContent = `${count} ${count === 1 ? 'slide' : 'slides'}${count ? '' : ' · Try another search or turn off Saved only'}`;
   }
   function navigatorTools(s) {
+    state = storage.sync(state);
     const count = s.teachingSlides.filter((_,i) => isSaved(s,i)).length;
     return `<div class="slide-search-tools"><label for="slide-search">Find a slide</label><input type="search" id="slide-search" placeholder="Topic, title or slide number" autocomplete="off">
       <label class="saved-filter"><input type="checkbox" id="saved-only">Saved only (${count})</label><p id="slide-search-count" role="status" aria-live="polite"></p>

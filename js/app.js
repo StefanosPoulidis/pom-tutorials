@@ -231,7 +231,7 @@ function renderSession() {
         <div class="problem-part">
           <div class="part-question">
             <span class="part-letter">${String.fromCharCode(97 + j)}</span>
-            <span>${part.question}</span>
+            <div class="part-question-text">${part.question}</div>
           </div>
           <button class="solution-toggle" onclick="toggleSolution('${id}', this)" aria-expanded="false" aria-controls="${id}">
             <span>Show Solution</span>
