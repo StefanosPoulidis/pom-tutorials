@@ -62,3 +62,4 @@
 @media print {
  .hint-panels, .practice-lab, .study-resume, #save-slide-btn { display: none !important; }
 }
+.formula-context dl{margin:16px 0}.formula-context dt{font-weight:700;margin-top:14px}.formula-context dd{margin:4px 0 0;line-height:1.6}.formula-context .reference-formula{font-weight:650;line-height:1.6;overflow-wrap:break-word}.pooling-bars{margin:18px 0}.pooling-bar-row{margin:12px 0}.pooling-bar-row span{display:block;font-size:.9em}.pooling-track{height:14px;background:#dce7e9;border-radius:4px;overflow:hidden;margin-top:6px}.pooling-track i{display:block;height:100%;background:#38756e}.pooling-bar-row:last-child i{background:#ba7827}.practice-explorer select{font:inherit;max-width:100%;padding:8px;border:1px solid #647d85;border-radius:6px;background:white;color:#173f49}.practice-explorer label{display:block;margin-top:14px}

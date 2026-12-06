@@ -35,7 +35,7 @@ test('all MBA slides render with original hints plus mapped practice; IDs stay u
       p.run(`currentSlide=${i};renderSlide(currentSlide)`);
       const original=p.run('session.teachingSlides[currentSlide].hints?.length || 0');
       const mapped=p.run('POMLearning.topicFor(session,currentSlide)');
-      assert.equal(p.document.querySelectorAll('.hint-panel').length,original+(mapped?2:0));
+      assert.equal(p.document.querySelectorAll('.hint-panel').length,original+(mapped?3:0));
       if(mapped){covered++;assert.equal(p.document.querySelectorAll('.quick-check').length,1);}
       const ids=[...p.document.querySelectorAll('[id]')].map(x=>x.id);
       assert.equal(new Set(ids).size,ids.length,`duplicate ID at S${n} slide ${i+1}`);

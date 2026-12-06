@@ -39,7 +39,19 @@ const POMLearning = (() => {
       <input id="${prefix}-cost" type="range" min="3" max="9" value="6" step=".2" data-explorer="quantile" aria-describedby="${prefix}-result">
       <output id="${prefix}-result" class="explorer-result" aria-live="polite">CR = 0.50 · smallest optimal order = 20</output>
       <p>The order changes in steps because demand is discrete. At a CDF boundary, more than one quantity can be optimal</p></details>`;
+    if (id === 'pooling') return `<details class="practice-explorer" data-pooling-explorer><summary>Explore: correlation and pooling</summary>
+      <p>Two jointly Normal demands each have mean 100 and SD 20. Stock is transferable, unit economics are identical, and nonnegative-order bounds do not bind. The tiny negative demand tail is ignored in this Normal approximation</p>
+      <label for="${prefix}-correlation">Correlation <output id="${prefix}-correlation-label">0.00</output></label><input id="${prefix}-correlation" type="range" min="-1" max="1" step="0.1" value="0" data-explorer="pooling" aria-describedby="${prefix}-pool-result">
+      <label for="${prefix}-target">Critical ratio</label><select id="${prefix}-target" data-explorer="pooling"><option value="0.8">80%: underage is more costly</option><option value="0.5">50%: equal marginal costs</option><option value="0.2">20%: overage is more costly</option></select>
+      <output id="${prefix}-pool-result" class="explorer-result" aria-live="polite">Pooled SD = 28.28 · separate orders total 233.66 · pooled order 223.80 · pooling lowers commitment by 9.86</output>
+      <div class="pooling-bars" aria-hidden="true"><div class="pooling-bar-row"><span>Separate orders, total</span><div class="pooling-track"><i data-pool-separate style="width:93.46%"></i></div></div><div class="pooling-bar-row"><span>Pooled order</span><div class="pooling-track"><i data-pool-combined style="width:89.52%"></i></div></div></div>
+      <p>Predict the direction, then switch to a 20% target. Pooling reduces aggregate uncertainty relative to separate buffers; it does not always reduce the committed quantity</p></details>`;
     return '';
+  }
+  function guideHTML(id) {
+    if(typeof POM_FIELD_GUIDE==='undefined'||!POM_FIELD_GUIDE[id])return '';
+    const g=POM_FIELD_GUIDE[id];
+    return `<div class="practice-content formula-context"><p class="reference-formula">${esc(g.formula)}</p><dl><dt>Units and notation</dt><dd>${esc(g.units)}</dd><dt>When to use it</dt><dd>${esc(g.when)}</dd><dt>Check the assumptions</dt><dd>${esc(g.assume)}</dd><dt>In practice</dt><dd>${esc(g.transfer)}</dd></dl><p><strong>Try transferring it:</strong> ${esc(g.ask)}</p></div>`;
   }
   function explainHTML(id, prefix, showTitle=true) {
     const p = POM_PRACTICE[id];
@@ -63,7 +75,8 @@ const POMLearning = (() => {
     if (!id) return original;
     return original.concat([
       {label:'Step-by-step', icon:'', content:explainHTML(id, `slide-${id}`)},
-      {label:'Check & challenge', icon:'', content:practiceHTML(id, `slide-${id}`)}
+      {label:'Check & challenge', icon:'', content:practiceHTML(id, `slide-${id}`)},
+      ...(typeof POM_FIELD_GUIDE!=='undefined'&&POM_FIELD_GUIDE[id]?[{label:'Formula & context',icon:'',content:guideHTML(id)}]:[])
     ]);
   }
   function renderSession(s) {
@@ -153,6 +166,12 @@ const POMLearning = (() => {
     const cr = (10-cost)/8;
     return {cr, q:cr <= .2 + 1e-12 ? 10 : cr <= .7 + 1e-12 ? 20 : 30};
   }
+  function poolingMetrics(rho,cr) {
+    if(!Number.isFinite(rho)||rho < -1||rho > 1||![.2,.5,.8].includes(cr))throw new RangeError('Choose a valid correlation and target');
+    const z=cr===.5?0:(cr===.8?1:-1)*.8416212335729143;
+    const sd=20*Math.sqrt(2+2*rho),separate=200+40*z,pooled=200+sd*z;
+    return {sd,separate,pooled,delta:pooled-separate};
+  }
   document.addEventListener('change', event => {
     const field = event.target.closest('[data-quickcheck]'); if (!field || event.target.type !== 'radio') return;
     const q = POM_PRACTICE[field.dataset.quickcheck].check;
@@ -170,12 +189,18 @@ const POMLearning = (() => {
     if (input.dataset.explorer === 'queue') {
       const v = queueMetrics(Number(input.value)/100); label.textContent = `${input.value}%`;
       result.textContent = `${v.wait.toFixed(1)} minutes waiting · ${v.total.toFixed(1)} minutes total`;
-    } else {
+    } else if(input.dataset.explorer==='quantile') {
       const v = orderMetrics(Number(input.value)); label.textContent = `$${Number(input.value).toFixed(2)}`;
       result.textContent = `CR = ${v.cr.toFixed(2)} · smallest optimal order = ${v.q}`;
+    } else if(input.dataset.explorer==='pooling') {
+      const panel=input.closest('[data-pooling-explorer]'),slider=panel.querySelector('input'),target=panel.querySelector('select');
+      const v=poolingMetrics(Number(slider.value),Number(target.value));
+      panel.querySelector('label output').textContent=Number(slider.value).toFixed(2);
+      panel.querySelector('.explorer-result').textContent=`Pooled SD = ${v.sd.toFixed(2)} · separate orders total ${v.separate.toFixed(2)} · pooled order ${v.pooled.toFixed(2)} · ${Math.abs(v.delta)<1e-9?'commitment is unchanged':`pooling ${v.delta<0?'lowers':'raises'} commitment by ${Math.abs(v.delta).toFixed(2)}`}`;
+      panel.querySelector('[data-pool-separate]').style.width=(100*v.separate/250)+'%';panel.querySelector('[data-pool-combined]').style.width=(100*v.pooled/250)+'%';
     }
   });
   document.addEventListener('change', e => { if(e.target.id === 'saved-only') filterNavigator(); });
   document.addEventListener('toggle', () => { if(typeof updateScrollCue === 'function') requestAnimationFrame(updateScrollCue); }, true);
-  return {hints,topicFor,renderSession,explainHTML,practiceHTML,decorate,isSaved,navigatorTools,filterNavigator,trapOverlayKey,resumeLink,esc,queueMetrics,orderMetrics};
+  return {hints,topicFor,renderSession,explainHTML,practiceHTML,guideHTML,poolingMetrics,decorate,isSaved,navigatorTools,filterNavigator,trapOverlayKey,resumeLink,esc,queueMetrics,orderMetrics};
 })();

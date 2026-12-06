@@ -51,7 +51,7 @@ const PHD_LEARNING={
  'service-probability':[
   learningHint('Coverage versus fill rate','<p>Order 100. Demand is 100 or 200, each with probability 0.5. You cover all demand in 50% of periods.</p><p>Expected sales are 100 and expected demand is 150, so the ratio of expected sales to expected demand is 2/3. That aggregate fill rate differs from the 50% coverage probability.</p>')],
  'averages':[
-  learningHint('Why the averages do not cancel','<p>Day 1 leaves 9 units; day 2 misses 6 units. Averaging each measure separately gives 3 leftover and 2 lost sales per day.</p><p>Netting them would erase the different economic consequences. The model charges for excess and shortage separately.</p>')],
+  learningHint('Why the averages do not cancel','<p>Day 1 leaves 9 units; day 2 misses 6 units; day 3 has neither leftover nor shortage. Averaging each measure separately gives 3 leftover and 2 lost sales per day.</p><p>Netting them would erase the different economic consequences. The model charges for excess and shortage separately.</p>')],
  'recipe':[
   learningHint('Find the step you are stuck on','<p><strong>No marginal costs?</strong> Compare one unit too much with one unit too little. <strong>No order yet?</strong> Convert the critical ratio through the demand CDF. <strong>No profit yet?</strong> Calculate expected sales and leftover at the chosen order.</p><p>Costs set the target probability; the distribution sets the quantity.</p>')],
  'matt-setup':[

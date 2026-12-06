@@ -106,7 +106,7 @@ const POM_PRACTICE = {
  },
  quantile: {
   title: 'From a probability to a quantity',
-  steps: ['For discrete demand, accumulate probabilities from the smallest demand upward', 'With unrestricted quantities (or unit-integer orders), choose the smallest quantity whose CDF reaches the critical ratio', 'For Normal demand, find z with Φ(z) = CR', 'Convert back to demand units: Q* = μ + σz'],
+  steps: ['For discrete demand, accumulate probabilities from the smallest demand upward', 'With unrestricted quantities (or integer orders and integer-valued demand), choose the smallest quantity whose CDF reaches the critical ratio', 'For Normal demand, find z with Φ(z) = CR', 'Convert back to demand units: Q* = max(0, μ + σz); compare adjacent feasible integers if needed'],
   example: 'Demand 10, 20, 30 has probabilities .2, .5, .3. The CDF is .2, .7, 1. At CR = .6, choose 20. For Normal(100, 20²) demand at CR = .8413, z ≈ 1 and Q* ≈ 120.',
   trap: 'Do not insert CR itself in Q = μ + σz. A probability and a z-score have different meanings. If order quantities are restricted to packs or a fixed menu, compare expected profit at feasible candidates; do not blindly take the first CDF crossing.',
   check: ['Normal demand: μ = 100, σ = 20, CR = .5. Q*?', ['110', '100', '10'], 1, 'Φ(0) = .5, so z = 0 and Q* = 100.'],
@@ -146,6 +146,7 @@ const POM_PRACTICE = {
  },
  riskpool: {
   title: 'Pooling demand: check correlation',
+  explorer: 'pooling',
   steps: ['Add means to get aggregate mean demand', 'Add variances and covariances, not standard deviations', 'For two equal standard deviations σ and correlation ρ: aggregate SD = σ√(2 + 2ρ)', 'A lower SD per unit of mean demand can reduce mismatch, if capacity or stock can actually be shared'],
   example: 'Two independent demands each have mean 100 and SD 20. Aggregate mean is 200 and SD is 20√2 ≈ 28.28, not 40. At perfect positive correlation, SD is 40.',
   trap: 'Pooling is not guaranteed to reduce absolute commitment: when CR < .5, lower uncertainty raises the optimal quantity for Normal demand with fixed mean.',
@@ -200,8 +201,8 @@ const POM_PRACTICE = {
 // route students to an unrelated topic. Tests check this inventory against slides.
 const POM_SUPPORT_RANGES = {
   1: [[4,10,'capacity'],[11,11,'flow'],[12,17,'labor'],[18,29,'yields'],[30,33,'yields'],[34,37,'rework'],[38,39,'modelchoice']],
-  2: [[3,7,'queue'],[8,14,'waiting'],[15,18,'queuepool'],[19,27,'waiting'],[28,33,'queuepool'],[34,34,'modelchoice']],
-  3: [[3,5,'newsvendor'],[6,7,'marginal'],[8,11,'quantile'],[12,14,'performance'],[15,16,'newsvendor'],[17,19,'performance'],[20,21,'quantile'],[22,22,'quantile'],[23,23,'performance'],[24,24,'newsvendor'],[25,26,'marginal'],[27,29,'performance'],[30,34,'marginal'],[35,35,'modelchoice']],
+  2: [[3,7,'queue'],[8,9,'waiting'],[10,10,'flow'],[11,14,'waiting'],[15,18,'queuepool'],[19,27,'waiting'],[28,33,'queuepool'],[34,34,'modelchoice']],
+  3: [[3,5,'newsvendor'],[6,7,'marginal'],[8,11,'quantile'],[12,14,'performance'],[15,16,'newsvendor'],[17,19,'performance'],[20,21,'quantile'],[22,22,'quantile'],[23,23,'performance'],[24,24,'newsvendor'],[25,25,'marginal'],[26,26,'quantile'],[27,27,'performance'],[28,28,'quantile'],[29,29,'performance'],[30,33,'marginal'],[34,34,'performance'],[35,35,'modelchoice']],
   4: [[3,3,'marginal'],[4,5,'contracts'],[6,6,'reactive'],[7,7,'riskpool'],[8,11,'reactive'],[12,12,'riskpool'],[13,13,'service'],[14,14,'modelchoice'],[15,23,'capacityrisk']],
   5: [[2,2,'modelchoice'],[3,3,'capacity'],[4,4,'waiting'],[5,5,'marginal'],[6,6,'contracts'],[7,8,'modelchoice'],[9,11,'queuepool'],[12,13,'marginal'],[14,14,'riskpool'],[15,15,'modelchoice'],[16,17,'yields'],[18,20,'queue'],[21,21,'quantile'],[22,23,'reactive'],[24,24,'modelchoice']]
 };
@@ -222,5 +223,7 @@ const POM_PHD_SUPPORT = {
  'banking-performance':'performance','risk-pooling':'riskpool','banking-pooling':'riskpool','banking-service':'service',
  'double-marginalization':'contracts','supply-chain-contracts':'contracts','exercises-to-research':'behavior',
  behavior:'behavior','action-attention':'behavior','research-question':'behavior','research-frontier':'behavior',
+ 'matt-profit-question':'performance','matt-payoff':'performance','matt-profit':'performance','matt-normal':'quantile','matt-moments':'quantile','banking-pooling-question':'riskpool',
+ 'eloise-setup':'quantile','eloise-solutions':'performance','electricity-setup':'reactive','electricity-solutions':'reactive','energy-setup':'capacityrisk','energy-solutions':'capacityrisk',
  'proof-loss':'marginal','proof-optimum':'marginal','proof-discrete':'quantile'
 };

@@ -23,13 +23,16 @@ The December 2026 revision also corrects derived recycling flows, waiting-time c
 Open **Study tools** from a slide, or **Open study workspace** on a session page. MBA entry: `study.html?s=1`; public PhD entry: `phd-newsvendor/study.html`.
 
 - Topic roadmaps connect prerequisites, exact slide explanations, practice, and the next topic
-- Fifteen numerical practice types offer twelve variants each, with two progressive hints and separately revealed worked reasoning
+- Seventeen numerical practice types offer twelve variants each (204 in total), with two progressive hints and separately revealed worked reasoning
 - A conceptual check and extension challenge remain available for every topic, including those that need an argument rather than a numeric answer
 - “Review again” and “Ready to move on” are student self-assessments, not grades; mixed practice prioritizes the student's review list
 - Personal notes save locally and export as text; notes share a topic across MBA sessions and remain separate for PhD study
+- Six session mini-cases connect model choice, calculation and interpretation in 24 steps, with optional hints, reasoning, local progress, topic-review links and extension questions
+- Nineteen compact formula/context cards explain units, assumptions and an application; the same cards appear behind **Formula & context** buttons on relevant slides
+- A correlation explorer compares pooled and separate commitments at 20%, 50% and 80% critical ratios, including the reversal below the median
 - The Normal-distribution bridge and CV example fill prerequisite gaps; revision includes a separate checklist for qualitative exam preparation
 
-`js/study-content.js` owns roadmap metadata and pure numerical generators. `js/study.js` owns the workspace and contextual links. The public PhD workspace does not load MBA case records or the auth configuration. New shared practice examples are original generic problems.
+`js/study-content.js` owns roadmap metadata and pure numerical generators. `js/study-material.js` contains original reference cards and mini-case data; `js/study-case.js` controls the connected case flow. `js/study.js` owns the workspace and contextual links. The public PhD workspace does not load MBA case records or the auth configuration. New shared practice examples are original generic problems.
 
 The design draws on [Khan Academy's progressive hints and explanatory feedback](https://blog.khanacademy.org/how-should-people-practice-on-khan-academy/) and [CMU's guidance on prior knowledge, targeted feedback and self-monitoring](https://www.cmu.edu/teaching/principles/learning.html). It does not copy their exercises or implement an AI tutor.
 
@@ -39,7 +42,9 @@ The follow-up review also clarifies equal-throughput/WIP assumptions in Sport Ob
 
 The full pass checked all five MBA sessions, the PhD session, shared practice and the game. Independent recalculations covered process/queueing and inventory/revision cases. Corrections include Ceramics output after rework, refinery and Phoenix queueing estimates, EduJoy component costs and reactive sourcing, combined-vaccine profit, and the Energy case's omitted utilization questions. Online notes distinguish table rounding, continuous/discrete demand, service measures, and model assumptions. Each session has a **Corrections and calculation notes** disclosure beside its original materials; source PDFs remain unchanged.
 
-The suite now contains 52 checks, including independent numerical fixtures, every slide's rendering and math, all 48 game scenarios, the complete eight-round game flow, and invalid-input/storage behavior. Desktop and mobile browser checks complement the DOM tests. This records the scope of verification, not a guarantee against every possible error.
+The suite now contains 59 checks, including independent numerical fixtures, every slide's rendering and math, all 48 game scenarios, the complete eight-round game flow, and invalid-input/storage behavior. Desktop and mobile browser checks complement the DOM tests. This records the scope of verification, not a guarantee against every possible error.
+
+The follow-up workspace pass independently recalculated all 204 practice variants and the numeric mini-case answers, reviewed all 24 mini-case steps, and checked all 63 correlation/critical-ratio settings. It also corrected a missing third day in the PhD averaging hint, qualified the integer-demand CDF rule, and added the nonnegative-order boundary to shared Normal guidance. Contextual links now cover the previously unmapped PhD profit, Normal, pooling and optional energy/electricity slides. Browser checks covered desktop/mobile layout, case feedback and return navigation, formula hints and the pooling controls. Stored case progress is a study reminder, not a mastery score, and remains separate for each session.
 
 ## Development checks
 
