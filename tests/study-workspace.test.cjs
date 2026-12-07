@@ -13,6 +13,37 @@ async function page(file,query='',{auth=true,saved=null,blocked=false}={}){
  for(const tag of w.document.querySelectorAll('script')){const src=tag.getAttribute('src')?.split('?')[0];if(src?.endsWith('config.js'))continue;vm.runInContext(src?fs.readFileSync(path.resolve(root,path.dirname(file),src),'utf8'):tag.textContent,ctx);}
  w.document.dispatchEvent(new w.Event('DOMContentLoaded'));return {w,d:w.document,errors,run:s=>vm.runInContext(s,ctx),close:()=>w.close()};
 }
+test('session sections and individual answers can be opened independently',async()=>{
+ const p=await page('session.html','?s=3');
+ const contents=p.d.querySelector('.session-directory'),problem=p.d.querySelector('#problems details.problem-block');
+ assert.equal(contents.open,false);
+ contents.querySelector('summary').click();
+ assert.equal(contents.open,true);
+ assert.ok(contents.querySelector('a[href="#problems"]'));
+ assert.equal(problem.open,false);
+ problem.querySelector('summary').click();
+ const button=problem.querySelector('.solution-toggle'),answer=p.d.getElementById(button.getAttribute('aria-controls'));
+ assert.equal(problem.open,true);
+ assert.equal(answer.hidden,true);
+ // The fixture loads scripts explicitly. Invoke the button’s actual inline handler.
+ p.w.Function(button.getAttribute('onclick')).call(button);
+ assert.equal(answer.hidden,false);
+ assert.equal(problem.nextElementSibling.open,false);
+ p.close();
+});
+test('on a narrow screen the topic chooser opens on demand and returns focus to the selected topic',async()=>{
+ const p=await page('study.html','?s=1');
+ const picker=p.d.getElementById('topic-picker');
+ assert.equal(picker.open,false);
+ picker.querySelector('summary').click();
+ assert.equal(picker.open,true);
+ const next=picker.querySelectorAll('[data-topic]')[1];
+ next.click();
+ assert.equal(picker.open,false);
+ assert.equal(p.d.activeElement,p.d.getElementById('topic-title'));
+ assert.equal(new URLSearchParams(p.w.location.search).get('topic'),next.dataset.topic);
+ p.close();
+});
 test('all six workspaces render every topic, have valid links and no duplicate IDs',async()=>{
  let questions=0;
  for(const course of ['1','2','3','4','5','phd']){

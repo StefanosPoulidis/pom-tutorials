@@ -75,7 +75,7 @@ test('discrete coverage, contract bands, model scope and all Energy questions ar
  for(const [i,letter] of [...'abcdefg'].entries())assert.match(energy.parts[i].question,new RegExp('Part \\('+letter+'\\)'));
  assert.match(energy.parts[1].solution,/60.11%/);assert.match(energy.parts[4].solution,/91.43%/);
  assert.match(energy.context,/Daily capital cost/);assert.match(energy.context,/15.87%/);
- assert.match(sessions[2].problems[2].context,/76.43 units/);
+ assert.match(sessions[2].problems[2].parts[1].solution,/76.43 units/);
 });
 
 test('all authored MBA math compiles and local content links resolve',()=>{

@@ -26,14 +26,14 @@ function mattSlides() {
 
     slide('matt-profit','Compare the four print runs',1,section,
       '<p>Weight each row’s profits by the four demand probabilities</p>' +
-      reveal('Compare profits by demand outcome',mattProfitTable) +
-      takeaway('Printing 160 jerseys earns the highest expected profit, $4,200'),source),
+      reveal('Compare profits by demand outcome',mattProfitTable +
+        takeaway('Printing 160 jerseys earns the highest expected profit, $4,200')),source),
 
     slide('matt-costs','What does one more jersey gain or lose?',1,section,
       prompt(questions[1]) + reveal('Find the marginal costs and target percentile',
         math(String.raw`\(C_u=90-54=36,\qquad C_o=54-30=24\)`) +
-        math(String.raw`\(CR=\frac{36}{36+24}=0.60\)`)) +
-      takeaway('Each extra sale gains $36. Each extra jersey cleared loses $24'),source),
+        math(String.raw`\(CR=\frac{36}{36+24}=0.60\)`) +
+        takeaway('Each extra sale gains $36. Each extra jersey cleared loses $24')),source),
 
     slide('matt-cdf','Where does the demand CDF first reach 60%?',1,section,
       table(['Print run Q','80','120','160','200'],[['F(Q)','0.15','0.50','0.85','1.00']]) +
@@ -54,8 +54,8 @@ function mattSlides() {
     slide('matt-quantile','Read the 60th percentile of the normal forecast',1,section,
       math(String.raw`\(z^*=\Phi^{-1}(0.60)\approx0.25335\)`) +
       math(String.raw`\(Q^*=140+\sqrt{1{,}360}\,z^*\approx149.34\)`) +
-      reveal('Compare the adjacent whole orders', '<p>The normal model gives expected profit of $4,185.11 at 149 and $4,185.01 at 150. Choose <strong>149 jerseys</strong></p>') +
-      takeaway('Matching the mean and variance still changes the order from 160 to 149'),source),
+      reveal('Compare the adjacent whole orders', '<p>The normal model gives expected profit of $4,185.11 at 149 and $4,185.01 at 150. Choose <strong>149 jerseys</strong></p>' +
+        takeaway('Matching the mean and variance still changes the order from 160 to 149')),source),
 
     slide('matt-performance','What changes in expected profit?',1.5,section,
       '<p>At the continuous normal optimum, Q* ≈ 149.34 jerseys</p>' +

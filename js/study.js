@@ -79,10 +79,14 @@ const POMStudy = (() => {
     }
     topic=data.topics.includes(requested)?requested:data.topics[0];
     document.title=`${data.title} · Study workspace | POM Tutorials`;
-    document.getElementById('study-root').innerHTML=`<header class="study-heading"><a href="${isPhD()?'index.html':'session.html?s='+course}">← Back to session</a>${fromSlide?`<a class="study-return-slide" href="present.html${isPhD()?'':'?s='+course}#${fromSlide}">← Back to the slide I was reading</a>`:''}<p class="study-eyebrow">Study workspace · ${isPhD()?'PhD':'Session '+course}</p><h1>${data.title}</h1><p>${data.intro}</p><div class="study-mode-nav" aria-label="Choose how to study"><button type="button" data-study-mode="topics">Study by topic</button><button type="button" data-study-mode="case">Session mini-case</button></div><p class="study-small">Study by topic for explanations and individual practice; use the mini-case to connect the ideas in one problem</p><a class="study-mobile-jump" id="study-jump" href="#topic-work">Go to the current topic ↓</a></header>
-      <div class="study-layout" id="topic-layout"><aside class="study-sidebar" aria-label="Study path">${!isPhD()?`<label for="study-course">Session</label><select id="study-course">${Object.entries(POM_STUDY).filter(([k])=>k!=='phd').map(([k,d])=>`<option value="${k}" ${k==course?'selected':''}>${k}. ${d.title}</option>`).join('')}</select>`:''}<h2>Topic roadmap</h2><label class="study-review-toggle"><input id="review-only" type="checkbox"> Show my review list</label><nav id="topic-path" aria-label="Topics"></nav><p id="review-count" role="status"></p><button type="button" id="mix-practice">Mix the topics</button><p class="study-small">Your own “Review again” choices come first in mixed practice</p><details><summary>Before this session</summary><p>${data.before}</p></details></aside>
+    document.getElementById('study-root').innerHTML=`<header class="study-heading"><a href="${isPhD()?'index.html':'session.html?s='+course}">← Back to session</a>${fromSlide?`<a class="study-return-slide" href="present.html${isPhD()?'':'?s='+course}#${fromSlide}">← Back to the slide I was reading</a>`:''}<p class="study-eyebrow">Study workspace · ${isPhD()?'PhD':'Session '+course}</p><h1>${data.title}</h1><p>${data.intro}</p><div class="study-mode-nav" aria-label="Choose how to study"><button type="button" data-study-mode="topics">Study by topic</button><button type="button" data-study-mode="case">Session mini-case</button></div><a class="study-mobile-jump" id="study-jump" href="#topic-work">Go to the current topic ↓</a></header>
+      <div class="study-layout" id="topic-layout"><aside class="study-sidebar" aria-label="Study path"><details id="topic-picker" open><summary>Choose a topic</summary>${!isPhD()?`<label for="study-course">Session</label><select id="study-course">${Object.entries(POM_STUDY).filter(([k])=>k!=='phd').map(([k,d])=>`<option value="${k}" ${k==course?'selected':''}>${k}. ${d.title}</option>`).join('')}</select>`:''}<label class="study-review-toggle"><input id="review-only" type="checkbox"> Show my review list</label><nav id="topic-path" aria-label="Topics"></nav><p id="review-count" role="status"></p><button type="button" id="mix-practice">Mix the topics</button><p class="study-small">Your own “Review again” choices come first in mixed practice</p><details><summary>Before this session</summary><p>${data.before}</p></details></details></aside>
       <div id="topic-work" class="study-work"></div></div><div id="case-work" class="study-work study-case-panel" hidden></div>
       <footer class="study-footer"><p id="study-storage"></p><button id="export-study" type="button">Export my notes</button><details><summary>Manage my local notes</summary><p>Delete workspace notes, self-assessments, practice attempts and mini-case progress. Saved slides are kept.</p><button type="button" id="clear-study">Delete workspace notes</button></details><p id="study-action-status" role="status"></p></footer>`;
+    const picker = document.getElementById('topic-picker');
+    const narrowScreen = window.matchMedia?.('(max-width: 800px)');
+    picker.open = !narrowScreen?.matches;
+    narrowScreen?.addEventListener?.('change', event => { picker.open = !event.matches; });
     document.getElementById('study-course')?.addEventListener('change',e=>location.assign(`study.html?s=${e.target.value}`));
     document.getElementById('review-only').checked=reviewOnly;
     document.getElementById('review-only').addEventListener('change',e=>setReviewFilter(e.target.checked));
@@ -138,12 +142,20 @@ const POMStudy = (() => {
     const data=POM_STUDY[courseKey()],prefix=isPhD()?'phd':'mba';
     let count=0;document.getElementById('topic-path').innerHTML=`<ol>${data.topics.map((id,i)=>{
       const status=entry(`${prefix}:${id}`).status,review=status==='review';if(review)count++;
-      return `<li ${reviewOnly&&!review?'hidden':''}><button type="button" data-topic="${id}" ${id===topic?'aria-current="step"':''}><span>${i+1}. ${POM_PRACTICE[id].title}</span><small>${review?'Review again':status==='ready'?'Ready to move on':'Not assessed'}</small></button></li>`;
+      return `<li ${reviewOnly&&!review?'hidden':''}><button type="button" data-topic="${id}" ${id===topic?'aria-current="step"':''}><span>${i+1}. ${POM_PRACTICE[id].title}</span>${review || status==='ready' ? `<small>${review?'Review again':'Ready to move on'}</small>` : ''}</button></li>`;
     }).join('')}</ol>`;
     document.getElementById('review-count').textContent=count?`${count} ${count===1?'topic':'topics'} on your review list`:(reviewOnly?'Your review list is empty. Turn off the filter to see all topics.':'Mark any topic “Review again” to build your own list');
     document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>select(b.dataset.topic));
   }
-  function select(id){topic=id;mode='topics';renderTopic();setMode('topics',true);}
+  function select(id){
+    topic=id;
+    mode='topics';
+    if (window.matchMedia?.('(max-width: 800px)')?.matches) {
+      document.getElementById('topic-picker').open = false;
+    }
+    renderTopic();
+    setMode('topics',true);
+  }
   function renderTopic(){
     records=storage.sync(records);
     const data=POM_STUDY[courseKey()],i=data.topics.indexOf(topic),p=POM_PRACTICE[topic],g=POM_TOPIC_GUIDE[topic],record=entry(stateKey());

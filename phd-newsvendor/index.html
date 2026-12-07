@@ -6,9 +6,9 @@
   <meta name="description" content="Study the newsvendor model through cycling jersey orders and cold-storage reservations, derive the critical ratio, and explore how people make decisions under uncertainty.">
   <title>The Newsvendor Model and Human Decision-Making | POM Tutorials</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/style.css?v=20261206m">
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="seminar.css?v=20261129f">
+  <link rel="stylesheet" href="seminar.css?v=20261206m">
   <script defer src="../vendor/katex/katex.min.js"></script>
   <script defer src="../vendor/katex/auto-render.min.js"></script>
 </head>
@@ -16,28 +16,29 @@
   <a class="skip-link" href="#main-content">Skip to session</a>
   <nav class="navbar" aria-label="Primary"><div class="nav-inner">
     <a href="../index.html" class="nav-brand">POM <span>Tutorials</span></a>
-    <div class="phd-nav"><a href="../index.html">All sessions</a><a href="#foundations">Theory</a><a href="#practice">Exercises</a><a href="#explore">Explanations</a><a href="#readings">Readings</a><a href="present.html">Slides</a><a href="study.html">Study workspace</a></div>
+    <button type="button" class="workbook-menu" aria-expanded="false" aria-controls="workbook-links">Menu</button>
+    <div class="phd-nav" id="workbook-links"><a href="../index.html">All sessions</a><a href="#practice">Exercises</a><a href="#foundations">Theory</a><a href="#explore">Explanations</a><a href="#readings">Readings</a><a href="present.html">Slides</a><a href="study.html">Study workspace</a></div>
   </div></nav>
   <header class="phd-hero"><div class="container">
     <p class="eyebrow">PhD seminar</p>
     <h1>The Newsvendor Model<br>and Human Decision-Making</h1>
     <p class="phd-intro">Learn the newsvendor model from the beginning. Use it to order race-day jerseys and reserve cold storage, then explore how people make these decisions and how advice can help.</p>
     <p class="phd-byline">Stefanos Poulidis · INSEAD</p>
-    <div class="phd-actions"><a class="btn btn-primary" href="present.html">Open slides</a><a class="btn phd-secondary" href="study.html">Open study workspace</a><a class="btn phd-secondary" href="study.html?mode=case">Try the session mini-case</a><a class="btn phd-secondary" href="#practice">Work through the exercises</a></div>
+    <div class="phd-actions"><a class="btn btn-primary" href="present.html">Open slides</a><a class="btn phd-secondary" href="study.html">Open study workspace</a><a class="btn phd-secondary" href="study.html?mode=case">Try the mini-case</a></div>
     <p class="phd-timing">No prior newsvendor knowledge assumed. Open a hint, example or explanation whenever you want more detail.</p>
   </div></header>
-  <main class="container phd-main" id="main-content">
-    <section aria-labelledby="sequence-title"><div class="section-intro"><p class="eyebrow">Learning path</p><h2 id="sequence-title">From the first definition to a research question</h2><p>Learn the trade-off, solve the cases, then use the optimum as a benchmark for human choices.</p></div><div id="sequence" class="phd-sequence"></div><p>The formal proof, contracts and extra cases are available for further study.</p></section>
+  <main class="container phd-main" id="main-content" tabindex="-1">
+    <section aria-labelledby="sequence-title"><div class="section-intro"><p class="eyebrow">Learning path</p><h2 id="sequence-title">From the first definition to a research question</h2><p>Learn the trade-off, solve the cases, then use the optimum as a benchmark for human choices.</p></div><div id="sequence" class="phd-sequence"></div><p>For further study, explore the <a href="#phd-additions">critical-ratio proof</a>, <a href="present.html#supply-chain-contracts">supply-chain contracts</a> or <a href="#extensions">extra cases</a>.</p></section>
+    <section id="practice" aria-labelledby="practice-title"><div class="section-intro"><p class="eyebrow">Core exercises</p><h2 id="practice-title">Try each part before revealing its solution</h2></div><div id="core-cases"></div></section>
     <section id="foundations" aria-labelledby="foundations-title"><div class="section-intro"><p class="eyebrow">Theory reference</p><h2 id="foundations-title">The model, step by step</h2><p>Definitions, formulas and worked steps. Open any topic to review it.</p></div><div id="theory-reference"></div></section>
     <section id="normal-tables" aria-labelledby="tables-title"><h2 id="tables-title">Normal reference tables</h2><p>Use Table 1 to find a cumulative probability or its z value. Use Table 2 to find L(z), then multiply by σ for expected shortage. Both tables include the full range from −2.99 to 2.99.</p><div id="normal-table-buttons"></div></section>
-    <section id="practice" aria-labelledby="practice-title"><div class="section-intro"><p class="eyebrow">Core exercises</p><h2 id="practice-title">Try each part before revealing its solution</h2></div><div id="core-cases"></div></section>
-<section id="explore" aria-labelledby="explore-title"><div class="section-intro"><p class="eyebrow">Go deeper</p><h2 id="explore-title">Hints, examples and explanations</h2><p>Choose a topic, then open the question you want to explore. These are the same explanations available on the slides.</p></div><div id="learning-explanations"></div></section>
+    <section id="explore" aria-labelledby="explore-title"><div class="section-intro"><p class="eyebrow">Go deeper</p><h2 id="explore-title">Hints, examples and explanations</h2><p>Choose a topic, then open the question you want to explore. These are the same explanations available on the slides.</p></div><div id="learning-explanations"></div></section>
     <section id="phd-additions" aria-labelledby="additions-title"><div class="section-intro"><p class="eyebrow">Proof and behavior</p><h2 id="additions-title">What does the optimal benchmark leave open?</h2><p>The cases tell us what to choose under the model. The research asks how people choose and how support changes their decisions.</p></div><div id="additions"></div></section>
     <section id="readings" aria-labelledby="readings-title"><div class="section-intro"><p class="eyebrow">Further research</p><h2 id="readings-title">A simple model with many open directions</h2><p>These selected papers study learning from data, censored demand, customer learning and decision support. Each changes an assumption used in the introductory model.</p></div><div id="research-readings"></div></section>
-<section id="extensions" aria-labelledby="extension-title"><div class="section-intro"><p class="eyebrow">Optional practice</p><h2 id="extension-title">Market bouquets, archive scanners and lab capacity</h2><p>Apply the same reasoning to a new setting, then compare your work with the solutions.</p></div><div id="extra-cases"></div></section>
+    <section id="extensions" aria-labelledby="extension-title"><div class="section-intro"><p class="eyebrow">Optional practice</p><h2 id="extension-title">Market bouquets, archive scanners and lab capacity</h2><p>Apply the same reasoning to a new setting, then compare your work with the solutions.</p></div><div id="extra-cases"></div></section>
   </main>
   <footer class="phd-footer"><a href="../index.html">POM Tutorials</a> · <a href="present.html">PhD presentation</a></footer>
   <noscript><p>This session needs JavaScript to display the exercises and solutions.</p></noscript>
-  <script src="model.js?v=20261206k"></script><script src="source.js?v=20261206k"></script><script src="extra-cases.js?v=20261206k"></script><script src="cases.js?v=20261206k"></script><script src="theory.js?v=20261206k"></script><script src="readings.js?v=20261129f"></script><script src="slides.js?v=20261206k"></script><script src="learning.js?v=20261206k"></script><script src="normal-tables-data.js?v=20261129f"></script><script src="reference-tables.js?v=20261206k"></script><script src="workbook.js?v=20261206k"></script>
+  <script src="model.js?v=20261206k"></script><script src="source.js?v=20261206k"></script><script src="extra-cases.js?v=20261206k"></script><script src="cases.js?v=20261206m"></script><script src="theory.js?v=20261206k"></script><script src="readings.js?v=20261129f"></script><script src="slides.js?v=20261206k"></script><script src="learning.js?v=20261206k"></script><script src="normal-tables-data.js?v=20261129f"></script><script src="reference-tables.js?v=20261206k"></script><script src="workbook.js?v=20261206m"></script>
 </body>
 </html>

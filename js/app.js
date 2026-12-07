@@ -129,7 +129,6 @@ function renderDashboard() {
       <div class="card-footer"><span class="badge badge-available">Extra session</span><span>About 60 minutes</span></div>
     </a>`;
   grid.innerHTML = sessionCards + phdCard + gameCard;
-  const study = document.createElement("p"); study.className = "study-dashboard-link"; study.innerHTML = '<a class="btn btn-primary" href="study.html?s=1">Study workspace: practice, notes &amp; review</a>'; grid.after(study);
 }
 
 // ─── Render: Session Page ───
@@ -243,15 +242,15 @@ function renderSession() {
 
     const contextHTML = p.context ? `<div class="problem-context">${p.context}</div>` : "";
     return `
-      <div class="problem-block">
-        <div class="problem-header">
+      <details class="problem-block">
+        <summary class="problem-header">
           <span class="problem-num">${i + 1}</span>
           <strong>${p.title}</strong>
-          <span class="difficulty">(${stars})</span>
-        </div>
+          ${stars ? `<span class="difficulty">(${stars})</span>` : ""}
+        </summary>
         ${contextHTML}
         ${partsHTML}
-      </div>`;
+      </details>`;
   }).join("");
 
   // ── Practice Exams ──
@@ -290,36 +289,32 @@ function renderSession() {
   ).join("");
 
   const outlineItems = [
+    (materials.length > 0 || (session.teachingSlides && session.teachingSlides.length > 0) || session.recording) ? ["materials", "Materials"] : null,
+    session.practiceExams && session.practiceExams.length > 0 ? ["practice-exams", "Practice exams"] : null,
+    session.problems && session.problems.length > 0 ? ["problems", "Problems"] : null,
     typeof POMStudy !== "undefined" ? ["study-path", "Study path"] : null,
     session.concepts && session.concepts.length > 0 ? ["concepts", "Concepts"] : null,
     session.diagrams && session.diagrams.length > 0 ? ["diagrams", "Diagrams"] : null,
     typeof POMLearning !== "undefined" ? ["practice-lab", "Practice & challenges"] : null,
-    (materials.length > 0 || (session.teachingSlides && session.teachingSlides.length > 0) || session.recording) ? ["materials", "Materials"] : null,
-    session.practiceExams && session.practiceExams.length > 0 ? ["practice-exams", "Practice exams"] : null,
-    session.problems && session.problems.length > 0 ? ["problems", "Problems"] : null,
     session.readings && session.readings.length > 0 ? ["further-reading", "Further reading"] : null
   ].filter(Boolean);
 
-  const outlineHTML = `<nav class="session-outline" aria-label="Session contents">
-    <span>On this page</span>
+  const outlineHTML = `<details class="session-directory"><summary>Jump to a section</summary>
+    <nav class="session-outline" aria-label="Session contents">
     ${outlineItems.map(([id, label]) => `<a href="#${id}">${label}</a>`).join("")}
-  </nav>`;
+    </nav>
+  </details>`;
 
   container.innerHTML = `
     ${typeof POMStudy !== "undefined" ? POMStudy.sessionEntry(session) : ""}
+    ${typeof POMLearning !== "undefined" ? POMLearning.resumeLink(session) : ""}
     ${outlineHTML}
-    ${typeof POMStudy !== "undefined" ? POMStudy.roadmap(session) : ""}
-    ${conceptsHTML}
-    ${diagramsHTML}
-    ${typeof POMLearning !== "undefined" ? POMLearning.renderSession(session) : ""}
-
     <div class="section" id="materials">
       <h2>Materials</h2>
       ${session.corrections ? `<details class="solution-tip"><summary>Corrections and calculation notes</summary><p>${session.corrections}</p><p>The interactive slides and worked answers include these corrections. Downloadable course PDFs remain the original source versions and may use older answers or coarser rounding.</p></details>` : ""}
-      ${session.teachingSlides && session.teachingSlides.length > 0
+      ${typeof POMStudy === "undefined" && session.teachingSlides && session.teachingSlides.length > 0
         ? `<a href="present.html?s=${session.number}" class="present-btn">&#9654;&ensp;Open Interactive Slides</a>`
         : ""}
-      ${typeof POMLearning !== "undefined" ? POMLearning.resumeLink(session) : ""}
       ${recordingHTML}
       <ul class="materials-list">${materialsHTML}</ul>
     </div>
@@ -328,9 +323,14 @@ function renderSession() {
 
     <div class="section" id="problems">
       <h2>Problems &amp; Solutions</h2>
-      <p style="font-size:.85rem;color:var(--gray-500);margin-bottom:1.25rem;">Click "Show Solution" under each part to reveal the worked answer. Try the problem yourself first!</p>
+      <p style="font-size:.85rem;color:var(--gray-500);margin-bottom:1.25rem;">Choose a problem. Try each part before opening its worked solution.</p>
       ${problemsHTML}
     </div>
+
+    ${typeof POMStudy !== "undefined" ? POMStudy.roadmap(session) : ""}
+    ${conceptsHTML}
+    ${diagramsHTML}
+    ${typeof POMLearning !== "undefined" ? POMLearning.renderSession(session) : ""}
 
     <div class="section" id="further-reading">
       <h2>Further Reading</h2>

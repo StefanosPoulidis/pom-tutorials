@@ -1187,3 +1187,7 @@
 }
 
 .game-study-route{margin-top:20px;line-height:1.6}.game-study-route a{color:#14645e;text-decoration:underline;text-underline-offset:3px}
+
+.game-page :is(#round-title, #result-title, #debrief-title) {
+  scroll-margin-top: 5rem;
+}

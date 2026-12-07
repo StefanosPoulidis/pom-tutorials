@@ -321,7 +321,7 @@ function submitNewsvendorOrder() {
   announceNewsvendor(
     `Morning ${newsvendorState.round} complete. Demand was ${demand}, producing ${outcomeDescription} and ${formatCurrency(playerOutcome.profit)} profit.`
   );
-  document.getElementById("next-round").focus();
+  focusAndScrollTo(document.getElementById("result-title"));
 }
 
 function advanceNewsvendorRound() {
@@ -733,7 +733,8 @@ function focusAndScrollTo(element) {
   // browsers fall back to the first focusable element (the skip link).
   window.setTimeout(() => {
     element.focus({ preventScroll: true });
-    element.scrollIntoView({ behavior: "smooth", block: "start" });
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    element.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
   }, 0);
 }
 
