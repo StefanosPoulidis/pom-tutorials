@@ -7,12 +7,7 @@ const prompt = s => `<div class="slide-question">${s}</div>`;
 const reveal = (label,body) => `<details class="solution-reveal"><summary>${label}</summary><div class="solution-content">${body}</div></details>`;
 const table = (heads,rows) => `<div class="table-scroll"><table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const caseById = id => ({...PHD_SOURCE.cases.find(c=>c.id===id),...(PHD_ORIGINALS[id]||{})});
-const sourceLabel = id => {const c=caseById(id);return `Session ${c.session} · ${c.title}`;};
-const caseContext = id => {
-  let text=caseById(id).context;
-  if(id==='banking') text=text.replace('Expected redemptions follow ', '').replace('D ~ N($300M, $100M²)','Redemptions are normal with mean $300M and standard deviation $100M. All quantities below are in $M.');
-  return text;
-};
+const caseContext = id => caseById(id).context;
 const matt = M.optimalNormal(250,Math.sqrt(6500),5/7,110,60,40);
 const bank = M.banking(), pooled=M.banking(600,100*Math.SQRT2);
 const serviceQ=300+100*M.quantile(.95);
@@ -28,6 +23,12 @@ const performanceTable=(a,currency)=>table(['Quantity / measure','Value'],[
   ['Continuous Q*',n(a.q)],['Expected shortage',n(a.shortage)],['Expected sales',n(a.sales)],['Expected leftover',n(a.leftover)],['Expected profit',currency+n(a.profit)]
 ]);
 const lossFormula=math(String.raw`\(z=(Q-\mu)/\sigma,\qquad L(z)=\phi(z)-z[1-\Phi(z)]\)<br>\(\mathbb E[\max(0,D-Q)]=\sigma L(z)\)`);
+function energyUtilization(option,sd){
+  return `<p>Expected daily sales = 600 − ${sd}L(${n(option.z,4)}) ≈ ${n(option.sales)} mcf. Divide expected sales by installed capacity: ${n(option.sales)} / ${n(option.q)} ≈ <strong>${n(100*option.sales/option.q)}%</strong>.</p>`;
+}
+function energyProfit(option,margin,capital){
+  return `<p>Operating margin applies to gas sold. Capital cost applies to all installed capacity.</p><p>Expected daily profit = $${n(margin,0)} × expected sales − $${n(capital,0)} × capacity ≈ <strong>$${n(option.profit,0)}</strong>, using unrounded quantities.</p>`;
+}
 const PHD_SOLUTIONS={
  matt:[
   math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s\max(0,Q-D)-cQ\)`)+mattProfitTable+'<p><strong>Q = 300 maximizes expected profit at $10,800.</strong> Weight the four demand outcomes by 0.10, 0.40, 0.40, 0.10.</p>',
@@ -52,16 +53,20 @@ const PHD_SOLUTIONS={
  ],
  electricity:[
   math(String.raw`\(C_u=6.50-5.00=1.50,\quad C_o=3.30-2.50=0.80\)<br>\(CR=1.50/2.30=0.65217\)`)+`<p>z* = ${n(electricity.z,5)}. Build <strong>${n(electricity.q,0)} base-load units</strong> and <strong>${n(1600000-electricity.q,0)} peak-load units</strong> per week. Total installed capacity stays at 1,600,000.</p>`,
-  table(['Measure','Course approximation'],[
+  table(['Measure','Expected value'],[
    ['Expected base-load usage',n(electricity.sales,0)],['Expected peak-load usage',n(electricity.shortage,0)],
    ['Weekly operating cost','€'+n(electricityOperating,0)],['Weekly capital cost','€'+n(electricityCapital,0)],
    ['Weekly total','€'+n(electricityOperating+electricityCapital,0)]
-  ])+'<p>The course approximation treats demand above total capacity as negligible (about 0.135% probability). For a strictly capped calculation, subtract E[max(0, D − 1,600,000)] from peak usage and specify how unmet demand is treated. Capital costs must be expressed on the same weekly basis as operating costs.</p>'
+  ])+'<p>This approximation treats demand above total capacity as negligible (about 0.135% probability). For a strictly capped calculation, subtract E[max(0, D − 1,600,000)] from peak usage and specify how unmet demand is treated. Capital costs must be expressed on the same weekly basis as operating costs.</p>'
  ],
  energy:[
-  math(String.raw`\(CR_P=(10000-5000)/10000=0.5\)`)+`<p><strong>Pipeline Q* = ${n(pipeline.q,0)} mcf.</strong> Equal marginal costs place the optimum at the median, which equals the mean in this normal model.</p>`,
-  math(String.raw`\(CR_L=(9000-6000)/9000=1/3\)`)+`<p>z* = ${n(lng.z,5)}. <strong>LNG Q* = ${n(lng.q)} mcf.</strong></p>`,
-  table(['Measure','Pipeline','LNG'],[['Q*',n(pipeline.q),n(lng.q)],['Expected sales',n(pipeline.sales),n(lng.sales)],['Expected leftover capacity',n(pipeline.leftover),n(lng.leftover)],['Expected profit','$'+n(pipeline.profit,0),'$'+n(lng.profit,0)]])+ '<p><strong>LNG has higher expected profit under the stated approximation.</strong> Treat the capital charges as daily-equivalent costs for this comparison. As in the course case, “mcf” denotes million cubic feet.</p><p><strong>Model check:</strong> the pipeline normal model assigns about 15.9% probability to negative demand. These are the untruncated-normal course calculations; a nonnegative demand model should be specified before interpreting them literally. The two options change both variability and unit economics, so this is not a clean estimate of the effect of pooling alone.</p>'
+  math(String.raw`\(CR_P=(10000-5000)/10000=0.5\)`)+`<p>Equal marginal costs place the optimum at the median. For this Normal demand, <strong>pipeline capacity is ${n(pipeline.q,0)} mcf per day</strong>.</p>`,
+  energyUtilization(pipeline,600),
+  energyProfit(pipeline,10000,5000),
+  math(String.raw`\(CR_L=(9000-6000)/9000=1/3\)`)+`<p>With z* = ${n(lng.z,5)}, LNG capacity is 600 + 200z* = <strong>${n(lng.q)} mcf per day</strong>.</p>`,
+  energyUtilization(lng,200),
+  energyProfit(lng,9000,6000),
+  `<p><strong>Choose LNG under the stated Normal approximation.</strong> Expected daily profit is $${n(lng.profit,0)} for LNG and $${n(pipeline.profit,0)} for the pipeline. Both demand variability and unit economics differ between the options.</p><p>The pipeline demand model assigns about 15.9% probability to negative demand. A physical forecast requires a nonnegative demand model.</p>`
  ]
 };
 

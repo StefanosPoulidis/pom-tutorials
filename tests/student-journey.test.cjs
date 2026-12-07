@@ -204,3 +204,27 @@ test('review filter updates existing slide links without redrawing the current t
  const context=()=>new URL(p.d.querySelector('#topic-work a[href*="present.html"]').href).searchParams.get('returnStudy');
  assert.match(context(),/review=1/);p.d.getElementById('show-all-topics').click();assert.doesNotMatch(context(),/review=1/);p.close();
 });
+
+test('public PhD cases stand alone and every question reveals its corresponding worked answer',async()=>{
+ const workbook=await page('phd-newsvendor/index.html');
+ const publicCopy=workbook.d.querySelector('main').textContent+' '+workbook.d.querySelector('meta[name="description"]').content;
+ const courseLabels=/\b(?:sessions?|problem)\s+[1-5]\b|original session slides|original materials|\(1[abc]\)|POM class|source table|original slides/i;
+ assert.doesNotMatch(publicCopy,courseLabels);
+ assert.equal(workbook.d.querySelectorAll('a[href*="assets/session"]').length,0);
+ const cases=workbook.d.querySelectorAll('.case-card');assert.equal(cases.length,5);
+ let parts=0;
+ for(const panel of cases)for(const answer of panel.querySelectorAll('.exercise-part .solution-content')){
+  assert.ok(answer.textContent.trim().length>20);assert.doesNotMatch(answer.textContent,/undefined/);parts++;
+ }
+ assert.equal(parts,18);
+ assert.match(workbook.d.querySelector('#case-banking .case-context').textContent,/Normal distribution/i);
+ const energy=Array.from(workbook.d.querySelectorAll('#case-energy .solution-content'),el=>el.textContent);
+ for(const [index,match] of [[0,/600 mcf/],[1,/60\.11%/],[2,/\$606,346/],[3,/513\.85 mcf/],[4,/91\.44%/],[5,/\$1,145,520/],[6,/Choose LNG/]])assert.match(energy[index],match);
+ assert.deepEqual(workbook.errors,[]);workbook.close();
+ const slides=await page('phd-newsvendor/present.html','#energy-solutions');
+ assert.equal(slides.d.querySelectorAll('#slide-container .solution-reveal').length,7);
+ for(let i=0;i<slides.run('totalSlides');i++){
+  slides.run('jumpToSlide('+i+')');assert.doesNotMatch(slides.d.querySelector('#slide-container').textContent,courseLabels);
+ }
+ assert.deepEqual(slides.errors,[]);slides.close();
+});

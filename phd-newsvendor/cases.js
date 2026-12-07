@@ -2,7 +2,7 @@
    Question text is transcribed in originals.js; calculations retain full precision. */
 'use strict';
 function mattSlides(){return [
- slide('matt-setup','Problem 1: Matt Herron',1,'Matt Herron',
+ slide('matt-setup','Matt Herron: ordering winter coats',1,'Matt Herron',
  '<p>Matt Herron is the chief buyer at Investment Clothiers, a retail store known for excellence in apparel. It is time to order merchandise for the Christmas season.</p><p>During a recent trip to Hong Kong, Matt spotted a particular men’s overcoat that he expects will sell very well.</p>',
  {source:'matt'}),
  slide('matt-inputs','Matt Herron: demand and prices',.5,'Matt Herron',
@@ -49,7 +49,7 @@ function mattSlides(){return [
 ];}
 function bankingSlides(){return [
  reactiveSlide(),
- slide('banking-setup','Problem 2: Banking Crisis',1,'Banking Crisis',
+ slide('banking-setup','Banking Crisis: funding redemptions',1,'Banking Crisis',
  '<p>You are Chief Investment Officer at a hedge fund. Fear in capital markets is causing large redemptions, but your assets cannot be sold for the next year.</p><p>Expected redemptions next month are <strong>$300M</strong>, with standard deviation <strong>$100M</strong>. Assume normal demand.</p><p>Your task: raise funds to meet redemptions at the lowest cost.</p>',
  {source:'banking'}),
  slide('banking-financing','Banking Crisis: two financing sources',.5,'Banking Crisis',
@@ -62,7 +62,7 @@ function bankingSlides(){return [
  {source:'banking'}),
  slide('banking-order','Banking Crisis (a): choose the commitment',1,'Banking Crisis',
  math(String.raw`\(CR=\frac{0.15}{0.15+0.25}=0.375\)`)+math(String.raw`\(z^*=\Phi^{-1}(0.375)\approx-0.31864\)`)+math(String.raw`\(Q^*=300+100z^*\approx\boxed{\$268.14\text{M}}\)`)+
- '<p class="small">The original slides use z = −0.31 and Q ≈ $269M; the result above uses an unrounded inverse CDF.</p>',
+ '<p class="small">Use the unrounded z value when calculating the advance commitment.</p>',
  {source:'banking'}),
  slide('banking-performance','Banking Crisis (b): annualized capital costs',1.5,'Banking Crisis',
  prompt(caseById('banking').questions[1])+reveal('Calculate both funding costs',table(['Step','Result ($M)'],[

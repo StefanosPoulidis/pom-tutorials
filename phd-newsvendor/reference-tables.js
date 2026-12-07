@@ -34,7 +34,7 @@ function ensureNormalDialog(){
  <div class="table-sign" aria-label="Select z range"><button type="button" data-negative="true">Negative z</button><button type="button" data-negative="false">Zero and positive z</button></div>
  <p id="normal-table-reading"></p></div>
  <div class="normal-grid-scroll" tabindex="0" aria-label="Normal table, scroll for all rows"><table id="normal-grid"></table></div>
- <footer class="normal-table-footer"><span>Full range: −2.99 to 2.99 · 5 decimal places</span><a id="normal-original" target="_blank" rel="noopener">Original table (PDF)</a></footer>`;
+ <footer class="normal-table-footer"><span>Full range: −2.99 to 2.99 · 5 decimal places</span><a id="normal-original" target="_blank" rel="noopener">Download table (PDF)</a></footer>`;
  document.body.append(dialog);
  dialog.querySelector('#normal-table-close').addEventListener('click',()=>dialog.close());
  dialog.addEventListener('close',()=>referenceState.opener?.focus());

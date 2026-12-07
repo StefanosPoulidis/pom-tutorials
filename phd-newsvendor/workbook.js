@@ -1,9 +1,9 @@
 'use strict';
 function exercise(id,optional=false) {
   const c=caseById(id);
-  const body=`<p class="case-origin">Session ${c.session} · Problem ${c.problem}</p><div class="case-context">${caseContext(id)}</div>`+
+  const body=`<div class="case-context">${caseContext(id)}</div>`+
     c.questions.map((q,i)=>`<section class="exercise-part"><h4>${q}</h4>${reveal('Show worked solution',PHD_SOLUTIONS[id][i])}</section>`).join('')+
-    `<p class="case-links"><a href="present.html#${id==='matt'?'matt-setup':id+'-setup'}">Open slides for this case</a> · <a href="${encodeURI(c.pdf)}" target="_blank" rel="noopener">Original session slides</a></p>`;
+    `<p class="case-links"><a href="present.html#${id}-setup">Open slides for this case</a></p>`;
   return optional?`<details class="case-card optional-case" id="case-${id}"><summary>${c.title}</summary><div class="case-inner">${body}</div></details>`:
     `<article class="case-card" id="case-${id}"><h3>${c.title}</h3>${body}</article>`;
 }
