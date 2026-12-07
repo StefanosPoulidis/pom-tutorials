@@ -147,7 +147,7 @@
 .phd-seminar .hint-panel-body table { font-size:1em; }
 .phd-seminar .hint-panel-body th { text-transform:none; letter-spacing:0; font-size:1em; background:var(--wash); }
 .phd-seminar .hint-panel-body td, .phd-seminar .hint-panel-body th { border-color:var(--line); }
-.phd-seminar .scroll-cue { bottom:var(--phd-nav-height,60px); background:#102b52; border-color:#102b52; color:white; font-size:14px; }
+.phd-seminar .scroll-cue { color:var(--muted); }
 /* Final slide: preserve the supplied QR pixels, crop the poster with CSS, add a quiet zone. */
 .phd-seminar [data-slide-id="closing"] { text-align:center; }
 .phd-seminar [data-slide-id="closing"] .slide-heading { font-size:clamp(38px,4vw,56px); margin-bottom:.6rem; }

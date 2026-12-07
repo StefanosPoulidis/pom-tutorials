@@ -10,7 +10,7 @@ const POM_PRACTICE = {
   check: ['Demand is 8 items/hour and line capacity is 10. What is throughput?', ['8 items/hour', '10 items/hour', '18 items/hour'], 0, 'Throughput = min(demand, capacity) = 8, assuming material is available.'],
   challenge: 'In the 4–6–3 minute line, you can halve one task time. Which task should you change, and what is the new capacity?',
   hint: 'Recompute every resource capacity after each possible change. The bottleneck can move.',
-  answer: 'Halve the 6-minute task. Capacities become 15, 20 and 20/hour, so output rises to 15/hour. Halving either other task leaves the 10/hour bottleneck unchanged.'
+  answer: 'Halve the 6-minute task. Capacities become 15, 20 and 20/hour, so capacity rises to 15/hour. Halving either other task leaves the 10/hour bottleneck unchanged.'
  },
  flow: {
   title: 'Flow time, cycle time and WIP',

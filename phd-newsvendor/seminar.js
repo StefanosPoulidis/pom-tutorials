@@ -41,7 +41,6 @@ initPresenter=function(){
   currentSlide=Math.max(0,session.teachingSlides.indexOf(requested));
   renderSlide(currentSlide);
   setupKeyboardNav();setupButtonNav();setupTouchNav();updateFullscreenButton();
-  new ResizeObserver(entries=>{const h=entries[0].target.getBoundingClientRect().height;document.querySelector(".presenter").style.setProperty("--phd-nav-height",`${h+8}px`);}).observe(document.querySelector(".presenter-nav"));
   document.getElementById('extensions-btn').addEventListener('click',()=>setExtensions(!seminarState.extensions));
   window.addEventListener('hashchange',()=>{
     const target=requestedSlide();if(!target)return;

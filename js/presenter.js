@@ -287,6 +287,51 @@ function scrollOrAdvance() {
   }
 }
 
+// Keep a wide table independently scrollable while nearby instructions stay in place.
+let slideTableObserver;
+function prepareSlideTables(container) {
+  slideTableObserver?.disconnect?.();
+  const frames = [];
+  function updateTableWidths() {
+    for (const [frame, cue] of frames) {
+      const wide = frame.clientWidth > 0 && frame.scrollWidth > frame.clientWidth + 2;
+      cue.hidden = !wide;
+      if (wide) {
+        frame.tabIndex = 0;
+        frame.setAttribute("role", "region");
+        frame.setAttribute("aria-label", "Scrollable table. Use the left and right arrow keys to read all columns.");
+      } else {
+        frame.removeAttribute("tabindex");
+        frame.removeAttribute("role");
+        frame.removeAttribute("aria-label");
+      }
+    }
+  }
+  for (const table of container.querySelectorAll("table")) {
+    let frame = table.parentElement;
+    if (!frame.classList.contains("table-scroll")) {
+      frame = document.createElement("div");
+      table.before(frame);
+      frame.append(table);
+    }
+    frame.classList.add("slide-table-scroll");
+    const cue = document.createElement("small");
+    cue.className = "table-scroll-tip";
+    cue.textContent = "Scroll sideways to see all columns";
+    cue.hidden = true;
+    frame.before(cue);
+    frames.push([frame, cue]);
+  }
+  updateTableWidths();
+  if (frames.length && typeof ResizeObserver !== "undefined") {
+    slideTableObserver = new ResizeObserver(updateTableWidths);
+    for (const [frame] of frames) {
+      slideTableObserver.observe(frame);
+      slideTableObserver.observe(frame.querySelector("table"));
+    }
+  }
+}
+
 // ─── Slide Rendering ───
 function renderSlide(index) {
   const slide = session.teachingSlides[index];
@@ -351,6 +396,7 @@ function renderSlide(index) {
   progress.setAttribute("aria-valuetext", `Slide ${index + 1} of ${totalSlides}`);
 
   renderMath(el);
+  prepareSlideTables(el);
   updateNavigationState();
   resetSlideScroll();
   requestAnimationFrame(updateScrollCue);
@@ -397,6 +443,7 @@ function setupKeyboardNav() {
 
     if (document.querySelector('dialog[open]')) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (["ArrowLeft", "ArrowRight"].includes(e.key) && e.target.closest?.(".slide-table-scroll[tabindex]")) return;
     const interactiveTarget = e.target.closest && e.target.closest("button, a, summary");
     if (interactiveTarget && (e.key === " " || e.key === "Enter")) return;
 
@@ -486,21 +533,32 @@ function setupButtonNav() {
 function setupTouchNav() {
   let touchStartX = 0;
   let touchStartY = 0;
-  let touchStartedInHorizontalScroller = false;
+  let canSwipeSlide = false;
 
   document.addEventListener("touchstart", (e) => {
+    canSwipeSlide = e.touches.length === 1;
+    if (!canSwipeSlide) return;
     touchStartX = e.changedTouches[0].screenX;
     touchStartY = e.changedTouches[0].screenY;
-    const scrollable = e.target.closest && e.target.closest(".slide-body, .formula-box, .hint-panel-body");
-    const interactive = e.target.closest && e.target.closest('input,button,a,summary,dialog,.slide-jump-overlay,.presenter-help-overlay');
-    touchStartedInHorizontalScroller = Boolean(interactive || (scrollable && scrollable.scrollWidth > scrollable.clientWidth + 4));
+    const interactive = e.target.closest?.('input,button,a,summary,dialog,.slide-jump-overlay,.presenter-help-overlay');
+    if (interactive) { canSwipeSlide = false; return; }
+    // A touch may begin inside nested math inside a wider table or explanation.
+    for (let node = e.target; node && node !== document.body; node = node.parentElement) {
+      if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) {
+        canSwipeSlide = false;
+        break;
+      }
+    }
   }, { passive: true });
 
+  document.addEventListener("touchcancel", () => { canSwipeSlide = false; }, { passive: true });
   document.addEventListener("touchend", (e) => {
+    if (!canSwipeSlide) return;
+    canSwipeSlide = false;
     const dx = e.changedTouches[0].screenX - touchStartX;
     const dy = e.changedTouches[0].screenY - touchStartY;
     // Only trigger if horizontal swipe is dominant and > 50px
-    if (!touchStartedInHorizontalScroller && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
       if (dx < 0) nextSlide();
       else prevSlide();
     }
@@ -510,7 +568,7 @@ function setupTouchNav() {
 // ─── Fullscreen ───
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(() => {});
+    document.documentElement.requestFullscreen?.()?.catch(() => {});
   } else {
     document.exitFullscreen();
   }
@@ -519,6 +577,7 @@ function toggleFullscreen() {
 function updateFullscreenButton() {
   const button = document.getElementById("fullscreen-btn");
   if (!button) return;
+  button.hidden = !document.fullscreenElement && (typeof document.documentElement.requestFullscreen !== "function" || document.fullscreenEnabled === false);
   const active = Boolean(document.fullscreenElement);
   button.setAttribute("aria-pressed", String(active));
   button.innerHTML = active ? "&#9974; Exit fullscreen" : "&#9974; Fullscreen";

@@ -47,6 +47,40 @@ test('browser Back, Find and OS shortcuts do not change slides or open fullscree
   p.d.body.dispatchEvent(new p.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));assert.equal(p.run('currentSlide'),before+1);assert.deepEqual(p.errors,[]);p.close();
  }
 });
+test('reading across a wide slide table preserves the slide and leaves the next swipe available',async()=>{
+ const p=await page('present.html','?s=3#slide-9');
+ const frame=p.d.querySelector('.slide-table-scroll'),cell=frame.querySelector('td');
+ assert.ok(cell);
+ Object.defineProperties(frame,{scrollWidth:{value:500},clientWidth:{value:290}});
+ frame.style.overflowX='auto';frame.tabIndex=0;
+ const original=p.run('currentSlide');
+ frame.dispatchEvent(new p.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+ assert.equal(p.run('currentSlide'),original);
+ function touch(target,type,x,touches){
+  const event=new p.w.Event(type,{bubbles:true});
+  Object.defineProperties(event,{changedTouches:{value:[{screenX:x,screenY:60}]},touches:{value:Array(touches).fill({})}});
+  target.dispatchEvent(event);
+ }
+ touch(cell,'touchstart',200,1);touch(cell,'touchend',70,0);
+ assert.equal(p.run('currentSlide'),original);
+ const title=p.d.querySelector('.slide-heading');
+ touch(title,'touchstart',200,1);touch(title,'touchstart',190,2);touch(title,'touchend',70,1);
+ assert.equal(p.run('currentSlide'),original);
+ touch(title,'touchstart',200,1);touch(title,'touchend',70,0);
+ assert.equal(p.run('currentSlide'),original+1);
+ assert.deepEqual(p.errors,[]);p.close();
+});
+test('mini-case navigation focuses the chosen question and its final review',async()=>{
+ const p=await page('study.html','?s=2&mode=case');
+ assert.equal(p.d.getElementById('topic-intro').hidden,true);
+ p.d.querySelector('.case-step-nav [data-case-step="1"]').click();
+ assert.equal(p.d.activeElement.id,'case-question-title');
+ p.d.querySelector('.case-step-nav button:last-child').click();
+ assert.equal(p.d.activeElement.id,'case-review-title');
+ p.d.querySelector('[data-study-mode="topics"]').click();
+ assert.equal(p.d.getElementById('topic-intro').hidden,false);
+ p.close();
+});
 test('workspace Back and Forward restore topics and case steps in every session',async()=>{
  for(const c of courses){
   const p=await page(workspace(c),'?s='+c),first=p.run(`POM_STUDY['${c}'].topics[0]`),second=p.run(`POM_STUDY['${c}'].topics[1]`);
