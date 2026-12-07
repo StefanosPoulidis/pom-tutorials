@@ -1,4 +1,4 @@
-/* PhD Session: source cases from Sessions 3–4, checked solutions, small PhD additions. */
+/* PhD newsvendor seminar, worked cases and research extensions. */
 'use strict';
 const M = SeminarModel;
 const n = (x,d=2) => x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -6,68 +6,53 @@ const math = s => `<div class="formula-box">${s}</div>`;
 const prompt = s => `<div class="slide-question">${s}</div>`;
 const reveal = (label,body) => `<details class="solution-reveal"><summary>${label}</summary><div class="solution-content">${body}</div></details>`;
 const table = (heads,rows) => `<div class="table-scroll"><table><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const caseById = id => ({...PHD_SOURCE.cases.find(c=>c.id===id),...(PHD_ORIGINALS[id]||{})});
+const extraCases = phdExtraCases();
+const seminarCases = {...PHD_CORE_CASES, ...Object.fromEntries(extraCases.map(c=>[c.id,c]))};
+const caseById = id => seminarCases[id];
+// Keep study records keyed by their original IDs while giving shared links the new case names.
+const publicCaseNames={matt:'relay-studio',banking:'harborfresh',eloise:'tidepool-florals',electricity:'meridian-archive',energy:'cedar-labs'};
+function publicSlideId(id){
+  if(id==='banking-financing')return 'harborfresh-prices';
+  return id.replace(/^[^-]+(?=-)/,prefix=>publicCaseNames[prefix]||prefix);
+}
 const caseContext = id => caseById(id).context;
-const matt = M.optimalNormal(250,Math.sqrt(6500),5/7,110,60,40);
-const bank = M.banking(), pooled=M.banking(600,100*Math.SQRT2);
-const serviceQ=300+100*M.quantile(.95);
-const eloiseDiscrete=M.discrete(300,M.eloiseDemand,M.eloiseProb,4,1.8,1);
-const eloise=M.optimalNormal(252.5,73.3,2.2/3,4,1.8,1);
-const electricity=M.optimalNormal(1000000,200000,1.5/2.3);
-const electricityCapital=2.5*1600000+.8*electricity.q;
-const electricityOperating=1.7*electricity.sales+4*electricity.shortage;
-const pipeline=M.optimalNormal(600,600,.5,10000,5000,0);
-const lng=M.optimalNormal(600,200,1/3,9000,6000,0);
-const mattProfitTable=table(['Order Q','D = 100','D = 200','D = 300','D = 400','Expected profit'],[100,200,300,400].map(q=>[q,...M.mattDemand.map(d=>(M.profit(q,d,110,60,40)<0?'−$':'$')+n(Math.abs(M.profit(q,d,110,60,40)),0)),`<strong>$${n(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,0)}</strong>`]));
+const {demand,probabilities,retail,purchase,salvage}=M.jerseys;
+const jerseyResults=demand.map(q=>M.discrete(q,demand,probabilities,retail,purchase,salvage));
+const jerseyTarget=(retail-purchase)/(retail-salvage);
+const matt=M.optimalNormal(jerseyResults[0].mean,jerseyResults[0].sigma,jerseyTarget,retail,purchase,salvage);
+const bank=M.reservation(), pooled=M.reservation(2*M.storage.mean,Math.SQRT2*M.storage.sd);
+const serviceQ=M.storage.mean+M.storage.sd*M.quantile(M.storage.coverage);
+const mattProfitTable=table(['Order Q',...demand.map(d=>'D = '+d),'Expected profit'],
+ demand.map((q,i)=>[q,...demand.map(d=>M.profit(q,d,retail,purchase,salvage).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})),
+ '<strong>$'+n(jerseyResults[i].profit,0)+'</strong>']));
 const performanceTable=(a,currency)=>table(['Quantity / measure','Value'],[
   ['Continuous Q*',n(a.q)],['Expected shortage',n(a.shortage)],['Expected sales',n(a.sales)],['Expected leftover',n(a.leftover)],['Expected profit',currency+n(a.profit)]
 ]);
 const lossFormula=math(String.raw`\(z=(Q-\mu)/\sigma,\qquad L(z)=\phi(z)-z[1-\Phi(z)]\)<br>\(\mathbb E[\max(0,D-Q)]=\sigma L(z)\)`);
-function energyUtilization(option,sd){
-  return `<p>Expected daily sales = 600 − ${sd}L(${n(option.z,4)}) ≈ ${n(option.sales)} mcf. Divide expected sales by installed capacity: ${n(option.sales)} / ${n(option.q)} ≈ <strong>${n(100*option.sales/option.q)}%</strong>.</p>`;
-}
-function energyProfit(option,margin,capital){
-  return `<p>Operating margin applies to gas sold. Capital cost applies to all installed capacity.</p><p>Expected daily profit = $${n(margin,0)} × expected sales − $${n(capital,0)} × capacity ≈ <strong>$${n(option.profit,0)}</strong>, using unrounded quantities.</p>`;
-}
 const PHD_SOLUTIONS={
  matt:[
-  math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s\max(0,Q-D)-cQ\)`)+mattProfitTable+'<p><strong>Q = 300 maximizes expected profit at $10,800.</strong> Weight the four demand outcomes by 0.10, 0.40, 0.40, 0.10.</p>',
-  math(String.raw`\(C_u=110-60=50,\quad C_o=60-40=20,\quad CR=\frac{50}{70}=0.7143\)`)+table(['Q','F(Q)'],[[100,.10],[200,.50],[300,'<strong>0.90</strong>'],[400,1]])+'<p>The first CDF crossing is at <strong>Q = 300</strong>. Actual coverage is 90%, not 71.43%: the discrete CDF jumps across the target. The generalized quantile gives an optimum; it need not give a unique one when the ratio equals a CDF plateau.</p>',
-  math(String.raw`\(\mu=250,\quad \sigma=\sqrt{6500}\approx80.623\)<br>\(z^*=\Phi^{-1}(5/7)\approx0.56595,\quad Q^*\approx295.63\)`)+lossFormula+performanceTable(matt,'$')+'<p>These are continuous-normal approximation values, computed before rounding. For whole coats, compare Q = 295 and Q = 296 under that model; 296 is better. The original discrete model still gives Q = 300.</p>'
+  math(String.raw`\(\pi(Q,D)=r\min(D,Q)+s\max(0,Q-D)-cQ\)`)+mattProfitTable+
+  '<p>Weight each row by the four demand probabilities. Ordering 120 yields $1,920 when only 80 riders buy and $4,320 otherwise. Expected profit is 0.15 × $1,920 + 0.85 × $4,320 = $3,960. The best order is <strong>160 jerseys</strong>, with expected profit of <strong>$4,200</strong>.</p>',
+  math(String.raw`\(C_u=90-54=36,\quad C_o=54-30=24,\quad CR=36/(36+24)=0.60\)`)+table(['Jerseys','80','120','160','200'],[['Cumulative probability','0.15','0.50','<strong>0.85</strong>','1.00']])+
+  '<p>The 60th percentile falls at <strong>160 jerseys</strong>. At that order, the shop serves every rider in 85% of races. Coverage jumps from 50% to 85% because demand can equal 160 with positive probability.</p>',
+  math(String.raw`\(\mu=140,\quad \sigma=\sqrt{1360}\approx36.88,\quad z^*=\Phi^{-1}(0.60)\approx0.25335\)`)+
+  performanceTable(matt,'$')+
+  '<p>Under the normal model, 149 jerseys earn $'+n(M.normal(149,140,Math.sqrt(1360),90,54,30).profit)+' and 150 earn $'+n(M.normal(150,140,Math.sqrt(1360),90,54,30).profit)+' in expectation. Choose <strong>149</strong>. The four-outcome forecast recommends 160 at $4,200. If that forecast is right but Relay orders 149, expected profit is $4,134, a $66 loss from using the smoother forecast.</p>'
  ],
  banking:[
-  math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[\max(0,D-Q)]\)<br>\(C_u=0.40-0.25=0.15,\quad C_o=0.25,\quad CR=0.375\)`)+`<p>Therefore z* = ${n(bank.z,5)} and <strong>Q* = $${n(bank.q)}M</strong>. Commit less than the mean because unused funding costs 25%, while undercommitting costs the 15% backup premium.</p>`,
-  lossFormula+table(['Component','Annualized cost ($M)'],[
-   [`Committed TARP funding: 0.25 × ${n(bank.q)}`,n(.25*bank.q)],
-   [`Expected overnight borrowing: 0.40 × ${n(bank.shortage)}`,n(.40*bank.shortage)],
-   ['Total',`<strong>${n(bank.cost)}</strong>`]
-  ])+`<p>Expected overnight borrowing is $${n(bank.shortage)}M, a quantity; the overnight interest cost is $${n(.4*bank.shortage)}M per year. Rates use the same annual horizon.</p>`,
-  math(String.raw`\(\mu_{\rm pool}=600,\qquad\sigma_{\rm pool}=100\sqrt2\approx141.42\)`)+table(['','Two separate funds','Pooled fund'],[
-   ['Total committed ($M)',n(2*bank.q),n(pooled.q)],['Expected annualized cost ($M)',n(2*bank.cost),n(pooled.cost)]
-  ])+`<p><strong>Pooling saves about $${n(2*bank.cost-pooled.cost)}M per year</strong>, assuming independent normal redemptions, unchanged rates and no merger costs. Pooling here increases cheap committed funding but reduces expensive backup needs.</p>`+math(String.raw`\(\sigma_{\rm pool}=100\sqrt{2+2\rho}\)`)+ '<p>Positive correlation reduces the benefit; at ρ = 1 there is no diversification gain for identical funds.</p>',
-  math(String.raw`\(\Pr(D\le Q)\ge0.95\quad\Rightarrow\quad Q\ge300+100\Phi^{-1}(0.95)\)`)+`<p>The minimum continuous amount is <strong>$${n(serviceQ)}M</strong>, or $465M if commitments must be in whole millions. This is a new service constraint as well as a change in backup availability, so the difference from $${n(bank.q)}M is not by itself a pure valuation of the backup option.</p>`
+  math(String.raw`\(C(Q)=18Q+30\,\mathbb E[\max(0,D-Q)],\qquad CR=\frac{30-18}{(30-18)+18}=0.40\)`)+
+  `<p>One unused reservation costs $18, while one missing reservation adds a $12 premium. The 40th percentile is 800 + 120 × (${n(bank.z,5)}) = <strong>${n(bank.q)} slots</strong>. Comparing expected cost at 769 and 770 gives a whole-slot order of <strong>770</strong>.</p>`,
+  lossFormula+table(['Weekly component','Expected cost'],[
+   ['Reservation: $18 × '+n(bank.q),'$'+n(18*bank.q)],
+   ['Spot: $30 × '+n(bank.shortage)+' expected additional slots','$'+n(30*bank.shortage)],
+   ['Total (calculated before rounding)','<strong>$'+n(bank.cost)+'</strong>']
+  ]),
+  math(String.raw`\(\mu_{\rm pool}=1600,\qquad\sigma_{\rm pool}=120\sqrt{2}\approx169.71\)`)+table(['','Two separate reservations','One shared reservation'],[
+   ['Slots reserved (continuous)',n(2*bank.q),n(pooled.q)],['Expected weekly cost','$'+n(2*bank.cost),'$'+n(pooled.cost)]
+  ])+`<p>Pooling saves <strong>$${n(2*bank.cost-pooled.cost)} per peak week</strong>. Because the target is below the median, pooling moves the reservation up toward total mean demand. A high-demand hub can use space that the other would leave empty.</p>`,
+  math(String.raw`\(\Pr(D\le Q)\ge0.975\quad\Longrightarrow\quad Q\ge 800+120\Phi^{-1}(0.975)\)`)+`<p>The continuous threshold is ${n(serviceQ)}. A guarantee requires rounding up to <strong>${n(Math.ceil(serviceQ),0)} slots</strong>. At 1,035 slots coverage is ${n(100*M.cdf(235/120),3)}%, just below 97.5%.</p>`
  ],
- eloise:[
-  math(String.raw`\(C_u=2.20,\quad C_o=0.80,\quad CR=2.20/3=0.7333\)`)+table(['Q','100','150','200','250','300','350','400'],[['F(Q)',.05,.15,.35,.60,'<strong>0.85</strong>',.95,1]])+`<p><strong>Q* = 300.</strong> Expected sales = ${n(eloiseDiscrete.sales)}, leftover = ${n(eloiseDiscrete.leftover)}, lost sales = ${n(eloiseDiscrete.shortage)}. Expected profit = <strong>€${n(eloiseDiscrete.profit)}</strong>.</p>`,
-  `<p>Using the supplied rounded σ = 73.3, z* = ${n(eloise.z,5)}.</p>`+performanceTable(eloise,'€')+'<p>Keep the unrounded quantile through the calculation. For whole pastries, compare 298 and 299; 298 gives the higher expected profit under the normal approximation. The exact discrete optimum is 300.</p>'
- ],
- electricity:[
-  math(String.raw`\(C_u=6.50-5.00=1.50,\quad C_o=3.30-2.50=0.80\)<br>\(CR=1.50/2.30=0.65217\)`)+`<p>z* = ${n(electricity.z,5)}. Build <strong>${n(electricity.q,0)} base-load units</strong> and <strong>${n(1600000-electricity.q,0)} peak-load units</strong> per week. Total installed capacity stays at 1,600,000.</p>`,
-  table(['Measure','Expected value'],[
-   ['Expected base-load usage',n(electricity.sales,0)],['Expected peak-load usage',n(electricity.shortage,0)],
-   ['Weekly operating cost','€'+n(electricityOperating,0)],['Weekly capital cost','€'+n(electricityCapital,0)],
-   ['Weekly total','€'+n(electricityOperating+electricityCapital,0)]
-  ])+'<p>This approximation treats demand above total capacity as negligible (about 0.135% probability). For a strictly capped calculation, subtract E[max(0, D − 1,600,000)] from peak usage and specify how unmet demand is treated. Capital costs must be expressed on the same weekly basis as operating costs.</p>'
- ],
- energy:[
-  math(String.raw`\(CR_P=(10000-5000)/10000=0.5\)`)+`<p>Equal marginal costs place the optimum at the median. For this Normal demand, <strong>pipeline capacity is ${n(pipeline.q,0)} mcf per day</strong>.</p>`,
-  energyUtilization(pipeline,600),
-  energyProfit(pipeline,10000,5000),
-  math(String.raw`\(CR_L=(9000-6000)/9000=1/3\)`)+`<p>With z* = ${n(lng.z,5)}, LNG capacity is 600 + 200z* = <strong>${n(lng.q)} mcf per day</strong>.</p>`,
-  energyUtilization(lng,200),
-  energyProfit(lng,9000,6000),
-  `<p><strong>Choose LNG under the stated Normal approximation.</strong> Expected daily profit is $${n(lng.profit,0)} for LNG and $${n(pipeline.profit,0)} for the pipeline. Both demand variability and unit economics differ between the options.</p><p>The pipeline demand model assigns about 15.9% probability to negative demand. A physical forecast requires a nonnegative demand model.</p>`
- ]
+ ...Object.fromEntries(extraCases.map(c=>[c.id,c.solutions]))
 };
 
 const PROOF_1='<div class="formal-proof">'+
@@ -116,8 +101,8 @@ const PHD_SLIDES=[
  ...mattSlides(),
  ...bankingSlides(),
  slide('exercises-to-research','What did the two exercises establish?',1,'Behavior & advice',
- columns('<h3>Coats</h3>'+bullets(['Missed margin versus unwanted stock','Choose a demand quantile']),
- '<h3>Funding</h3>'+bullets(['Expensive backup versus unused commitments','Use the same quantile logic']))+
+ columns('<h3>Race-day jerseys</h3>'+bullets(['Missed margin versus unwanted stock','Choose a demand quantile']),
+ '<h3>Cold storage</h3>'+bullets(['Expensive backup versus unused commitments','Use the same quantile logic']))+
  takeaway('An optimal benchmark tells us what to choose, not how people choose')+
  '<p>Next: do people follow the benchmark, and can advice help?</p>',
  {}),
@@ -126,9 +111,9 @@ const PHD_SLIDES=[
  slide('action-attention','If we know the answer, how should we help?',2,'Behavior & advice',
  '<p>Give the answer or guide the reasoning? My work studies this choice in chess</p>'+RESEARCH,
  {theme:'p4'}),
- slide('research-question','Return to the coat order',2,'Behavior & advice',
+ slide('research-question','Return to the race-day jersey order',2,'Behavior & advice',
  '<p>Imagine repeated one-period orders, with cost changes in selected rounds</p>'+
- columns('<h3>Action recommendation</h3><p>“Order 300 coats”</p>',
+ columns('<h3>Action recommendation</h3><p>“Order 160 jerseys”</p>',
  '<h3>Attention signal</h3><p>“This round deserves extra attention”</p>')+
  bullets(['Hold signal occasions and demand/cost information fixed','Compare current orders and later adaptation without advice'])+
  takeaway('Can support improve the current order while preserving the ability to adapt?')+
@@ -152,8 +137,8 @@ const PHD_SLIDES=[
 
 const chapterStarts=[
  {id:'foundations',label:'1. Learn the model',start:'big-picture',description:'Timing, notation, marginal costs, quantiles and expected performance.'},
- {id:'matt',label:'2. Order coats',start:'matt-setup',description:'Discrete payoffs and the critical ratio in Matt Herron, parts (a)–(c).' },
- {id:'banking',label:'3. Commit funds',start:'reactive-capacity',description:'Normal demand and backup capacity in Banking Crisis, parts (a)–(d), including pooling and a service target.' },
+ {id:'matt',label:'2. Order race-day jerseys',start:'matt-setup',description:'Compare four demand outcomes with a normal forecast for Relay Studio’s print run.' },
+ {id:'banking',label:'3. Reserve cold storage',start:'reactive-capacity',description:'Choose how much space HarborFresh reserves, then test what changes with pooling or a service guarantee.' },
  {id:'behavior',label:'4. Study decisions',start:'exercises-to-research',description:'The optimal benchmark, human choices, AI advice and further research.'}
 ];
 const PHD_CHAPTERS=chapterStarts;

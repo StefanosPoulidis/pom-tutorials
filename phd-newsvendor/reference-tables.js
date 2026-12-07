@@ -2,15 +2,14 @@
 'use strict';
 const TABLE_BUTTONS={
  'critical-ratio-meaning':[['cdf',0]], 'normal-distribution':[['cdf',0]],
- 'normal-quantile':[['cdf',1]], 'normal-table':[['cdf',.56]],
+ 'normal-quantile':[['cdf',1]], 'normal-table':[['cdf',.25]],
  'expected-performance':[['loss',0]], 'normal-loss':[['loss',0]],
  'service-probability':[['cdf',0]], 'recipe':[['cdf',0],['loss',0]],
- 'matt-normal':[['cdf',0]], 'matt-quantile':[['cdf',.57]], 'matt-performance':[['loss',.57]],
- 'banking-order':[['cdf',-.32]], 'banking-performance':[['loss',-.32]],
- 'banking-pooling':[['cdf',-.32],['loss',-.32]], 'banking-service':[['cdf',1.65]],
- 'eloise-solutions':[['cdf',.62],['loss',.62]],
- 'electricity-solutions':[['cdf',.39],['loss',.39]],
- 'energy-solutions':[['cdf',-.43],['loss',-.43]]
+ 'matt-normal':[['cdf',0]], 'matt-quantile':[['cdf',.25]], 'matt-performance':[['loss',.25]],
+ 'banking-order':[['cdf',-.25]], 'banking-performance':[['loss',-.25]],
+ 'banking-pooling':[['cdf',-.25],['loss',-.25]], 'banking-service':[['cdf',1.96]],
+ 'eloise-solutions':[['cdf',.37],['loss',.37]],
+ 'energy-solutions':[['cdf',.14],['loss',.14]]
 };
 let referenceState={kind:'cdf',negative:false,z:0,opener:null};
 function referenceButton(kind,z=0){

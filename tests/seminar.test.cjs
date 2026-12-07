@@ -1,23 +1,29 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {execFileSync}=require('node:child_process');
 const base=path.join(__dirname,'..'),M=require('../phd-newsvendor/model.js');
 const near=(a,b,t=1e-4)=>assert.ok(Math.abs(a-b)<t,`${a} differs from ${b}`);
-function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','originals.js','cases.js','theory.js','readings.js','slides.js','learning.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,full:seminarSlides(true),chapters:PHD_CHAPTERS,source:PHD_SOURCE,originals:PHD_ORIGINALS,solutions:PHD_SOLUTIONS})',c);}
-test('the scoped platform source snapshot preserves Sessions 3 and 4',()=>{
- execFileSync(process.execPath,[path.join(base,'scripts/build-phd-source.cjs'),'--check']);
- const c=course();assert.equal(c.source.cases.length,5);
- assert.deepEqual(Array.from(c.source.cases,x=>x.questions.length),[3,2,2,4,7]);
+function course(){const c=vm.createContext({});for(const f of ['model.js','source.js','extra-cases.js','cases.js','theory.js','readings.js','slides.js','learning.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),c);return vm.runInContext('({slides:PHD_SLIDES,extra:PHD_EXTENSIONS,full:seminarSlides(true),chapters:PHD_CHAPTERS,cases:seminarCases,solutions:PHD_SOLUTIONS})',c);}
+test('the public seminar has five self-contained cases and a solution for every part',()=>{
+ const c=course();
+ const expected={matt:['Relay Studio',3],banking:['HarborFresh',4],eloise:['Tidepool Florals',2],electricity:['Meridian Archive',2],energy:['Cedar Labs',7]};
+ assert.deepEqual(Object.keys(c.cases).sort(),Object.keys(expected).sort());
+ for(const [id,[name,count]] of Object.entries(expected)){
+  assert.ok(c.cases[id].title.startsWith(name));
+  assert.ok(c.cases[id].context.length>100);
+  assert.equal(c.cases[id].questions.length,count);
+  assert.equal(c.solutions[id].length,count);
+ }
+ const studentText=[...c.full.flatMap(s=>[s.title,s.section,s.content,...s.hints.map(h=>h.label+' '+h.content)]),
+   ...Object.values(c.solutions).flat(),...Object.values(c.cases).flatMap(c=>[c.title,c.context,...c.questions])].join(' ');
+ assert.doesNotMatch(studentText,/Matt Herron|Investment Clothiers|overcoats?|Banking Crisis|TARP|Eloise|redemptions|pipeline capacity|LNG capacity/i);
 });
-test('both selected original cases are complete in the main sequence',()=>{
+test('both core case walkthroughs retain their saved locations and learning sequence',()=>{
  const c=course(),ids=c.slides.map(s=>s.id);
  for(const id of ['matt-setup','matt-inputs','matt-profit-question','matt-payoff','matt-profit','matt-costs','matt-cdf','matt-normal','matt-moments','matt-quantile','matt-performance','banking-setup','banking-financing','banking-costs','banking-order','banking-performance','banking-pooling-question','risk-pooling','banking-pooling','banking-service'])assert.ok(ids.includes(id),`missing core case step ${id}`);
- assert.equal(c.originals.matt.questions.length,3);assert.equal(c.originals.banking.questions.length,4);
- assert.match(c.originals.matt.context,/During a recent trip to Hong Kong/);
- assert.match(c.originals.matt.questions[2],/same mean and standard deviation/);
- assert.match(c.originals.banking.questions[2],/no more than 100 words/);
- assert.match(c.originals.banking.questions[3],/95% probability/);
+ assert.match(c.cases.matt.questions[2],/same mean and standard deviation/);
+ assert.match(c.cases.banking.questions[2],/independent demand/);
+ assert.match(c.cases.banking.questions[3],/97\.5%/);
  const averages=c.slides.find(s=>s.id==='averages').content;
  assert.match(averages,/<td>6<\/td><td>21<\/td><td>15<\/td>/);
  assert.ok(ids.includes('service-probability'));
@@ -30,41 +36,50 @@ test('the two supplied QR forms remain on the final slide in both modes',()=>{
  const urls=[...html.matchAll(/href="(https:[^"]+)"/g)].map(m=>m[1]);assert.equal(urls.length,2);assert.notEqual(urls[0],urls[1]);
  for(const m of html.matchAll(/src="([^"]+)"/g))assert.ok(fs.existsSync(path.join(base,'phd-newsvendor',m[1])));
 });
-test('Matt Herron payoff enumeration and optimum agree across all integer orders',()=>{
- const expected=[5000,9300,10800,9500];[100,200,300,400].forEach((q,i)=>near(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,expected[i]));
- for(let q=0;q<=500;q++){
-  const independent=[100,200,300,400].reduce((a,d,i)=>a+[.1,.4,.4,.1][i]*(d>=q?50*q:70*d-20*q),0);
-  near(M.discrete(q,M.mattDemand,M.mattProb,110,60,40).profit,independent);
-  assert.ok(independent<=10800+1e-8);
+test('jersey payoff table and discrete optimizer agree with independent scenario enumeration',()=>{
+ const {demand,probabilities,retail,purchase,salvage}=M.jerseys;
+ const exact=q=>[80,120,160,200].reduce((sum,d,i)=>sum+[.15,.35,.35,.15][i]*(d>=q?36*q:60*d-24*q),0);
+ [2880,3960,4200,3600].forEach((v,i)=>near(exact(demand[i]),v));
+ for(let q=0;q<=350;q++){
+  near(M.discrete(q,demand,probabilities,retail,purchase,salvage).profit,exact(q));
+  assert.ok(exact(q)<=4200+1e-8);
  }
- near(M.discrete(300,M.mattDemand,M.mattProb,110,60,40).service,.9);
+ near(M.discrete(160,demand,probabilities,retail,purchase,salvage).service,.85);
+ near(exact(160)-exact(149),66);
 });
-test('normal quantities match independently calculated Python NormalDist reference values',()=>{
- near(M.quantile(.95),1.6448536269514722,2e-6);
- const a=M.optimalNormal(250,Math.sqrt(6500),5/7,110,60,40);
- near(a.q,295.6282527476866,.0001);near(a.shortage,14.367415881355345,.0001);near(a.profit,10581.715833351394,.002);
- assert.ok(M.normal(296,250,Math.sqrt(6500),110,60,40).profit>M.normal(295,250,Math.sqrt(6500),110,60,40).profit);
+test('matched normal order and performance agree with independent NormalDist reference values',()=>{
+ const sd=Math.sqrt(1360),a=M.optimalNormal(140,sd,.60,90,54,30);
+ near(a.q,149.342979522);near(a.shortage,10.510416844);near(a.profit,4185.143481,.001);
+ assert.ok(M.normal(149,140,sd,90,54,30).profit>M.normal(150,140,sd,90,54,30).profit);
  near(M.loss(-.32),.5791955932641641,1e-7);
  assert.throws(()=>M.quantile(0),RangeError);
 });
-test('normal payoff agrees with independent numerical quadrature',()=>{
- let total=0;const step=.005,q=296,sd=Math.sqrt(6500);
- for(let d=-400;d<900;d+=step){const x=d+step/2;const density=Math.exp(-.5*((x-250)/sd)**2)/(sd*Math.sqrt(2*Math.PI));total+=M.profit(q,x,110,60,40)*density*step;}
- near(M.normal(q,250,sd,110,60,40).profit,total,.003);
+test('jersey normal payoff agrees with independent numerical quadrature',()=>{
+ let total=0;const step=.005,q=149,sd=Math.sqrt(1360);
+ for(let d=-200;d<500;d+=step){
+  const x=d+step/2,density=Math.exp(-.5*((x-140)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+  total+=M.profit(q,x,90,54,30)*density*step;
+ }
+ near(M.normal(q,140,sd,90,54,30).profit,total,.003);
 });
-test('banking optimum, pooling benefit and service target match independent values',()=>{
- const a=M.banking(),b=M.banking(600,100*Math.SQRT2);
- near(a.q,268.1360636035625,.0001);near(a.cost,90.16780969228383,.0001);
- near(b.cost,171.45052217832188,.0001);near(2*a.cost-b.cost,8.88509720624578,.0002);
- near(300+100*M.quantile(.95),464.48536269514716,.0001);
- // Independent local grid search of expected financing cost.
- for(let q=250;q<=285;q+=.05){const cost=.25*q+.4*M.normal(q,300,100).shortage;assert.ok(cost>=a.cost-1e-6);}
+test('storage reservations, pooling and service target agree with independent reference values',()=>{
+ const a=M.reservation(),b=M.reservation(1600,120*Math.SQRT2);
+ near(a.q,769.598347624);near(a.cost,15790.83312059,.001);near(b.q,1557.00557089);
+ near(b.cost,30766.935062,.001);near(2*a.cost-b.cost,814.731179,.002);
+ const cost=q=>18*q+30*M.normal(q,800,120).shortage;
+ for(let q=700;q<=850;q++)assert.ok(cost(770)<=cost(q));
+ near(800+120*M.quantile(.975),1035.195678,.001);
+ assert.ok(M.cdf((1035-800)/120)<.975 && M.cdf((1036-800)/120)>.975);
 });
-test('optional case values use the original inputs with unrounded quantiles',()=>{
- const e=M.discrete(300,M.eloiseDemand,M.eloiseProb,4,1.8,1);near(e.profit,487.5);near(e.mean,252.5);
- const a=M.optimalNormal(252.5,73.3,2.2/3,4,1.8,1);near(a.q,298.16045551129946,.0001);near(a.profit,483.2439445427443,.001);
- assert.ok(M.normal(298,252.5,73.3,4,1.8,1).profit>M.normal(299,252.5,73.3,4,1.8,1).profit);
- near(M.optimalNormal(600,200,1/3,9000,6000,0).profit,1145520.4055844275,.25);
+test('the optional solutions report the implemented quantities, costs and contract threshold',()=>{
+ const s=course().solutions;
+ for(const [id,parts] of Object.entries({
+  eloise:[['48 bouquets','$320.00'],['45 bouquets','$318.20','$1.80']],
+  electricity:[['6,400 automated','3,600 slots'],['1,080 pages','5,920 pages','$2,552','$1,164','$3,716']],
+  energy:[['1,225 daily slots'],['93.06%'],['$21,439.96'],['1,211 daily slots'],['97.05%'],['$21,793.78'],['Choose the referral network','$353.81']]
+ })){
+  parts.forEach((values,i)=>values.forEach(value=>assert.ok(s[id][i].includes(value),id+' '+value)));
+ }
 });
 test('student session preserves the core sequence and keeps optional material separate',()=>{
  const c=course();assert.equal(c.slides.length,48);
@@ -100,10 +115,11 @@ test('student pages offer contextual support without presenter-only controls',()
 });
 test('new worked illustrations distinguish coverage, fill rate and marginal profit',()=>{
  const s=M.discrete(100,[100,200],[.5,.5],1,0,0);near(s.sales,100);near(s.mean,150);near(s.service,.5);near(s.sales/s.mean,2/3);
- near(M.discrete(400,M.mattDemand,M.mattProb,110,60,40).profit-M.discrete(300,M.mattDemand,M.mattProb,110,60,40).profit,-1300);
- for(const q of [200,225,250,275,300])near(M.discrete(q,M.mattDemand,M.mattProb,100,60,20).profit,7200);
+ const shirt=q=>M.discrete(q,M.jerseys.demand,M.jerseys.probabilities,90,54,18).profit;
+ for(let q=120;q<=160;q++)near(shirt(q),shirt(120));
+ assert.ok(shirt(119)<shirt(120) && shirt(161)<shirt(160));
 });
-test('public pages preserve MBA auth and load only the scoped exercise snapshot',()=>{
+test('public pages preserve MBA auth and load only the standalone seminar cases',()=>{
  for(const file of ['index.html','present.html']){const html=fs.readFileSync(path.join(base,'phd-newsvendor',file),'utf8');assert.doesNotMatch(html,/js\/(config|content|app)\.js|type="password"/);assert.match(html,/source\.js/);}
  const adapter=fs.readFileSync(path.join(base,'phd-newsvendor/seminar.js'),'utf8');assert.doesNotMatch(adapter,/sessionStorage\.|localStorage\.|fetch\(|XMLHttpRequest|sendBeacon/);
  assert.match(fs.readFileSync(path.join(base,'index.html'),'utf8'),/href="phd-newsvendor\/index\.html"/);
@@ -117,7 +133,7 @@ test('polished content keeps max notation and preserves meaningful punctuation',
  assert.doesNotMatch(html,/\)\^\+|⁺|x\^\+/);assert.match(html,/\\max\(0,D-Q\)/);
  assert.doesNotMatch(html,/\\\([^]*?<C_[^]*?\\\)/);
  const opening=c.slides[0].content;assert.match(opening,/assets\/insead-logo\.png/);assert.doesNotMatch(opening,/Foundations|Original cases|POM Tutorials|PhD Session/);
- const ctx=vm.createContext({});for(const f of ['model.js','source.js','originals.js','cases.js','theory.js','readings.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),ctx);
+ const ctx=vm.createContext({});for(const f of ['model.js','source.js','extra-cases.js','cases.js','theory.js','readings.js','slides.js'])vm.runInContext(fs.readFileSync(path.join(base,'phd-newsvendor',f),'utf8'),ctx);
  assert.equal(vm.runInContext(`cleanSlideCopy('<p>CR = 0.7143. Compare costs.</p><li><strong>Next.</strong></li>')`,ctx),'<p>CR = 0.7143. Compare costs</p><li><strong>Next</strong></li>');
 });
 test('full normal reference grid agrees with independent normal approximation and symmetry',()=>{

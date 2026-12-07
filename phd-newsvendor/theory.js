@@ -1,4 +1,4 @@
-/* Beginner foundations adapted from the theory in POM Sessions 3 and 4. */
+/* Newsvendor foundations and the two worked decision settings. */
 'use strict';
 const takeaway = text => `<p class="takeaway">${text}</p>`;
 const columns = (left,right) => `<div class="concept-grid"><section>${left}</section><section>${right}</section></div>`;
@@ -40,12 +40,13 @@ function foundationSlides(){return [
  '<p><strong>Units</strong> Q, D, μ and σ are quantities of product.</p>'+takeaway('We choose Q. We do not choose D.'),
  {}),
  slide('unit-economics','Step 1: collect the product inputs',1,'Foundations',
- table(['Symbol','Meaning','Coat example'],[['c','Purchase cost per ordered unit','$60'],['r','Revenue per unit sold','$110'],['s','Salvage value per unsold unit','$40']])+
+ '<p>Relay Studio orders cycling jerseys for race day and clears any leftovers after the event</p>'+
+ table(['Symbol','Meaning','Per jersey'],[['c','Purchase cost per ordered jersey','$54'],['r','Race-day selling price','$90'],['s','Clearance value per unsold jersey','$30']])+
  math(String.raw`\(r>c>s\)`)+takeaway('Pay c on every ordered unit, including units that remain unsold.'),
  {}),
  slide('sales-leftover-shortage','What happens after demand arrives?',1.5,'Foundations',
- '<p>Continuing the coat example: order Q = 300, then observe demand D = 200</p>'+
- table(['Outcome','Definition','This outcome'],[['Sales',String.raw`\(\min(D,Q)\)`,'200'],['Leftover',String.raw`\(\max(0,Q-D)\)`,'100'],['Unmet demand',String.raw`\(\max(0,D-Q)\)`,'0']])+
+ '<p>Relay orders Q = 160 jerseys and 120 customers each want one. How many sell at the race?</p>'+
+ table(['Outcome','Definition','This outcome'],[['Sales',String.raw`\(\min(D,Q)\)`,'120'],['Leftover',String.raw`\(\max(0,Q-D)\)`,'40'],['Unmet demand',String.raw`\(\max(0,D-Q)\)`,'0']])+
  '<p class="small">Taking max with zero keeps leftover and unmet demand nonnegative</p>',
  {}),
  slide('profit-objective','Which order should we choose?',1.5,'Foundations',
@@ -55,13 +56,13 @@ function foundationSlides(){return [
  '<p>Choose Q to maximize the <strong>probability-weighted average profit</strong>. This is the risk-neutral objective.</p>',
  {}),
  slide('demand-cdf','Describe the possible demand outcomes',1.5,'Foundations',
- columns('<h3>Discrete demand</h3>'+bullets(['Listed quantities and probabilities','Example: 100, 200, 300 or 400 coats']),
+ columns('<h3>Discrete demand</h3>'+bullets(['Listed quantities and probabilities','Example: demand for 80, 120, 160 or 200 jerseys']),
  '<h3>Continuous demand</h3>'+bullets(['A range of possible quantities','Example: a normal approximation']))+
  math(String.raw`\(F(q)=\Pr(D\le q)\)`)+takeaway('The cumulative distribution function (CDF) gives the probability that q units cover all demand.'),
  {}),
  slide('underage-overage','Step 2: underage and overage costs',2,'Foundations',
- columns('<h3>One unit too few</h3><p>Lose the margin that unit could have earned.</p>'+math(String.raw`\(C_u=r-c\)`)+ '<p>Coats: $110 − $60 = <strong>$50</strong>.</p>',
- '<h3>One unit too many</h3><p>Pay for a unit but recover only its salvage value.</p>'+math(String.raw`\(C_o=c-s\)`)+ '<p>Coats: $60 − $40 = <strong>$20</strong>.</p>')+
+ columns('<h3>One unit too few</h3><p>Lose the margin that unit could have earned.</p>'+math(String.raw`\(C_u=r-c\)`)+ '<p>Jerseys: $90 − $54 = <strong>$36</strong>.</p>',
+ '<h3>One unit too many</h3><p>Pay for a unit but recover only its salvage value.</p>'+math(String.raw`\(C_o=c-s\)`)+ '<p>Jerseys: $54 − $30 = <strong>$24</strong>.</p>')+
  takeaway('Underage and overage are marginal losses relative to having the right inventory.'),
  {}),
  slide('critical-ratio','Step 3: the critical ratio',2,'Foundations',
@@ -85,9 +86,9 @@ function foundationSlides(){return [
  {}),
  slide('normal-table','How to read the normal table',1,'Foundations',
  '<p>Find CR among the <strong>probability entries</strong> of a CDF table, then read the corresponding z.</p>'+
- table(['z','Φ(z)'],[[.56,n(M.cdf(.56),4)],[.57,n(M.cdf(.57),4)]])+
- '<p>For CR = 0.7143, z is between 0.56 and 0.57. An inverse-CDF calculation gives about 0.56595.</p>'+
- reveal('More common normal-table values',table(['z','Φ(z)'],[0,.26,.40,.57,.63,.84,1,1.28,1.65,2].map(z=>[z,n(M.cdf(z),4)])))+
+ table(['z','Φ(z)'],[[.25,n(M.cdf(.25),4)],[.26,n(M.cdf(.26),4)]])+
+ '<p>Relay’s CR is 36/(36 + 24) = 0.60. Its z is between 0.25 and 0.26. Using the inverse CDF gives z ≈ 0.25335.</p>'+
+ reveal('More common normal-table values',table(['z','Φ(z)'],[-1,-.25,0,.25,.5,.84,1,1.28,1.645,1.96,2].map(z=>[z,n(M.cdf(z),4)])))+
  takeaway('Keep unrounded values for calculations; round the final answer.'),
  {}),
  slide('critical-ratio-meaning','A target percentile, not generally the mean',1,'Foundations',
@@ -107,7 +108,7 @@ function foundationSlides(){return [
  math(String.raw`\(z=\frac{Q-\mu}{\sigma},\qquad L(z)=\mathbb E[\max(0,Z-z)]\)`)+
  math(String.raw`\(\mathbb E[\max(0,D-Q)]=\sigma L(z)\)`)+
  '<p>At Q = μ, z = 0 and L(0) ≈ 0.3989. Expected unmet demand is about 0.3989σ.</p>'+
- reveal('Formula and reference values',math(String.raw`\(L(z)=\phi(z)-z[1-\Phi(z)]\)`)+table(['z','L(z)'],[-1,-.5,-.32,0,.26,.5,.57,.63,1,1.29,1.65,2].map(z=>[z,n(M.loss(z),4)]))+ '<p>For positive z, L(−z) = L(z) + z.</p>')+
+ reveal('Formula and reference values',math(String.raw`\(L(z)=\phi(z)-z[1-\Phi(z)]\)`)+table(['z','L(z)'],[-1,-.5,-.25,0,.25,.5,1,1.28,1.65,1.96,2].map(z=>[z,n(M.loss(z),4)]))+ '<p>For positive z, L(−z) = L(z) + z.</p>')+
  takeaway('Φ(z) is a probability. σL(z) is a quantity.'),
  {}),
  slide('service-probability','Step 5: in-stock and stock-out probability',.5,'Foundations',
@@ -125,13 +126,13 @@ function foundationSlides(){return [
  {})
 ];}
 
-function reactiveSlide(){return slide('reactive-capacity','What if we can buy more after demand arrives?',1,'Banking Crisis',
+function reactiveSlide(){return slide('reactive-capacity','What if we can buy more after demand arrives?',1,'HarborFresh',
  columns('<h3>Commit now</h3><p>Cheap capacity, paid for whether used or not.</p>', '<h3>Respond later</h3><p>Expensive backup, paid for only when needed.</p>')+
  math(String.raw`\(C_u=\text{backup unit cost}-\text{advance unit cost}\)`)+math(String.raw`\(C_o=\text{advance unit cost}\)`)+
  takeaway('The same trade-off chooses the advance commitment. Shortage now means backup use.'),
  {});}
 
-function poolingSlide(){return slide('risk-pooling','Why pooling can reduce mismatch',1.5,'Banking Crisis',
+function poolingSlide(){return slide('risk-pooling','Why pooling can reduce mismatch',1.5,'HarborFresh',
  '<p>Combine two independent demands, each with mean μ and standard deviation σ.</p>'+
  math(String.raw`\(\mu_{\rm pool}=2\mu,\qquad \sigma_{\rm pool}=\sqrt{\sigma^2+\sigma^2}=\sigma\sqrt2\)`)+
  table(['','Separate demand','Combined demand'],[['Mean','μ','2μ'],['Standard deviation','σ','1.414σ'],['Relative variability','σ/μ','(σ/μ)/√2']])+

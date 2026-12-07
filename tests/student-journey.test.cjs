@@ -217,9 +217,9 @@ test('public PhD cases stand alone and every question reveals its corresponding 
   assert.ok(answer.textContent.trim().length>20);assert.doesNotMatch(answer.textContent,/undefined/);parts++;
  }
  assert.equal(parts,18);
- assert.match(workbook.d.querySelector('#case-banking .case-context').textContent,/Normal distribution/i);
+ assert.match(workbook.d.querySelector('#case-banking .case-context').textContent,/approximately normal/i);
  const energy=Array.from(workbook.d.querySelectorAll('#case-energy .solution-content'),el=>el.textContent);
- for(const [index,match] of [[0,/600 mcf/],[1,/60\.11%/],[2,/\$606,346/],[3,/513\.85 mcf/],[4,/91\.44%/],[5,/\$1,145,520/],[6,/Choose LNG/]])assert.match(energy[index],match);
+ for(const [index,match] of [[0,/1,225 daily slots/],[1,/93\.06%/],[2,/\$21,439\.96/],[3,/1,211 daily slots/],[4,/97\.05%/],[5,/\$21,793\.78/],[6,/Choose the referral network/]])assert.match(energy[index],match);
  assert.deepEqual(workbook.errors,[]);workbook.close();
  const slides=await page('phd-newsvendor/present.html','#energy-solutions');
  assert.equal(slides.d.querySelectorAll('#slide-container .solution-reveal').length,7);
@@ -227,4 +227,16 @@ test('public PhD cases stand alone and every question reveals its corresponding 
   slides.run('jumpToSlide('+i+')');assert.doesNotMatch(slides.d.querySelector('#slide-container').textContent,courseLabels);
  }
  assert.deepEqual(slides.errors,[]);slides.close();
+});
+
+test('PhD case links use the public names and still accept existing bookmarks',async()=>{
+ const workbook=await page('phd-newsvendor/index.html');
+ const links=Array.from(workbook.d.querySelectorAll('.case-card .case-links a'),a=>a.hash);
+ assert.deepEqual(links,['#relay-studio-setup','#harborfresh-setup','#tidepool-florals-setup','#meridian-archive-setup','#cedar-labs-setup']);
+ workbook.close();
+ for(const [link,expected,internal] of [['#matt-profit','#relay-studio-profit','matt-profit'],['#harborfresh-prices','#harborfresh-prices','banking-financing'],['#cedar-labs-solutions','#cedar-labs-solutions','energy-solutions']]){
+  const p=await page('phd-newsvendor/present.html',link);
+  assert.equal(p.w.location.hash,expected);assert.equal(p.d.getElementById('slide-container').dataset.slideId,internal);
+  assert.deepEqual(p.errors,[]);p.close();
+ }
 });

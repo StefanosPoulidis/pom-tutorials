@@ -74,7 +74,7 @@ The deployed site still needs no build step. For development tests, install the 
 
 The tests check the original case sequence, numerical examples, all MBA/PhD slide rendering, practice answers, reference tables, progressive builds, search, bookmarks, resume, keyboard controls, and authentication boundaries. DOM tests do not replace browser layout checks. Before publishing, preview both the MBA and PhD pages at desktop and phone widths; check a hint, challenge, slider, slide search and the normal tables.
 
-If `js/content.js` changes, run `node scripts/build-phd-source.cjs` and inspect the generated diff. Its provenance hash changes even when the scoped original questions are unchanged.
+The public PhD cases are authored separately in the seminar directory. Changes to an MBA exercise do not regenerate the PhD materials.
 
 ## Quick Start
 

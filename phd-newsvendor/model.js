@@ -1,4 +1,4 @@
-/* Calculations for the actual Session 3 and 4 cases. No storage or network access. */
+/* Newsvendor and advance-reservation calculations for the PhD cases. No storage or network access. */
 (function (root) {
   'use strict';
   function profit(q,d,r,c,s) { return r*Math.min(q,d)+s*Math.max(q-d,0)-c*q; }
@@ -30,13 +30,16 @@
     return {q,z,shortage,sales,leftover,profit:r*sales+s*leftover-c*q,service:cdf(z)};
   }
   function optimalNormal(mu,sigma,cr,r=0,c=0,s=0) {return normal(mu+sigma*quantile(cr),mu,sigma,r,c,s);}
-  function banking(mu=300,sigma=100) {
-    const a=optimalNormal(mu,sigma,.375);
-    return {...a,cost:.25*a.q+.4*a.shortage};
+  const jerseys = {
+    demand: [80,120,160,200], probabilities: [.15,.35,.35,.15],
+    retail: 90, purchase: 54, salvage: 30
+  };
+  const storage = {mean: 800, sd: 120, advance: 18, spot: 30, coverage: .975};
+  function reservation(mu=storage.mean,sigma=storage.sd) {
+    const target=(storage.spot-storage.advance)/storage.spot;
+    const a=optimalNormal(mu,sigma,target);
+    return {...a,cost:storage.advance*a.q+storage.spot*a.shortage};
   }
-  const mattDemand=[100,200,300,400],mattProb=[.1,.4,.4,.1];
-  const eloiseDemand=[100,150,200,250,300,350,400],eloiseProb=[.05,.1,.2,.25,.25,.1,.05];
-  root.SeminarModel={profit,discrete,cdf,density,loss,quantile,normal,optimalNormal,banking,
-    mattDemand,mattProb,eloiseDemand,eloiseProb};
+  root.SeminarModel={profit,discrete,cdf,density,loss,quantile,normal,optimalNormal,reservation,jerseys,storage};
   if(typeof module!=='undefined')module.exports=root.SeminarModel;
 })(typeof window!=='undefined'?window:globalThis);

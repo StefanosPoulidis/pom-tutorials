@@ -1,85 +1,128 @@
-/* Selected cases checked against the original POM Tutorial 3/4 PowerPoints.
-   Question text is transcribed in originals.js; calculations retain full precision. */
+/* The two core PhD case walkthroughs. Stable slide IDs also support saved student progress. */
 'use strict';
-function mattSlides(){return [
- slide('matt-setup','Matt Herron: ordering winter coats',1,'Matt Herron',
- '<p>Matt Herron is the chief buyer at Investment Clothiers, a retail store known for excellence in apparel. It is time to order merchandise for the Christmas season.</p><p>During a recent trip to Hong Kong, Matt spotted a particular men’s overcoat that he expects will sell very well.</p>',
- {source:'matt'}),
- slide('matt-inputs','Matt Herron: demand and prices',.5,'Matt Herron',
- '<p>Demand ranges from 100 to 400 overcoats.</p>'+table(['Demand D','100','200','300','400'],[['Probability','0.10','0.40','0.40','0.10']])+
- table(['Cost c','Selling price r','Salvage s'],[['$60','$110','$40']])+prompt('How many coats would you order?'),
- {source:'matt'}),
- slide('matt-profit-question','Matt Herron (a): compare four orders',.5,'Matt Herron',
- prompt(caseById('matt').questions[0])+math(String.raw`\(\text{Profit}=\text{sales revenue}+\text{salvage revenue}-\text{purchase cost}\)`),
- {source:'matt'}),
- slide('matt-payoff','Matt Herron (a): work through Q = 200',1.5,'Matt Herron',
- '<p>Purchase cost: 200 × $60 = <strong>$12,000</strong>.</p>'+table(['Demand outcome','Probability','Revenue'],[['D = 100','0.10','100 × $110 + 100 × $40'],['D ≥ 200','0.90','200 × $110']])+
- reveal('Calculate expected profit',math(String.raw`\(\mathbb E[\text{revenue}]=0.10(15{,}000)+0.90(22{,}000)=21{,}300\)`)+math(String.raw`\(\mathbb E[\text{profit}]=21{,}300-12{,}000=\boxed{\$9{,}300}\)`)),
- {source:'matt'}),
- slide('matt-profit','Matt Herron (a): all four answers',1,'Matt Herron',
- '<p>Weight the demand outcomes by 0.10, 0.40, 0.40 and 0.10.</p>'+reveal('Compare the payoffs and expected profits',mattProfitTable)+
- takeaway('Q = 300 maximizes expected profit: $10,800.'),
- {source:'matt'}),
- slide('matt-costs','Matt Herron (b): marginal analysis',1,'Matt Herron',
- prompt(caseById('matt').questions[1])+reveal('Identify the costs and critical ratio',math(String.raw`\(C_u=110-60=50,\qquad C_o=60-40=20\)`)+math(String.raw`\(CR=\frac{50}{50+20}=0.7143\)`))+
- takeaway('Costs set the percentile. Demand determines the quantity.'),
- {source:'matt'}),
- slide('matt-cdf','Matt Herron (b): the first CDF crossing',1,'Matt Herron',
- table(['Q','100','200','300','400'],[['F(Q)','0.10','0.50','0.90','1.00']])+prompt('Where does F(Q) first reach 0.7143?')+
- reveal('Read the optimal order','<p><strong>Q* = 300</strong>, the same answer as part (a).</p>')+takeaway('The CDF jumps over the target: actual coverage is 90%.'),
- {source:'matt'}),
- slide('matt-normal','Matt Herron (c): a normal approximation',.5,'Matt Herron',
- prompt(caseById('matt').questions[2]),
- {source:'matt'}),
- slide('matt-moments','Matt Herron (c): keep the same mean and variance',1,'Matt Herron',
- math(String.raw`\(\mu=0.1(100)+0.4(200)+0.4(300)+0.1(400)=250\)`)+
- math(String.raw`\(\sigma^2=\sum_i p_i(D_i-250)^2=6{,}500\)`)+math(String.raw`\(\sigma=\sqrt{6{,}500}\approx80.623\)`)+
- '<p>Approximate demand by <strong>N(250, 6500)</strong>.</p>',
- {source:'matt'}),
- slide('matt-quantile','Matt Herron (c): find the order',1,'Matt Herron',
- '<p>The prices, marginal costs and CR = 5/7 have not changed.</p>'+math(String.raw`\(z^*=\Phi^{-1}(5/7)\approx0.56595\)`)+math(String.raw`\(Q^*=250+80.623(0.56595)\approx295.63\)`)+
- takeaway('296 whole coats, compared with 300 in the discrete model.')+
- '<p class="small">With a rounded table lookup: z ≈ 0.57, also giving about 296.</p>',
- {source:'matt'}),
- slide('matt-performance','Matt Herron (c): evaluate performance',1.5,'Matt Herron',
- '<p>At the continuous optimum, Q* ≈ 295.63 and z* ≈ 0.56595.</p>'+reveal('Calculate the performance measures',table(['Measure','Calculation'],[
- ['Expected lost sales','σL(z*) ≈ 14.37'],['Expected sales','250 − 14.37 ≈ 235.63'],['Expected leftover','295.63 − 235.63 ≈ 60.00'],['Expected profit','50 × sales − 20 × leftover ≈ $10,581.72']]))+
- takeaway('Close to the discrete expected profit of $10,800.'),
- {source:'matt'})
-];}
-function bankingSlides(){return [
- reactiveSlide(),
- slide('banking-setup','Banking Crisis: funding redemptions',1,'Banking Crisis',
- '<p>You are Chief Investment Officer at a hedge fund. Fear in capital markets is causing large redemptions, but your assets cannot be sold for the next year.</p><p>Expected redemptions next month are <strong>$300M</strong>, with standard deviation <strong>$100M</strong>. Assume normal demand.</p><p>Your task: raise funds to meet redemptions at the lowest cost.</p>',
- {source:'banking'}),
- slide('banking-financing','Banking Crisis: two financing sources',.5,'Banking Crisis',
- table(['Source','Annual interest','Timing'],[['TARP','25%','Request in advance'],['Overnight credit','40%','Available immediately']])+
- '<p>Use overnight credit when advance funding falls short.</p>'+prompt('What is Q? What does shortage mean here?'),
- {source:'banking'}),
- slide('banking-costs','Banking Crisis (a): identify the trade-off',1,'Banking Crisis',
- prompt(caseById('banking').questions[0])+reveal('Identify underage and overage costs',table(['One dollar too little','One dollar too much'],[['Pay 40% rather than 25%','Pay 25% on unused funding'],['Cᵤ = 15%','Cₒ = 25%']]))+
- math(String.raw`\(C(Q)=0.25Q+0.40\,\mathbb E[\max(0,D-Q)]\)`),
- {source:'banking'}),
- slide('banking-order','Banking Crisis (a): choose the commitment',1,'Banking Crisis',
- math(String.raw`\(CR=\frac{0.15}{0.15+0.25}=0.375\)`)+math(String.raw`\(z^*=\Phi^{-1}(0.375)\approx-0.31864\)`)+math(String.raw`\(Q^*=300+100z^*\approx\boxed{\$268.14\text{M}}\)`)+
- '<p class="small">Use the unrounded z value when calculating the advance commitment.</p>',
- {source:'banking'}),
- slide('banking-performance','Banking Crisis (b): annualized capital costs',1.5,'Banking Crisis',
- prompt(caseById('banking').questions[1])+reveal('Calculate both funding costs',table(['Step','Result ($M)'],[
- ['Advance interest: 0.25Q*',n(.25*bank.q)],['Expected overnight quantity: 100L(z*)',n(bank.shortage)],['Overnight interest: 0.40 × quantity',n(.40*bank.shortage)],['Total annualized cost',`<strong>${n(bank.cost)}</strong>`]])),
- {source:'banking'}),
- slide('banking-pooling-question','Banking Crisis (c): should the funds merge?',.5,'Banking Crisis',
- '<p>A classmate runs an identical fund, with clients in a different geography. They suggest merging to reduce capital costs.</p>'+prompt('Do you agree? Explain why.')+
- '<p class="small">For the numerical illustration, assume independent redemptions, unchanged rates and no merger costs.</p>',
- {source:'banking'}),
- poolingSlide(),
- slide('banking-pooling','Banking Crisis (c): compare the policies',1,'Banking Crisis',
- table(['','Separate','Pooled'],[['Mean redemptions ($M)',600,600],['Advance commitment ($M)',n(2*bank.q),n(pooled.q)],['Annualized cost ($M)',n(2*bank.cost),n(pooled.cost)]])+
- takeaway(`Pooling saves about $${n(2*bank.cost-pooled.cost)}M per year.`)+
- '<p>Less relative uncertainty reduces the expected mismatch cost.</p>',
- {source:'banking'}),
- slide('banking-service','Banking Crisis (d): protect against a funding freeze',1,'Banking Crisis',
- '<p>The overnight credit market freezes. Instead of minimizing cost, you want a <strong>95% probability of meeting all redemptions</strong>.</p>'+prompt('What is the minimum advance commitment?')+
- reveal('Use the required service probability',math(String.raw`\(\Pr(D\le Q)\ge0.95\)`)+math(String.raw`\(Q\ge300+100\Phi^{-1}(0.95)\approx\$464.49\text{M}\)`)+ '<p><strong>$465M</strong> if borrowing in whole millions.</p>'),
- {source:'banking'})
-];}
+
+function mattSlides() {
+  const section = 'Relay Studio';
+  const source = {source:'matt'};
+  const questions = caseById('matt').questions;
+  return [
+    slide('matt-setup','Relay Studio: one print run before race day',1,section,
+      relayIntro + prompt('Which quantity must Relay choose before it sees demand?'),source),
+
+    slide('matt-inputs','What can Relay sell at each price?',.5,section,
+      relayPrices + relayForecast + prompt('Would you print 80, 120, 160 or 200 jerseys?'),source),
+
+    slide('matt-profit-question','Which print run earns the most?',.5,section,
+      prompt(questions[0]) + math(String.raw`\(\pi(Q,D)=90\min(D,Q)+30\max(0,Q-D)-54Q\)`),source),
+
+    slide('matt-payoff','Work one order: 120 jerseys',1.5,section,
+      '<p>Printing costs 120 × $54 = <strong>$6,480</strong> in every outcome</p>' +
+      table(['Race-day demand','Probability','Total revenue'],[
+        ['80','0.15','80 × $90 + 40 × $30 = $8,400'],
+        ['120, 160 or 200','0.85','120 × $90 = $10,800']
+      ]) + reveal('Calculate expected profit',
+        math(String.raw`\(\mathbb E[\text{revenue}]=0.15(8{,}400)+0.85(10{,}800)=10{,}440\)`) +
+        math(String.raw`\(\mathbb E[\pi]=10{,}440-6{,}480=\boxed{\$3{,}960}\)`)),source),
+
+    slide('matt-profit','Compare the four print runs',1,section,
+      '<p>Weight each row’s profits by the four demand probabilities</p>' +
+      reveal('Compare profits by demand outcome',mattProfitTable) +
+      takeaway('Printing 160 jerseys earns the highest expected profit, $4,200'),source),
+
+    slide('matt-costs','What does one more jersey gain or lose?',1,section,
+      prompt(questions[1]) + reveal('Find the marginal costs and target percentile',
+        math(String.raw`\(C_u=90-54=36,\qquad C_o=54-30=24\)`) +
+        math(String.raw`\(CR=\frac{36}{36+24}=0.60\)`)) +
+      takeaway('Each extra sale gains $36. Each extra jersey cleared loses $24'),source),
+
+    slide('matt-cdf','Where does the demand CDF first reach 60%?',1,section,
+      table(['Print run Q','80','120','160','200'],[['F(Q)','0.15','0.50','0.85','1.00']]) +
+      reveal('Read the order and its service probability',
+        '<p><strong>160 jerseys</strong> is the first crossing. The only outcome with a shortage is demand of 200, so the order serves all riders with probability <strong>85%</strong></p>') +
+      reveal('Challenge: when would 120 and 160 tie?',
+        '<p>At a clearance price of $18, Cₒ = $54 − $18 = $36 = Cᵤ. The target falls to 0.50. Between 120 and 160, an extra jersey has equal chances of selling on race day and going to the outlet. Every order from 120 through 160 then earns the same expected profit</p>'),source),
+
+    slide('matt-normal','What if Relay had only a mean and a variance?',.5,section,
+      prompt(questions[2]),source),
+
+    slide('matt-moments','Match the four outcomes’ mean and variance',1,section,
+      math(String.raw`\(\mu=0.15(80)+0.35(120)+0.35(160)+0.15(200)=140\)`) +
+      math(String.raw`\(\sigma^2=0.30(60^2)+0.70(20^2)=1{,}360\)`) +
+      '<p>The two outer outcomes are 60 jerseys from the mean. The two inner outcomes are 20 away</p>' +
+      math(String.raw`\(D\approx N(140,1{,}360),\qquad\sigma=\sqrt{1{,}360}\approx36.88\)`),source),
+
+    slide('matt-quantile','Read the 60th percentile of the normal forecast',1,section,
+      math(String.raw`\(z^*=\Phi^{-1}(0.60)\approx0.25335\)`) +
+      math(String.raw`\(Q^*=140+\sqrt{1{,}360}\,z^*\approx149.34\)`) +
+      reveal('Compare the adjacent whole orders', '<p>The normal model gives expected profit of $4,185.11 at 149 and $4,185.01 at 150. Choose <strong>149 jerseys</strong></p>') +
+      takeaway('Matching the mean and variance still changes the order from 160 to 149'),source),
+
+    slide('matt-performance','What changes in expected profit?',1.5,section,
+      '<p>At the continuous normal optimum, Q* ≈ 149.34 jerseys</p>' +
+      reveal('Calculate the expected outcomes',table(['Measure','Calculation'],[
+        ['Unmet demand','σL(z*) ≈ 10.51 jerseys'],
+        ['Race-day sales','140 − 10.51 ≈ 129.49 jerseys'],
+        ['Jerseys sent to the outlet','149.34 − 129.49 ≈ 19.85 jerseys'],
+        ['Expected profit','36 × expected sales − 24 × expected leftovers ≈ $4,185.14']
+      ])) + takeaway('Each forecast values its own best order: $4,200 under the discrete model and about $4,185 under the normal approximation'),source)
+  ];
+}
+
+function bankingSlides() {
+  const section = 'HarborFresh';
+  const source = {source:'banking'};
+  const questions = caseById('banking').questions;
+  return [
+    reactiveSlide(),
+    slide('banking-setup','HarborFresh: reserve space before the peak',1,section,
+      harborIntro + prompt('What is the risk of reserving too little refrigerated space? Too much?'),source),
+
+    slide('banking-financing','Two ways to secure refrigerated space',.5,section,
+      table(['Choice','Price per slot for the week','When HarborFresh pays'],[
+        ['Reserve space','$18','For every reserved slot, used or empty'],
+        ['Buy spot space','$30','Only for demand above the reservation']
+      ]) + '<p>Spot space can cover any shortfall in parts (a)–(c)</p>' +
+      prompt('If demand is 820 and you reserve 800, what do you pay for the last 20 slots?'),source),
+
+    slide('banking-costs','What does it cost to miss by one slot?',1,section,
+      prompt(questions[0]) + reveal('Find the cost of one slot too few or too many',table(['One slot too few','One slot too many'],[
+        ['Buy for $30 after foregoing an $18 reservation','Pay $18 for a slot that stays empty'],
+        ['Cᵤ = $12','Cₒ = $18']
+      ])) + math(String.raw`\(C(Q)=18Q+30\,\mathbb E[\max(0,D-Q)]\)`),source),
+
+    slide('banking-order','How much space should one hub reserve?',1,section,
+      math(String.raw`\(CR=\frac{30-18}{(30-18)+18}=0.40,\qquad z^*=\Phi^{-1}(0.40)\approx-0.25335\)`) +
+      math(String.raw`\(Q^*=800+120z^*\approx769.60\text{ slots}\)`) +
+      reveal('Choose a whole number of slots',
+        '<p>769 slots cost about $15,790.85 in expectation, and 770 cost $15,790.84. Reserve <strong>770 slots</strong></p>') +
+      takeaway('The cost of an empty slot exceeds the spot premium, placing the reservation below mean demand'),source),
+
+    slide('banking-performance','What is the expected bill for the week?',1.5,section,
+      prompt(questions[1]) + reveal('Calculate reservation and spot costs',table(['Component','At the continuous optimum'],[
+        ['Reservation bill: $18 × Q*','$' + n(18*bank.q)],
+        ['Expected spot demand: 120L(z*)',n(bank.shortage)+' slots'],
+        ['Expected spot bill: $30 × expected spot demand','$' + n(30*bank.shortage)],
+        ['Expected total bill','<strong>$' + n(bank.cost) + '</strong>']
+      ])),source),
+
+    slide('banking-pooling-question','Should two hubs share a reservation?',.5,section,
+      prompt(questions[2]) + '<p>Before calculating, predict whether pooling raises or lowers the number of slots reserved in advance</p>',source),
+
+    poolingSlide(),
+
+    slide('banking-pooling','Pooling changes the bill and the reservation',1,section,
+      table(['Peak week','Separate hubs','Shared reservation'],[
+        ['Mean demand (slots)','1,600','1,600'],
+        ['Total reserved (continuous optimum)',n(2*bank.q),n(pooled.q)],
+        ['Expected spot slots',n(2*bank.shortage),n(pooled.shortage)],
+        ['Expected weekly bill','$'+n(2*bank.cost),'$'+n(pooled.cost)]
+      ]) + takeaway('The hubs reserve more in advance and save $'+n(2*bank.cost-pooled.cost)+' per week on average') +
+      reveal('Why more advance capacity?',
+        '<p>The target is below the median, so Q* lies below mean demand. Pooling reduces the combined safety adjustment in absolute size and brings the reservation closer to 1,600. The reduction in spot purchases more than pays for those extra reservations</p>'),source),
+
+    slide('banking-service','How much space if spot supply closes?',1,section,
+      prompt(questions[3]) + reveal('Find the minimum reservation',
+        math(String.raw`\(\Pr(D\le Q)\ge0.975\quad\Longrightarrow\quad Q\ge800+120\Phi^{-1}(0.975)\approx1{,}035.20\)`) +
+        '<p>Reserve <strong>1,036 whole slots</strong>. Rounding down to 1,035 would fall just short of the service target</p>'),source)
+  ];
+}

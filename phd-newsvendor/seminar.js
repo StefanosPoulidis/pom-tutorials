@@ -31,7 +31,7 @@ function requestedSlide() {
   const slug=location.hash.slice(1);
   const all=seminarSlides(true);
   const numeric=slug.match(/^slide-(\d+)$/);
-  return numeric?all[Number(numeric[1])-1]:all.find(s=>s.id===slug);
+  return numeric?all[Number(numeric[1])-1]:all.find(s=>s.id===slug || publicSlideId(s.id)===slug);
 }
 initPresenter=function(){
   const requested=requestedSlide();
@@ -56,7 +56,7 @@ renderSlide=function(index){
   document.getElementById('section-label').textContent=s.section;
   document.querySelector('.seminar-strip').hidden=s.id==='opening';
   const btn=document.getElementById('extensions-btn');btn.textContent=seminarState.extensions?'Hide optional material':'Optional material';btn.setAttribute('aria-pressed',String(seminarState.extensions));
-  history.replaceState(null,'',`#${s.id}`);
+  history.replaceState(null,'',`#${publicSlideId(s.id)}`);
   document.querySelectorAll('.solution-reveal').forEach(d=>d.addEventListener('toggle',()=>requestAnimationFrame(updateScrollCue)));
   addReferenceButtons(s.id);
   configureBuilds(s);

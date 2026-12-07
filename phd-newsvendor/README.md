@@ -6,11 +6,11 @@ Open the published slides at https://stefanospoulidis.github.io/pom-tutorials/ph
 
 ## Student session and appearance
 
-The presentation now has **48 main slides and 11 optional slides**, with every part of Matt Herron (a–c) and Banking Crisis (a–d) in the main sequence. The closing thank-you slide is always last, even with optional material enabled. The toolbar counter, keyboard navigation and ARIA remain owned by the shared presenter engine.
+The presentation now has **48 main slides and 11 optional slides**, with every part of Relay Studio (a–c) and HarborFresh (a–d) in the main sequence. The closing thank-you slide is always last, even with optional material enabled. The toolbar counter, keyboard navigation and ARIA remain owned by the shared presenter engine.
 
 The slides are student-facing. The full proof, contracts and three other cases are optional. Presenter pacing, rationale and suggested explanations are supplied separately in a private instructor guide, not in the public slide data or workbook.
 
-`learning.js` supplies 76 optional explanations across 57 slides: worked examples, hints, common misconceptions and applications. Each opens inline with a visible **Close explanation** button; Escape also closes it. The workbook collects the same explanations for independent study. The PhD session omits the shared presenter's Help overlay and Teaching notes controls, without changing the original MBA presenter.
+`learning.js` supplies optional slide-by-slide explanations: worked examples, hints, common misconceptions and applications. Each opens inline with a visible **Close explanation** button; Escape also closes it. The workbook collects the same explanations for independent study. The PhD session omits the shared presenter's Help overlay and Teaching notes controls, without changing the original MBA presenter.
 
 The opening shows only the session title, author and the exact INSEAD logo extracted from slide 1 of the supplied NUS PowerPoint. `builds.js` reveals selected conceptual slides point by point: Next/right arrow reveals the next point before changing slides; Previous/left arrow rewinds points. **Show all points** and **Replay points** support quick review. Hidden points retain their space, preventing layout jumps. Reduced-motion preferences disable the short fade. Slide numbers and the full workbook remain unchanged.
 
@@ -22,18 +22,17 @@ The optional proof uses numbered equations to derive expected profit, apply Leib
 
 The white background, navy text (#102B52), blue accent (#006EB7) and Futura font follow the user's NUS PowerPoint reference. Futura is used when installed, with Avenir Next and sans-serif fallbacks; no proprietary font file is redistributed. Presentation body type is 28–34 px on desktop. The uploaded job-talk PowerPoint is a read-only style reference and is not published.
 
-`theory.js` follows the original five-step framework: inputs, marginal costs, critical ratio, order quantity and performance. It also supplies the beginner notation and timing definitions, normal density/CDF, probability versus expected quantity, the original three-day example, and a linked optional proof. Pooling is introduced before Banking part (c).
+`theory.js` follows the original five-step framework: inputs, marginal costs, critical ratio, order quantity and performance. It also supplies the beginner notation and timing definitions, normal density/CDF, probability versus expected quantity, the original three-day example, and a linked optional proof. Pooling is introduced before HarborFresh part (c).
 
 ## Source and calculations
 
-The previous presentation was adapted from the platform's teaching content, not copied slide-for-slide from the actual PowerPoints. This revision checks the original `POM Tutorial 3.pptx` (theory slides 3–12; Matt Herron 13–21) and `POM Tutorial 4.pptx` (Banking Crisis 15–20).
+The public workbook and presentation use five cases written for the PhD seminar. Relay Studio compares a discrete forecast with a moment-matched normal approximation. HarborFresh compares advance and spot purchases, pooled reservations and a service guarantee. Tidepool Florals, Meridian Archive and Cedar Labs extend the same reasoning to model choice, capacity mix and contract selection.
 
-- `source.js` preserves the existing platform snapshot for five cases; `scripts/build-phd-source.cjs --check` verifies it against `js/content.js`.
-- `originals.js` contains the complete selected-case statements and questions transcribed from those two PowerPoints. `caseById` applies them for Matt Herron and Banking Crisis, including the workbook.
-- `cases.js` restores the full selected-case sequence, splitting projected content into readable steps. Long case narratives are lightly shortened on slides, with the original wording in the workbook.
-- `model.js` supplies checked calculations. Values use unrounded quantiles rather than mixing rounded table entries with rounded quantities. The relevant slides explain the small differences from the original table-based answers.
+- `source.js` holds the core case statements used in the workbook and slides.
+- `cases.js` contains the core walkthroughs. `extra-cases.js` keeps each optional case's questions and worked answers together.
+- `model.js` supplies shared payoff, normal-loss and reservation calculations. Quantiles retain full precision until display. Existing slide IDs preserve bookmarks and study progress.
 
-Verified benchmarks: Matt discrete Q=300 and profit $10,800; normal continuous Q≈295.63 and profit $10,581.72. Banking Q≈$268.14M (original table method $269M), annualized cost≈$90.17M, pooled cost≈$171.45M. The 95% service target gives $464.49M continuously, or $465M in whole millions. Pooling's numerical extension explicitly assumes independent demands; geography alone does not establish independence.
+Benchmarks include 160 jerseys at $4,200 expected profit under discrete demand and 149 jerseys under Relay Studio's normal approximation. HarborFresh reserves 770 whole slots when backup is available and 1,036 when a 97.5% coverage requirement applies without backup.
 
 ## Attendance and feedback
 
@@ -42,11 +41,10 @@ The final slide uses the two user-supplied PNGs, copied byte-for-byte into `asse
 ## Checks
 
 ```sh
-node scripts/build-phd-source.cjs --check
 node --test tests/seminar.test.cjs
 ```
 
-Tests cover source integrity, complete core case coverage, beginner prerequisite order, independently calculated mathematical results, all slide and hint KaTeX, local assets, public access boundaries, student-facing content, and the final QR slide in both presentation modes. Browser checks cover large text, white contrast, explanation opening/closing, worked-solution disclosures, slide counters, optional content, and 720p/narrow layouts.
+Tests cover the five independent exercise statements and their solutions, complete core case coverage, beginner prerequisite order, independently calculated mathematical results, all slide and hint KaTeX, local assets, public access boundaries, student-facing content, and the final QR slide in both presentation modes. Browser checks cover large text, white contrast, explanation opening/closing, worked-solution disclosures, slide counters, optional content, and 720p/narrow layouts.
 
 ## Research scope
 
@@ -56,6 +54,6 @@ The final reading slide links to four publisher records, checked on 29 November 
 
 ## Isolation and verification
 
-The public pages load only the scoped source snapshot, never `config.js`, `content.js` or `app.js`. The presenter adapter does not read or write MBA authentication or storage. Original question wording is checked against its source; quantitative checks include independent reference values and numerical quadrature. Browser QA covers solutions, all core and optional slides, contextual explanations, direct links, narrow-screen overflow, and the main-platform entry point.
+The public pages load the seminar case files, never `config.js`, `content.js` or `app.js`. The presenter adapter does not read or write MBA authentication or storage. Quantitative checks include independent reference values and numerical quadrature. Browser QA covers solutions, all core and optional slides, contextual explanations, direct links, narrow-screen overflow, and the main-platform entry point.
 
 Legacy `#slide-N` links on the PhD landing page redirect to the corresponding numbered slide in the rebuilt presentation; new links use stable semantic IDs.
