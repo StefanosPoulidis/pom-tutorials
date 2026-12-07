@@ -120,3 +120,87 @@ test('the public game and newsvendor study paths connect without requiring MBA a
  for(const c of ['3','phd']){const q=await page(workspace(c),'?s='+c),last=q.run(`POM_STUDY['${c}'].topics.at(-1)`);q.d.querySelector(`[data-topic="${last}"]`).click();assert.equal(new URL(q.d.querySelector('.study-next a[href*="newsvendor-game"]').href).pathname,'/newsvendor-game.html');q.close();}
  assert.deepEqual(p.errors,[]);p.close();
 });
+
+test('every topic-to-slides detour offers a direct return to the same practice and draft',async()=>{
+ for(const c of courses){
+  const storage=sharedStorage(),file=workspace(c);const p=await page(file,'?s='+c,storage);
+  for(const topic of Array.from(p.run(`POM_STUDY['${c}'].topics`))){
+   p.d.querySelector(`[data-topic="${topic}"]`).click();
+   if(p.d.getElementById('fresh-answer'))type(p,'fresh-answer','42.5');
+   for(const a of p.d.querySelectorAll('#topic-work a[href*="present.html"]')){
+    const target=new URL(a.href);assert.ok(target.searchParams.has('returnStudy'),c+' '+topic);
+    const slides=await page(target.pathname.slice(1),target.search+target.hash,storage);
+    const back=new URL(slides.d.getElementById('exit-btn').href);
+    assert.equal(back.pathname,'/'+file);assert.equal(back.searchParams.get('s'),c);assert.equal(back.searchParams.get('topic'),topic);
+    assert.match(slides.d.getElementById('exit-btn').textContent,/practice/);
+    const returned=await page(file,back.search+back.hash,storage);
+    assert.equal(returned.d.querySelector('[aria-current="step"]').dataset.topic,topic);
+    if(returned.d.getElementById('fresh-answer'))assert.equal(returned.d.getElementById('fresh-answer').value,'42.5');
+    assert.deepEqual(slides.errors,[]);assert.deepEqual(returned.errors,[]);slides.close();returned.close();
+   }
+  }
+  p.close();
+ }
+});
+test('a mini-case theory detour preserves the case step through slides and reload',async()=>{
+ for(const c of courses){
+  const storage=sharedStorage(),file=workspace(c),p=await page(file,'?s='+c+'&mode=case&step=3',storage);
+  p.d.querySelector('[data-case-topic]').click();
+  const target=new URL(p.d.querySelector('#topic-work a[href*="present.html"]').href);
+  let slides=await page(target.pathname.slice(1),target.search+target.hash,storage);
+  slides.run('nextSlide()');const reload=slides.w.location.search+slides.w.location.hash;slides.close();
+  slides=await page(target.pathname.slice(1),reload,storage);
+  const back=new URL(slides.d.getElementById('exit-btn').href),returned=await page(file,back.search+back.hash,storage);
+  assert.equal(back.searchParams.get('return'),'case');assert.equal(back.searchParams.get('step'),'3');
+  returned.d.getElementById('return-case').click();assert.equal(returned.d.querySelector('.case-step-nav [aria-current]').dataset.caseStep,'2');
+  for(const x of [p,slides,returned]){assert.deepEqual(x.errors,[]);x.close();}
+ }
+});
+test('slide return context rejects unknown and cross-course destinations',async()=>{
+ for(const [file,q,context] of [['present.html','?s=1&','s=phd&topic=newsvendor'],['present.html','?s=1&','s=99&topic=capacity'],['present.html','?s=1&','s=1&topic=not-real'],['phd-newsvendor/present.html','?','s=1&topic=capacity'],['present.html','?s=1&','https://other.example/study.html?s=1&topic=capacity']]){
+  const p=await page(file,q+'returnStudy='+encodeURIComponent(context));assert.doesNotMatch(p.d.getElementById('exit-btn').getAttribute('href'),/other\.example|topic=|s=99/);p.close();
+ }
+});
+test('slide search finds concepts within slide text and normalizes punctuation and word order',async()=>{
+ const examples=[['present.html','?s=1','bottleneck'],['present.html','?s=2',"Little's law"],['present.html','?s=3','critical ratio'],['present.html','?s=4','correlation'],['present.html','?s=5','subsidy'],['phd-newsvendor/present.html','','demand uncertain']];
+ for(const [file,q,term] of examples){
+  const p=await page(file,q);p.run('openSlideJump()');type(p,'slide-search',term);
+  assert.ok(p.d.querySelectorAll('.sj-item:not([hidden])').length,term);
+  if(term==="Little's law")assert.ok([...p.d.querySelectorAll('.sj-item:not([hidden]) .sj-num')].some(n=>n.textContent==='10'));
+  assert.deepEqual(p.errors,[]);p.close();
+ }
+});
+test('saved optional PhD slides remain discoverable when optional material is hidden',async()=>{
+ const storage=sharedStorage(),p=await page('phd-newsvendor/present.html','#proof-loss',storage);
+ p.d.getElementById('save-slide-btn').click();p.run('setExtensions(false);openSlideJump()');
+ assert.match(p.d.querySelector('.saved-filter').textContent,/0 shown · 1 optional/);
+ assert.ok(p.d.getElementById('show-saved-optional'));type(p,'slide-search','proof');p.d.getElementById('show-saved-optional').click();
+ assert.equal(p.run('seminarState.extensions'),true);assert.equal(p.d.getElementById('saved-only').checked,true);assert.equal(p.d.getElementById('slide-search').value,'proof');
+ const items=p.d.querySelectorAll('.sj-item:not([hidden])');assert.equal(items.length,1);
+ const index=Number(items[0].getAttribute('onclick').match(/\d+/)[0]);p.run(`jumpToSlide(${index})`);assert.equal(p.d.getElementById('slide-container').dataset.slideId,'proof-loss');
+ assert.deepEqual(p.errors,[]);p.close();
+});
+test('focused review follows marked topics and survives slide detours, history and an empty list',async()=>{
+ for(const c of courses){
+  const storage=sharedStorage(),file=workspace(c),p=await page(file,'?s='+c,storage),topics=Array.from(p.run(`POM_STUDY['${c}'].topics`));
+  const mark=(id,value)=>{p.d.querySelector(`[data-topic="${id}"]`).click();p.d.querySelector(`[name="topic-status"][value="${value}"]`).click();};
+  mark(topics[0],'review');mark(topics[2],'review');p.d.querySelector(`[data-topic="${topics[1]}"]`).click();
+  p.d.getElementById('review-only').click();assert.equal(p.d.querySelector('[aria-current="step"]').dataset.topic,topics[0]);
+  assert.equal(p.d.querySelectorAll('#topic-path li:not([hidden])').length,2);assert.match(p.w.location.search,/review=1/);
+  p.d.getElementById('next-topic').click();assert.equal(p.d.querySelector('[aria-current="step"]').dataset.topic,topics[2]);
+  assert.equal(p.d.getElementById('next-topic'),null);assert.ok(p.d.getElementById('show-all-topics'));
+  const slideURL=new URL(p.d.querySelector('#topic-work a[href*="present.html"]').href),slides=await page(slideURL.pathname.slice(1),slideURL.search+slideURL.hash,storage),back=new URL(slides.d.getElementById('exit-btn').href);
+  const returned=await page(file,back.search+back.hash,storage);assert.equal(returned.d.getElementById('review-only').checked,true);assert.equal(returned.d.querySelector('[aria-current="step"]').dataset.topic,topics[2]);
+  p.d.querySelector('[name="topic-status"][value="ready"]').click();p.d.getElementById('next-topic').click();assert.equal(p.d.querySelector('[aria-current="step"]').dataset.topic,topics[0]);
+  p.d.querySelector('[name="topic-status"][value="ready"]').click();assert.match(p.d.getElementById('study-next').textContent,/No topics remain/);
+  p.d.getElementById('show-all-topics').click();assert.equal(p.d.getElementById('review-only').checked,false);assert.equal(p.d.querySelectorAll('#topic-path li:not([hidden])').length,topics.length);assert.doesNotMatch(new URL(p.d.querySelector('#topic-work a[href*="present.html"]').href).searchParams.get('returnStudy'),/review=1/);
+  await history(p,'back');assert.equal(p.d.getElementById('review-only').checked,true);await history(p,'forward');assert.equal(p.d.getElementById('review-only').checked,false);
+  for(const x of [p,slides,returned]){assert.deepEqual(x.errors,[]);x.close();}
+ }
+});
+
+test('review filter updates existing slide links without redrawing the current topic',async()=>{
+ const p=await page('study.html','?s=1&topic=capacity');p.d.querySelector('[name="topic-status"][value="review"]').click();p.d.getElementById('review-only').click();
+ const context=()=>new URL(p.d.querySelector('#topic-work a[href*="present.html"]').href).searchParams.get('returnStudy');
+ assert.match(context(),/review=1/);p.d.getElementById('show-all-topics').click();assert.doesNotMatch(context(),/review=1/);p.close();
+});

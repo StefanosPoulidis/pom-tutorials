@@ -38,10 +38,39 @@ const POMStudy = (() => {
   function decorate(s,i){
     let a=document.getElementById('study-tools-link');if(!a){a=document.createElement('a');a.id='study-tools-link';a.className='presenter-btn';a.textContent='Study workspace';document.querySelector('.presenter-actions')?.prepend(a);}
     a.href=workspaceURL(s,POMLearning.topicFor(s,i))+'&from='+encodeURIComponent(s.teachingSlides[i].id||'slide-'+(i+1));
+    // A prerequisite may belong to another session. Keep a direct route back to
+    // the practice task, rather than requiring the student to reconstruct it.
+    const back=practiceReturn(s),exit=document.getElementById('exit-btn');
+    if(back&&exit){exit.href=back.href;exit.textContent=`← ${back.label} practice`;exit.setAttribute('aria-label',`Back to my practice (${back.label})`);a.textContent='This slide’s practice';}
+  }
+  function practiceReturn(s){
+    const raw=new URLSearchParams(location.search).get('returnStudy');if(!raw)return null;
+    const p=new URLSearchParams(raw),c=p.get('s'),t=p.get('topic');
+    // Accept only known course/topic values and reconstruct an internal URL.
+    // Public PhD routes never turn into an MBA route (or vice versa).
+    if(!Object.hasOwn(POM_STUDY,c)||!Object.hasOwn(POM_PRACTICE,t)||(c==='phd')!==!s.number)return null;
+    const allowed=POM_STUDY[c].topics.includes(t)||(c==='phd'?Object.values(POM_PHD_SUPPORT).includes(t):(POM_SUPPORT_RANGES[c]||[]).some(([, ,id])=>id===t));
+    if(!allowed)return null;
+    const q=new URLSearchParams({s:c,topic:t});
+    if(p.get('review')==='1')q.set('review','1');
+    if(p.get('mode')==='case')q.set('mode','case');
+    else if(p.get('return')==='case')q.set('return','case');
+    const step=Number(p.get('step'));if((q.has('mode')||q.has('return'))&&Number.isInteger(step)&&step>=1&&step<=POM_CASES[c].steps.length+1)q.set('step',String(step));
+    const from=p.get('from');if(/^[a-z][a-z0-9-]{0,79}$/.test(from||''))q.set('from',from);
+    return {href:`study.html?${q}#${q.has('mode')?'case-work':'topic-work'}`,label:c==='phd'?'PhD':'Session '+c};
+  }
+  function connectSlideDetours(){
+    const presenter=new URL('present.html',location.href);
+    document.querySelectorAll('#topic-work a[href]').forEach(a=>{
+      const url=new URL(a.getAttribute('href'),location.href);
+      if(url.origin!==presenter.origin||url.pathname!==presenter.pathname)return;
+      url.searchParams.set('returnStudy',currentSearch());a.href=url.pathname+url.search+url.hash;
+    });
   }
   function init(){
     if(!document.getElementById('study-root'))return;
     const params=new URLSearchParams(location.search);course=isPhD()?'phd':(['1','2','3','4','5'].includes(params.get('s'))?params.get('s'):'1');
+    reviewOnly=params.get('review')==='1';
     const data=POM_STUDY[course],requested=params.get('topic');mode=params.get('mode')==='case'?'case':'topics';returnToCase=params.get('return')==='case'&&mode==='topics';fromSlide=/^[a-z][a-z0-9-]{0,79}$/.test(params.get('from')||'')?params.get('from'):'';
     // Contextual slide links can target a related topic outside the core roadmap.
     if(Object.hasOwn(POM_PRACTICE,requested)&&!data.topics.includes(requested)){
@@ -55,7 +84,8 @@ const POMStudy = (() => {
       <div id="topic-work" class="study-work"></div></div><div id="case-work" class="study-work study-case-panel" hidden></div>
       <footer class="study-footer"><p id="study-storage"></p><button id="export-study" type="button">Export my notes</button><details><summary>Manage my local notes</summary><p>Delete workspace notes, self-assessments, practice attempts and mini-case progress. Saved slides are kept.</p><button type="button" id="clear-study">Delete workspace notes</button></details><p id="study-action-status" role="status"></p></footer>`;
     document.getElementById('study-course')?.addEventListener('change',e=>location.assign(`study.html?s=${e.target.value}`));
-    document.getElementById('review-only').addEventListener('change',e=>{reviewOnly=e.target.checked;renderPath();});
+    document.getElementById('review-only').checked=reviewOnly;
+    document.getElementById('review-only').addEventListener('change',e=>setReviewFilter(e.target.checked));
     document.getElementById('mix-practice').addEventListener('click',mix);
     document.getElementById('export-study').addEventListener('click',exportNotes);
     document.getElementById('clear-study').addEventListener('click',()=>{if(!window.confirm('Delete all workspace notes, self-assessments, practice attempts and mini-case progress in this browser?'))return;records={};save({replaceAll:true});renderTopic();if(mode==='case')openCase();document.getElementById('study-action-status').textContent=durable?'Workspace notes deleted':'Notes cleared for this page only. The browser copy could not be removed; it may return after reload.';});
@@ -65,7 +95,7 @@ const POMStudy = (() => {
       if(location.search===routeSearch)return; // A same-page jump needs no rerender.
       const params=new URLSearchParams(location.search),requested=params.get('topic');
       if(!data.topics.includes(requested))return;
-      topic=requested;mode=params.get('mode')==='case'?'case':'topics';returnToCase=params.get('return')==='case'&&mode==='topics';
+      topic=requested;reviewOnly=params.get('review')==='1';document.getElementById('review-only').checked=reviewOnly;mode=params.get('mode')==='case'?'case':'topics';returnToCase=params.get('return')==='case'&&mode==='topics';
       restoringRoute=true;restoreCaseStep(params);renderTopic();setMode(mode,true);restoringRoute=false;routeSearch=location.search;
     });
   }
@@ -73,11 +103,14 @@ const POMStudy = (() => {
     const step=Number(params.get('step'));
     if((mode==='case'||returnToCase)&&Number.isInteger(step)&&step>=1&&step<=POM_CASES[courseKey()].steps.length+1){entry('case:'+courseKey()).index=step-1;save({replace:[['case:'+courseKey(),'index']]});}
   }
-  function updateURL(push=false){
-    if(restoringRoute)return;
+  function currentSearch(){
     const index=records['case:'+courseKey()]?.index;
     const step=mode==='case'||returnToCase?'&step='+((Number.isInteger(index)&&index>=0&&index<=POM_CASES[courseKey()].steps.length?index:0)+1):'';
-    const search=`?s=${course}&topic=${topic}${mode==='case'?'&mode=case':''}${step}${returnToCase?'&return=case':''}${fromSlide?'&from='+encodeURIComponent(fromSlide):''}`;
+    return `?s=${course}&topic=${topic}${reviewOnly?'&review=1':''}${mode==='case'?'&mode=case':''}${step}${returnToCase?'&return=case':''}${fromSlide?'&from='+encodeURIComponent(fromSlide):''}`;
+  }
+  function updateURL(push=false){
+    if(restoringRoute)return;
+    const search=currentSearch();
     if(search!==location.search)history[push?'pushState':'replaceState'](null,'',search);
     routeSearch=search;
   }
@@ -125,14 +158,31 @@ const POMStudy = (() => {
       ${topic==='behavior'?`<div class="study-prerequisite"><h3>Extend the benchmark</h3><p>Change one model assumption, state a behavioral prediction and describe the evidence that could distinguish it from an alternative explanation</p><a href="present.html#research-question">Explore a research question →</a></div>`:''}
       <section class="study-reflection" aria-labelledby="reflection-title"><h3 id="reflection-title">What would you want to remember?</h3><label for="study-note">A question, a mistake to avoid, or the reasoning in your own words</label><textarea id="study-note" rows="3" maxlength="8000" placeholder="For example: I used the service rate instead of the arrival rate in Little’s law…">${esc(typeof record.note==='string'?record.note:'')}</textarea><p id="note-status" role="status"></p>
       <fieldset><legend>My self-assessment</legend>${[['review','Review again'],['ready','Ready to move on'],['','Not assessed']].map(([v,l])=>`<label><input type="radio" name="topic-status" value="${v}" ${(record.status||'')===v?'checked':''}> ${l}</label>`).join('')}</fieldset><p class="study-small">A personal reminder, not a grade or a claim of mastery</p></section>
-      <div class="study-next">${i+1<data.topics.length?`<button type="button" id="next-topic">Next: ${POM_PRACTICE[data.topics[i+1]].title} →</button>`:`<button type="button" id="apply-mini-case">Put the ideas together: session mini-case →</button><a href="${isPhD()?'index.html#practice':'session.html?s='+course+'#problems'}">Apply this to the original exercises →</a>${['3','phd'].includes(courseKey())?`<a href="${isPhD()?'../':''}newsvendor-game.html">Apply it in the Newsvendor Challenge →</a>`:''}${data.next?`<a href="study.html?s=${data.next}">Next session →</a>`:''}`}</div>`;
+      <div class="study-next" id="study-next"></div>`;
     document.getElementById('study-note').addEventListener('input',e=>{entry(stateKey()).note=e.target.value;save();document.getElementById('note-status').textContent=durable?'Saved in this browser':'Kept for this page visit only';});
-    document.querySelectorAll('[name="topic-status"]').forEach(r=>r.onchange=()=>{entry(stateKey()).status=r.value;save();renderPath();});
-    document.getElementById('next-topic')?.addEventListener('click',()=>select(data.topics[i+1]));
+    document.querySelectorAll('[name="topic-status"]').forEach(r=>r.onchange=()=>{entry(stateKey()).status=r.value;save();renderPath();renderNext();});
     document.querySelectorAll('[data-cv-check]').forEach(b=>b.onclick=()=>{document.getElementById('cv-feedback').textContent=b.dataset.cvCheck==='lower'?'Yes. The variability multiplier falls while utilization stays unchanged. Under the approximation, waiting falls.':'The mean service time and arrival rate stay fixed, so utilization does not change. The variability multiplier falls.';});
     document.getElementById('return-case')?.addEventListener('click',()=>setMode('case',true));
-    document.getElementById('apply-mini-case')?.addEventListener('click',()=>setMode('case',true));
-    renderProblem();renderPath();
+    renderProblem();renderPath();renderNext();connectSlideDetours();
+  }
+  function reviewTopics(){const prefix=isPhD()?'phd':'mba';return POM_STUDY[courseKey()].topics.filter(id=>records[`${prefix}:${id}`]?.status==='review');}
+  function setReviewFilter(value){
+    records=storage.sync(records);reviewOnly=value;document.getElementById('review-only').checked=value;
+    const ids=reviewTopics();
+    if(value&&ids.length&&!ids.includes(topic))select(ids[0]);
+    else {renderPath();renderNext();updateURL(true);connectSlideDetours();}
+  }
+  function renderNext(){
+    const data=POM_STUDY[courseKey()],ids=reviewOnly?reviewTopics():data.topics,i=ids.indexOf(topic),next=ids[i+1];
+    const el=document.getElementById('study-next');
+    if(reviewOnly){
+      el.innerHTML=`<p>${ids.length?(next?'Continue through the topics you marked “Review again”':'You reached the last topic on your review list. Keep a topic marked until you feel ready to move on'):'No topics remain on your review list. You can keep working here or return to all topics'}</p>${next?`<button type="button" id="next-topic">Next review topic: ${POM_PRACTICE[next].title} →</button>`:''}<button type="button" id="show-all-topics">Show all topics</button>`;
+      document.getElementById('show-all-topics').onclick=()=>setReviewFilter(false);
+    } else {
+      el.innerHTML=next?`<button type="button" id="next-topic">Next: ${POM_PRACTICE[next].title} →</button>`:`<button type="button" id="apply-mini-case">Put the ideas together: session mini-case →</button><a href="${isPhD()?'index.html#practice':'session.html?s='+course+'#problems'}">Apply this to the original exercises →</a>${['3','phd'].includes(courseKey())?`<a href="${isPhD()?'../':''}newsvendor-game.html">Apply it in the Newsvendor Challenge →</a>`:''}${data.next?`<a href="study.html?s=${data.next}">Next session →</a>`:''}`;
+      document.getElementById('apply-mini-case')?.addEventListener('click',()=>setMode('case',true));
+    }
+    document.getElementById('next-topic')?.addEventListener('click',()=>select(next));
   }
   function renderProblem(){
     const saved=entry(practiceKey());

@@ -35,6 +35,8 @@
 #slide-search { width: min(100%, 420px); flex: 1 1 230px; border: 1px solid #9babae; border-radius: 6px; padding: .7rem; font: inherit; color: #16343b; background: #fff; }
 .saved-filter { display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; min-height: 44px; }
 .saved-filter input { width: 1.1rem; height: 1.1rem; accent-color: #008570; }
+.saved-optional-button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: .6rem .8rem; cursor: pointer; }
+.saved-optional-button:focus-visible { outline: 3px solid #20b99b; outline-offset: 3px; }
 #slide-search-count { flex-basis: 100%; margin: 0; font-size: .9rem; }
 .slide-search-tools .study-privacy { margin: 0; flex-basis: 100%; }
 .slide-jump-grid { flex: 0 0 auto; }

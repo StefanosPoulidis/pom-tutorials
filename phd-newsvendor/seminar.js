@@ -71,3 +71,12 @@ function setExtensions(value){
   currentSlide=next>=0?next:totalSlides-1;
   renderSlide(currentSlide);
 }
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#show-saved-optional'))return;
+  const query=document.getElementById('slide-search').value;
+  closeSlideJump(false);setExtensions(true);openSlideJump();
+  lastOverlayTrigger=document.getElementById('slide-counter');
+  document.getElementById('slide-search').value=query;
+  document.getElementById('saved-only').checked=true;
+  POMLearning.filterNavigator();
+});

@@ -166,8 +166,7 @@ function openSlideJump() {
     const themeClass = slide.theme ? " sj-" + slide.theme : "";
     const label = typeof POMLearning !== 'undefined' ? POMLearning.esc(slide.title) : slide.title;
     const saved = typeof POMLearning !== 'undefined' && POMLearning.isSaved(session,i);
-    const topic = typeof POMLearning !== 'undefined' ? POMLearning.topicFor(session,i) : '';
-    const search = typeof POMLearning !== 'undefined' ? POMLearning.esc(`${i + 1} ${slide.title} ${topic ? POM_PRACTICE[topic].title : ''}`.toLocaleLowerCase()) : label;
+    const search = typeof POMLearning !== 'undefined' ? POMLearning.esc(POMLearning.slideSearch(session,i)) : label;
     gridHTML += `<button type="button" class="sj-item${isCurrent}${themeClass}" data-search="${search}" data-saved="${saved}" onclick="jumpToSlide(${i})"${i === currentSlide ? ' aria-current="true"' : ''}>
       <span class="sj-num">${i + 1}</span><span class="sj-label">${label}</span>${saved ? '<span class="sj-saved">Saved</span>' : ''}</button>`;
   });

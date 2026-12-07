@@ -139,18 +139,28 @@ const POMLearning = (() => {
   function filterNavigator() {
     const input = document.getElementById('slide-search'), saved = document.getElementById('saved-only');
     if (!input) return;
-    const term = input.value.toLocaleLowerCase().trim(); let count = 0;
+    const terms = searchText(input.value).split(/\s+/).filter(Boolean); let count = 0;
     document.querySelectorAll('.sj-item').forEach(item => {
-      const show = item.dataset.search.includes(term) && (!saved.checked || item.dataset.saved === 'true');
+      const show = terms.every(term=>item.dataset.search.includes(term)) && (!saved.checked || item.dataset.saved === 'true');
       item.hidden = !show; if(show) count++;
     });
     document.getElementById('slide-search-count').textContent = `${count} ${count === 1 ? 'slide' : 'slides'}${count ? '' : ' · Try another search or turn off Saved only'}`;
   }
+  function searchText(value){return String(value).toLocaleLowerCase().replace(/['’‘]/g,'').replace(/[‐‑–—-]/g,' ').replace(/\s+/g,' ').trim();}
+  function slideSearch(s,i){
+    const slide=s.teachingSlides[i],scratch=document.createElement('template');
+    // Index the teaching slide itself, not every answer hidden in its hint panels.
+    scratch.innerHTML=String(slide.content||'').replace(/<[^>]*>/g,' ');
+    const topic=topicFor(s,i);
+    return searchText(`${i+1} ${slide.title} ${scratch.content.textContent} ${topic?POM_PRACTICE[topic].title:''}`);
+  }
   function navigatorTools(s) {
     state = storage.sync(state);
     const count = s.teachingSlides.filter((_,i) => isSaved(s,i)).length;
+    const hiddenOptional=!s.number&&typeof seminarSlides==='function'?seminarSlides(true).filter(slide=>storeFor(s).saved.includes(slide.id)&&!s.teachingSlides.some(visible=>visible.id===slide.id)).length:0;
     return `<div class="slide-search-tools"><label for="slide-search">Find a slide</label><input type="search" id="slide-search" placeholder="Topic, title or slide number" autocomplete="off">
-      <label class="saved-filter"><input type="checkbox" id="saved-only">Saved only (${count})</label><p id="slide-search-count" role="status" aria-live="polite"></p>
+      <label class="saved-filter"><input type="checkbox" id="saved-only">Saved only (${count}${hiddenOptional?' shown · '+hiddenOptional+' optional':''})</label><p id="slide-search-count" role="status" aria-live="polite"></p>
+      ${hiddenOptional?`<p class="study-privacy">${hiddenOptional} saved ${hiddenOptional===1?'slide is':'slides are'} in the hidden optional material. <button type="button" class="saved-optional-button" id="show-saved-optional">Show saved optional slides</button></p>`:''}
       <p class="study-privacy">Saved slides are private to this browser${storageAvailable ? '' : ' · Browser storage is unavailable; this visit only'}</p></div>`;
   }
   function trapOverlayKey(event, overlay) {
@@ -206,5 +216,5 @@ const POMLearning = (() => {
   });
   document.addEventListener('change', e => { if(e.target.id === 'saved-only') filterNavigator(); });
   document.addEventListener('toggle', () => { if(typeof updateScrollCue === 'function') requestAnimationFrame(updateScrollCue); }, true);
-  return {hints,topicFor,renderSession,explainHTML,practiceHTML,guideHTML,poolingMetrics,decorate,isSaved,navigatorTools,filterNavigator,trapOverlayKey,resumeLink,esc,queueMetrics,orderMetrics};
+  return {hints,topicFor,renderSession,explainHTML,practiceHTML,guideHTML,poolingMetrics,decorate,isSaved,navigatorTools,filterNavigator,trapOverlayKey,resumeLink,esc,queueMetrics,orderMetrics,slideSearch};
 })();

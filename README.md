@@ -186,3 +186,11 @@ Share the password with students through an appropriate private course channel. 
 - INSEAD-inspired color scheme (navy + teal + white)
 
 Practice content audit (6 December 2026): independently recalculated all 204 generated exercises (17 numeric topics × 12 variants), all 24 mini-case steps and 6 extensions, and all 19 concept checks/challenges. Each numeric exercise now includes worked intermediate steps; mini-cases offer two levels of hints. Probability and outcome tables explain CDFs, expected shortage, fill rate, profit and backup cost. Targeted feedback distinguishes common unit/model errors; editing an answer clears obsolete feedback. The 70-test suite includes prompt-derived independent calculations, table reconciliation, and progressive-reveal checks.
+
+### Fresh student pathing review (6 December 2026)
+
+- Workspace-to-slides links carry a validated return route. The slide exit control returns to the originating topic, review filter and mini-case step, including when the explanation belongs to an earlier session.
+- The focused review filter opens a marked topic and keeps the next-topic sequence within the student's review list. Empty lists offer a direct route back to all topics; browser history and slide detours retain the filter.
+- Slide search includes the teaching slide's text, handles straight/curly apostrophes, and accepts search words in any order. Hint-panel answers are not indexed.
+- Saved optional PhD slides have an explicit reveal action while optional material is hidden. The action retains the search query and opens the saved-only list.
+- Validation: 102 tests pass. Fresh independent link checks covered all five MBA sessions, the public PhD routes and game; all 92 PhD workbook-to-slide targets resolved. Browser checks covered cross-session returns, retained answers, focused review, Little's law search, saved proof recovery and a 390 × 844 viewport. Original course examples, slide sequence and access gates are unchanged.
