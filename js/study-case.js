@@ -1,12 +1,12 @@
 /* A connected, ungraded mini-case with optional support and local progress. */
 'use strict';
 const POMCaseStudy = (() => {
-  let course, read, save, onTopic;
+  let course, read, save, onTopic, onNavigate;
   const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function record(){const r=read();if(!r.steps||typeof r.steps!=='object'||Array.isArray(r.steps))r.steps={};return r;}
   function state(i){const r=record();if(!r.steps[i]||typeof r.steps[i]!=='object'||Array.isArray(r.steps[i]))r.steps[i]={};return r.steps[i];}
-  function label(r){return r.correct===true?(r.revealed||r.hint?'Answered with support':'Answered'):r.revealed?'Reasoning opened':r.attempted?'Revisit this step':'Not tried';}
-  function mount(options){({course,read,save,onTopic}=options);render();}
+  function label(r){return r.correct===true?(r.revealed||r.hint||r.reviewed?'Answered with support':'Answered'):r.revealed?'Reasoning opened':r.attempted?'Revisit this step':'Not tried';}
+  function mount(options){({course,read,save,onTopic,onNavigate}=options);render();}
   function render(focus=false){
     const data=POM_CASES[course],r=record(),i=Number.isInteger(r.index)&&r.index>=0&&r.index<=data.steps.length?r.index:0;
     r.index=i;
@@ -15,9 +15,13 @@ const POMCaseStudy = (() => {
       <nav class="case-step-nav" aria-label="Mini-case steps">${data.steps.map((s,j)=>`<button type="button" data-case-step="${j}" ${i===j?'aria-current="step"':''}>${j+1}<span class="sr-only">. ${esc(label(state(j)))}</span></button>`).join('')}<button type="button" data-case-step="${data.steps.length}" ${i===data.steps.length?'aria-current="step"':''}>Review</button></nav>
       ${i<data.steps.length?stepHTML(data.steps[i],i):reviewHTML(data)}
       <p class="study-small">Progress is saved alongside your private workspace notes when browser storage is available</p>`;
-    root.querySelectorAll('[data-case-step]').forEach(b=>b.onclick=()=>{record().index=Number(b.dataset.caseStep);save();render(true);});
-    root.querySelectorAll('[data-case-topic]').forEach(b=>b.onclick=()=>onTopic(b.dataset.caseTopic));
-    const reset=root.querySelector('#case-restart');if(reset)reset.onclick=()=>{if(!window.confirm('Start this mini-case again? Its progress will be cleared; your topic notes stay.'))return;const r=record();r.steps={};r.index=0;save(true);render(true);};
+    root.querySelectorAll('[data-case-step]').forEach(b=>b.onclick=()=>{record().index=Number(b.dataset.caseStep);save();render(true);onNavigate?.();});
+    root.querySelectorAll('[data-case-topic]').forEach(b=>b.onclick=()=>{
+      if(i<data.steps.length)state(i).reviewed=true;
+      else data.steps.forEach((q,j)=>{if(q.topic===b.dataset.caseTopic&&state(j).correct!==true)state(j).reviewed=true;});
+      save();onTopic(b.dataset.caseTopic);
+    });
+    const reset=root.querySelector('#case-restart');if(reset)reset.onclick=()=>{if(!window.confirm('Start this mini-case again? Its progress will be cleared; your topic notes stay.'))return;const r=record();r.steps={};r.index=0;save(true);render(true);onNavigate?.();};
     if(i<data.steps.length)bindStep(data.steps[i],i);
     if(focus)document.getElementById('case-title').focus();
   }
@@ -40,6 +44,6 @@ const POMCaseStudy = (() => {
     for(const [id,key] of [['case-hint','hint'],['case-reasoning','revealed']])document.getElementById(id).addEventListener('toggle',e=>{if(e.target.open){state(i)[key]=true;save();updateLabel(i);}});
   }
   function updateLabel(i){const el=document.getElementById('case-step-status');if(el)el.textContent=label(state(i));const nav=document.querySelector(`.case-step-nav [data-case-step="${i}"] .sr-only`);if(nav)nav.textContent='. '+label(state(i));}
-  function reviewHTML(data){const revisit=[...new Set(data.steps.filter((q,i)=>{const r=state(i);return r.correct!==true||r.hint||r.revealed;}).map(q=>q.topic))];return `<section class="case-review"><h3>Connect the steps</h3><ol>${data.steps.map((q,i)=>`<li><strong>${label(state(i))}</strong> · ${q.question} <button type="button" data-case-step="${i}">Reopen step ${i+1}</button></li>`).join('')}</ol><p>${revisit.length?'You can revisit these topics, especially steps where you used support or have not yet matched the answer:':'You matched every answer without opening support. Try explaining why each model assumption mattered, or take the extension below.'}</p><div class="study-links">${revisit.map(id=>`<button type="button" data-case-topic="${id}">${POM_PRACTICE[id].title}</button>`).join('')}</div><details><summary>Take the case further</summary><p>${data.stretch}</p><details><summary>A hint</summary><p>${data.stretchHint}</p></details><details><summary>Reasoning</summary><p>${data.stretchAnswer}</p></details></details><p>These are reminders for your own study, not a measure of mastery</p><button type="button" id="case-restart">Start the case again</button></section>`;}
+  function reviewHTML(data){const revisit=[...new Set(data.steps.filter((q,i)=>{const r=state(i);return r.correct!==true||r.hint||r.revealed||r.reviewed;}).map(q=>q.topic))];return `<section class="case-review"><h3>Connect the steps</h3><ol>${data.steps.map((q,i)=>`<li><strong>${label(state(i))}</strong> · ${q.question} <button type="button" data-case-step="${i}">Reopen step ${i+1}</button></li>`).join('')}</ol><p>${revisit.length?'You can revisit these topics, especially steps where you used support or have not yet matched the answer:':'You matched every answer without opening support. Try explaining why each model assumption mattered, or take the extension below.'}</p><div class="study-links">${revisit.map(id=>`<button type="button" data-case-topic="${id}">${POM_PRACTICE[id].title}</button>`).join('')}</div><details><summary>Take the case further</summary><p>${data.stretch}</p><details><summary>A hint</summary><p>${data.stretchHint}</p></details><details><summary>Reasoning</summary><p>${data.stretchAnswer}</p></details></details><p>These are reminders for your own study, not a measure of mastery</p><button type="button" id="case-restart">Start the case again</button></section>`;}
   return {mount,label};
 })();

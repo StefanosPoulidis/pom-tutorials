@@ -112,17 +112,23 @@ const POMLearning = (() => {
     updateSaveButton(s,i);
     document.getElementById('study-resume')?.remove();
     const entry = storeFor(s), key = keyFor(s), previous = entry.last;
-    if (!seen.has(key) && i === 0 && !location.hash && previous) {
+    let awaitingResume = false;
+    const openingHash = '#' + idFor(s,0);
+    if (!seen.has(key) && i === 0 && (!location.hash || location.hash === openingHash) && previous) {
       const at = s.teachingSlides.findIndex((slide,j) => idFor(s,j) === previous);
-      if (at > 0) {
+      const optional = at < 0 && !s.number && typeof seminarSlides === 'function' ? seminarSlides(true).find(slide => slide.id === previous) : null;
+      if (at > 0 || optional) {
         const banner = document.createElement('aside'); banner.id = 'study-resume'; banner.className = 'study-resume';
-        banner.innerHTML = `<span>Continue from slide ${at + 1}: ${esc(s.teachingSlides[at].title)}</span><button type="button">Resume</button><button type="button">Start here</button>`;
-        banner.querySelectorAll('button')[0].onclick = () => jumpToSlide(at);
-        banner.querySelectorAll('button')[1].onclick = () => banner.remove();
+        awaitingResume = true;
+        banner.innerHTML = `<span>${optional?'Continue with optional material:':'Continue from slide '+(at+1)+':'} ${esc((optional||s.teachingSlides[at]).title)}</span><button type="button">Resume</button><button type="button">Start here</button>`;
+        banner.querySelectorAll('button')[0].onclick = () => {if(optional)location.hash=previous;else jumpToSlide(at);};
+        banner.querySelectorAll('button')[1].onclick = () => {storeFor(s).last = idFor(s,0); persist(); banner.remove();};
         document.getElementById('slide-container').before(banner);
       }
     }
-    seen.add(key); entry.last = idFor(s,i); persist();
+    seen.add(key);
+    // Seeing the opening slide is not a decision to discard the saved position.
+    if (!awaitingResume) {entry.last = idFor(s,i); persist();}
     if (typeof POMStudy !== "undefined") POMStudy.decorate(s,i);
   }
   function resumeLink(s) {

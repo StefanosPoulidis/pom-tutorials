@@ -4,16 +4,22 @@ const POMStudy = (() => {
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const storageKey='pom-reflections-v1';
   const storage=POMLocalState.open(storageKey);
-  let records=storage.read(),durable=storage.available,course,topic,problem,version=Math.floor(Math.random()*12),reviewOnly=false,mode='topics',returnToCase=false,fromSlide='';
+  let records=storage.read(),durable=storage.available,course,topic,problem,version,reviewOnly=false,mode='topics',returnToCase=false,fromSlide='',routeSearch='',restoringRoute=false;
   const isPhD=()=>document.body.dataset.study==='phd';
   function entry(key) {
     if(!records[key]||typeof records[key]!=='object'||Array.isArray(records[key]))records[key]={};
     return records[key];
   }
   function save(options){records=storage.save(records,options);durable=storage.available;privacy();}
-  function privacy(){const el=document.getElementById('study-storage');if(el)el.textContent=durable?'Your notes, self-assessments and mini-case progress stay in this browser, across sessions. Nothing is sent to your instructor. Export them for a backup.':'Browser storage is unavailable. Notes will last only while this page stays open; export a copy before leaving.';}
+  function privacy(){const el=document.getElementById('study-storage');if(el)el.textContent=durable?'Your notes, self-assessments, current numeric practice attempts and mini-case progress stay in this browser, across sessions. Nothing is sent to your instructor. Export them for a backup.':'Browser storage is unavailable. Notes and practice will last only while this page stays open; export a copy before leaving.';}
   const stateKey=()=>`${isPhD()?'phd':'mba'}:${topic}`;
   function courseKey(){return isPhD()?'phd':String(course);}
+  const practiceKey=()=>`practice:${courseKey()}:${topic}`;
+  function savePractice(raw,attempted=false){
+    // Variant, answer and assessment belong together, even with several tabs open.
+    records[practiceKey()]={version,raw:String(raw).slice(0,80),attempted};
+    save({replace:[[practiceKey()]]});
+  }
   function slideURL(c,t){const data=POM_STUDY[c],i=data.topics.indexOf(t),slide=data.slides[i];return c==='phd'?`present.html#${slide}`:`present.html?s=${c}#slide-${slide}`;}
   function learningLinks(){
     const c=courseKey(),g=POM_TOPIC_GUIDE[topic],application=typeof POM_STUDY_APPLICATIONS!=='undefined'?POM_STUDY_APPLICATIONS[c]?.[topic]:undefined;
@@ -47,22 +53,40 @@ const POMStudy = (() => {
     document.getElementById('study-root').innerHTML=`<header class="study-heading"><a href="${isPhD()?'index.html':'session.html?s='+course}">← Back to session</a>${fromSlide?`<a class="study-return-slide" href="present.html${isPhD()?'':'?s='+course}#${fromSlide}">← Back to the slide I was reading</a>`:''}<p class="study-eyebrow">Study workspace · ${isPhD()?'PhD':'Session '+course}</p><h1>${data.title}</h1><p>${data.intro}</p><div class="study-mode-nav" aria-label="Choose how to study"><button type="button" data-study-mode="topics">Study by topic</button><button type="button" data-study-mode="case">Session mini-case</button></div><p class="study-small">Study by topic for explanations and individual practice; use the mini-case to connect the ideas in one problem</p><a class="study-mobile-jump" id="study-jump" href="#topic-work">Go to the current topic ↓</a></header>
       <div class="study-layout" id="topic-layout"><aside class="study-sidebar" aria-label="Study path">${!isPhD()?`<label for="study-course">Session</label><select id="study-course">${Object.entries(POM_STUDY).filter(([k])=>k!=='phd').map(([k,d])=>`<option value="${k}" ${k==course?'selected':''}>${k}. ${d.title}</option>`).join('')}</select>`:''}<h2>Topic roadmap</h2><label class="study-review-toggle"><input id="review-only" type="checkbox"> Show my review list</label><nav id="topic-path" aria-label="Topics"></nav><p id="review-count" role="status"></p><button type="button" id="mix-practice">Mix the topics</button><p class="study-small">Your own “Review again” choices come first in mixed practice</p><details><summary>Before this session</summary><p>${data.before}</p></details></aside>
       <div id="topic-work" class="study-work"></div></div><div id="case-work" class="study-work study-case-panel" hidden></div>
-      <footer class="study-footer"><p id="study-storage"></p><button id="export-study" type="button">Export my notes</button><details><summary>Manage my local notes</summary><p>Delete workspace notes, self-assessments and mini-case progress. Saved slides are kept.</p><button type="button" id="clear-study">Delete workspace notes</button></details><p id="study-action-status" role="status"></p></footer>`;
+      <footer class="study-footer"><p id="study-storage"></p><button id="export-study" type="button">Export my notes</button><details><summary>Manage my local notes</summary><p>Delete workspace notes, self-assessments, practice attempts and mini-case progress. Saved slides are kept.</p><button type="button" id="clear-study">Delete workspace notes</button></details><p id="study-action-status" role="status"></p></footer>`;
     document.getElementById('study-course')?.addEventListener('change',e=>location.assign(`study.html?s=${e.target.value}`));
     document.getElementById('review-only').addEventListener('change',e=>{reviewOnly=e.target.checked;renderPath();});
     document.getElementById('mix-practice').addEventListener('click',mix);
     document.getElementById('export-study').addEventListener('click',exportNotes);
-    document.getElementById('clear-study').addEventListener('click',()=>{if(!window.confirm('Delete all workspace notes, self-assessments and mini-case progress in this browser?'))return;records={};save({replaceAll:true});renderTopic();if(mode==='case')openCase();document.getElementById('study-action-status').textContent=durable?'Workspace notes deleted':'Notes cleared for this page only. The browser copy could not be removed; it may return after reload.';});
+    document.getElementById('clear-study').addEventListener('click',()=>{if(!window.confirm('Delete all workspace notes, self-assessments, practice attempts and mini-case progress in this browser?'))return;records={};save({replaceAll:true});renderTopic();if(mode==='case')openCase();document.getElementById('study-action-status').textContent=durable?'Workspace notes deleted':'Notes cleared for this page only. The browser copy could not be removed; it may return after reload.';});
     document.querySelectorAll('[data-study-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.studyMode,true));
-    renderTopic();setMode(mode);privacy();
+    restoreCaseStep(params);renderTopic();setMode(mode);privacy();
+    window.addEventListener('popstate',()=>{
+      if(location.search===routeSearch)return; // A same-page jump needs no rerender.
+      const params=new URLSearchParams(location.search),requested=params.get('topic');
+      if(!data.topics.includes(requested))return;
+      topic=requested;mode=params.get('mode')==='case'?'case':'topics';returnToCase=params.get('return')==='case'&&mode==='topics';
+      restoringRoute=true;restoreCaseStep(params);renderTopic();setMode(mode,true);restoringRoute=false;routeSearch=location.search;
+    });
   }
-  function updateURL(){history.replaceState(null,'',`?s=${course}&topic=${topic}${mode==='case'?'&mode=case':''}${returnToCase?'&return=case':''}${fromSlide?'&from='+encodeURIComponent(fromSlide):''}`);}
+  function restoreCaseStep(params){
+    const step=Number(params.get('step'));
+    if((mode==='case'||returnToCase)&&Number.isInteger(step)&&step>=1&&step<=POM_CASES[courseKey()].steps.length+1){entry('case:'+courseKey()).index=step-1;save({replace:[['case:'+courseKey(),'index']]});}
+  }
+  function updateURL(push=false){
+    if(restoringRoute)return;
+    const index=records['case:'+courseKey()]?.index;
+    const step=mode==='case'||returnToCase?'&step='+((Number.isInteger(index)&&index>=0&&index<=POM_CASES[courseKey()].steps.length?index:0)+1):'';
+    const search=`?s=${course}&topic=${topic}${mode==='case'?'&mode=case':''}${step}${returnToCase?'&return=case':''}${fromSlide?'&from='+encodeURIComponent(fromSlide):''}`;
+    if(search!==location.search)history[push?'pushState':'replaceState'](null,'',search);
+    routeSearch=search;
+  }
   function saveCase(change){
     const base=['case:'+courseKey(),'steps'];
     const replace=change===true?[base]:Number.isInteger(change?.answer)?['raw','attempted','correct'].map(field=>[...base,String(change.answer),field]):[];
     save(replace.length?{replace}:undefined);
   }
-  function openCase(){records=storage.sync(records);POMCaseStudy.mount({course:courseKey(),read:()=>entry('case:'+courseKey()),save:saveCase,onTopic:id=>{
+  function openCase(){records=storage.sync(records);POMCaseStudy.mount({course:courseKey(),read:()=>entry('case:'+courseKey()),save:saveCase,onNavigate:()=>updateURL(true),onTopic:id=>{
     const data=POM_STUDY[courseKey()];
     if(!data.topics.includes(id))return;
     returnToCase=true;select(id);
@@ -74,7 +98,7 @@ const POMStudy = (() => {
     document.getElementById('topic-layout').hidden=mode==='case';document.getElementById('case-work').hidden=mode!=='case';
     document.querySelectorAll('[data-study-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studyMode===mode)));
     const jump=document.getElementById('study-jump');jump.href=mode==='case'?'#case-work':'#topic-work';jump.textContent=mode==='case'?'Go to the mini-case ↓':'Go to the current topic ↓';
-    if(mode==='case'){returnToCase=false;openCase();}updateURL();
+    if(mode==='case'){returnToCase=false;openCase();}updateURL(focus);
     if(focus)document.getElementById(mode==='case'?'case-title':'topic-title').focus();
   }
   function renderPath(){
@@ -86,11 +110,10 @@ const POMStudy = (() => {
     document.getElementById('review-count').textContent=count?`${count} ${count===1?'topic':'topics'} on your review list`:(reviewOnly?'Your review list is empty. Turn off the filter to see all topics.':'Mark any topic “Review again” to build your own list');
     document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>select(b.dataset.topic));
   }
-  function select(id){topic=id;version++;mode='topics';renderTopic();setMode('topics');document.getElementById('topic-title').focus();}
+  function select(id){topic=id;mode='topics';renderTopic();setMode('topics',true);}
   function renderTopic(){
     records=storage.sync(records);
     const data=POM_STUDY[courseKey()],i=data.topics.indexOf(topic),p=POM_PRACTICE[topic],g=POM_TOPIC_GUIDE[topic],record=entry(stateKey());
-    updateURL();
     document.getElementById('topic-work').innerHTML=`<h2 id="topic-title" tabindex="-1">${p.title}</h2><p class="study-goal">${g.goal}</p>${returnToCase?`<button type="button" id="return-case">← Back to the mini-case${Number.isInteger(entry('case:'+courseKey()).index)&&entry('case:'+courseKey()).index<4?' · Step '+(entry('case:'+courseKey()).index+1):''}</button>`:''}
       <div class="study-prerequisite"><strong>Start with:</strong> ${g.prerequisite}<div class="study-links">${learningLinks()}</div></div>
       <details class="study-reference"><summary>Formula, assumptions and a use case</summary>${POMLearning.guideHTML(topic)}</details>
@@ -102,7 +125,7 @@ const POMStudy = (() => {
       ${topic==='behavior'?`<div class="study-prerequisite"><h3>Extend the benchmark</h3><p>Change one model assumption, state a behavioral prediction and describe the evidence that could distinguish it from an alternative explanation</p><a href="present.html#research-question">Explore a research question →</a></div>`:''}
       <section class="study-reflection" aria-labelledby="reflection-title"><h3 id="reflection-title">What would you want to remember?</h3><label for="study-note">A question, a mistake to avoid, or the reasoning in your own words</label><textarea id="study-note" rows="3" maxlength="8000" placeholder="For example: I used the service rate instead of the arrival rate in Little’s law…">${esc(typeof record.note==='string'?record.note:'')}</textarea><p id="note-status" role="status"></p>
       <fieldset><legend>My self-assessment</legend>${[['review','Review again'],['ready','Ready to move on'],['','Not assessed']].map(([v,l])=>`<label><input type="radio" name="topic-status" value="${v}" ${(record.status||'')===v?'checked':''}> ${l}</label>`).join('')}</fieldset><p class="study-small">A personal reminder, not a grade or a claim of mastery</p></section>
-      <div class="study-next">${i+1<data.topics.length?`<button type="button" id="next-topic">Next: ${POM_PRACTICE[data.topics[i+1]].title} →</button>`:`<button type="button" id="apply-mini-case">Put the ideas together: session mini-case →</button><a href="${isPhD()?'index.html#practice':'session.html?s='+course+'#problems'}">Apply this to the original exercises →</a>${data.next?`<a href="study.html?s=${data.next}">Next session →</a>`:''}`}</div>`;
+      <div class="study-next">${i+1<data.topics.length?`<button type="button" id="next-topic">Next: ${POM_PRACTICE[data.topics[i+1]].title} →</button>`:`<button type="button" id="apply-mini-case">Put the ideas together: session mini-case →</button><a href="${isPhD()?'index.html#practice':'session.html?s='+course+'#problems'}">Apply this to the original exercises →</a>${['3','phd'].includes(courseKey())?`<a href="${isPhD()?'../':''}newsvendor-game.html">Apply it in the Newsvendor Challenge →</a>`:''}${data.next?`<a href="study.html?s=${data.next}">Next session →</a>`:''}`}</div>`;
     document.getElementById('study-note').addEventListener('input',e=>{entry(stateKey()).note=e.target.value;save();document.getElementById('note-status').textContent=durable?'Saved in this browser':'Kept for this page visit only';});
     document.querySelectorAll('[name="topic-status"]').forEach(r=>r.onchange=()=>{entry(stateKey()).status=r.value;save();renderPath();});
     document.getElementById('next-topic')?.addEventListener('click',()=>select(data.topics[i+1]));
@@ -112,14 +135,22 @@ const POMStudy = (() => {
     renderProblem();renderPath();
   }
   function renderProblem(){
+    const saved=entry(practiceKey());
+    version=Number.isInteger(saved.version)&&saved.version>=0&&saved.version<12?saved.version:Math.floor(Math.random()*12);
     problem=POMFresh.make(topic,version);const target=document.getElementById('fresh-problem');
     if(!problem){target.innerHTML='<p>Choose an answer, then explain which assumptions support it. Use your notes below to develop the argument.</p>'+POMLearning.practiceHTML(topic,'workspace');return;}
     target.innerHTML=`${topic==='queuepool'?'<div class="study-prerequisite"><strong>Optional exact M/M/2 exercise</strong><p>The slides use a general waiting-time approximation. This exercise instead uses the exact result for two identical servers, Poisson arrivals and independent exponential service</p><p>With ρ = λ/(2μ), Wq = ρ²/[μ(1−ρ²)]. Rates per hour give Wq in hours</p></div>':''}<p>${problem.question}</p><form id="fresh-form" novalidate><label for="fresh-answer">Your answer (${problem.unit})</label><div class="study-answer-row"><input id="fresh-answer" type="text" inputmode="decimal" autocomplete="off" aria-describedby="rounding-note fresh-feedback"><button type="submit">Check answer</button></div><p id="rounding-note" class="study-small">${problem.tolerance===0?'Enter the exact quantity':'Use at least two decimal places when needed; answers within 0.01 are accepted'}</p><p id="fresh-feedback" role="status" aria-live="polite"></p></form>
       <details class="fresh-hints"><summary>Hint 1: choose the method</summary><p>${problem.hints[0]}</p><details><summary>Hint 2: set up the calculation</summary><p>${problem.hints[1]}</p></details></details>
       <details class="fresh-solution"><summary>Worked reasoning</summary>${POMFresh.solutionHTML(problem)}<p><strong>Answer: ${POMFresh.fmt(problem.answer)} ${problem.unit}</strong></p><p>Before moving on, explain which assumption made this calculation possible</p></details><button type="button" id="new-variant">Try new numbers</button>`;
-    document.getElementById('fresh-form').onsubmit=e=>{e.preventDefault();const result=POMFresh.check(problem,document.getElementById('fresh-answer').value),feedback=document.getElementById('fresh-feedback');feedback.textContent=result.message;feedback.dataset.result=result.valid?(result.correct?'correct':'retry'):'invalid';document.getElementById('fresh-answer').setAttribute('aria-invalid',String(!result.valid));};
-    document.getElementById('fresh-answer').addEventListener('input',()=>{const feedback=document.getElementById('fresh-feedback');feedback.textContent='';delete feedback.dataset.result;document.getElementById('fresh-answer').removeAttribute('aria-invalid');});
-    document.getElementById('new-variant').onclick=()=>{version++;renderProblem();document.getElementById('fresh-answer').focus();};
+    const input=document.getElementById('fresh-answer');input.maxLength=80;
+    input.value=typeof saved.raw==='string'?saved.raw.slice(0,80):'';
+    const showFeedback=()=>{const result=POMFresh.check(problem,input.value),feedback=document.getElementById('fresh-feedback');feedback.textContent=result.message;feedback.dataset.result=result.valid?(result.correct?'correct':'retry'):'invalid';input.setAttribute('aria-invalid',String(!result.valid));};
+    if(saved.attempted)showFeedback();
+    document.getElementById('fresh-form').onsubmit=e=>{e.preventDefault();showFeedback();savePractice(input.value,true);};
+    input.addEventListener('input',()=>{const feedback=document.getElementById('fresh-feedback');feedback.textContent='';delete feedback.dataset.result;input.removeAttribute('aria-invalid');savePractice(input.value);});
+    document.getElementById('new-variant').onclick=()=>{version=(version+1)%12;savePractice('');renderProblem();document.getElementById('fresh-answer').focus();};
+    // Keep the question stable when the student detours to its slide explanation.
+    if(!Number.isInteger(saved.version)||saved.version<0||saved.version>=12)savePractice(input.value);
   }
   function normalBridge(){const root=isPhD()?'present.html#':'present.html?s=3#slide-';return `<details class="study-bridge"><summary>Need the Normal-distribution steps first?</summary><ol><li>A CDF is F(x) = P(D ≤ x), the probability of demand at or below x</li><li>Standardize: z = (Q−μ)/σ, where σ is the standard deviation</li><li>Find z with Φ(z) = CR, then set Q = max(0, μ+σz)</li><li>If quantities must be integers, compare adjacent feasible integer quantities around the continuous optimum</li><li>For expected shortage, use the loss function L(z), not Φ(z)</li></ol><p>Here N(μ, σ²) means a Normal distribution with mean μ and variance σ²</p><div class="study-links"><a href="${root+(isPhD()?'demand-cdf':'10')}">CDF meaning</a><a href="${root+(isPhD()?'normal-table':'11')}">Normal table</a><a href="${root+(isPhD()?'normal-loss':'12')}">Loss function</a></div></details>`;}
   function cvBridge(){return `<details class="study-bridge"><summary>Before the general waiting formula: variability</summary><p>Mean service time 6 minutes, SD 3 minutes gives CV = 3/6 = 0.5. With Poisson arrivals, the variability factor is (1² + 0.5²)/2 = 0.625</p><p>If service SD falls but the mean and arrival rate stay the same, what changes?</p><button type="button" data-cv-check="lower">Waiting falls; utilization stays the same</button> <button type="button" data-cv-check="utilization">Utilization falls</button><p id="cv-feedback" role="status"></p><p>The M/M/1 problem below assumes exponential service (CV = 1). Do not use it as the exact formula for other service distributions.</p></details>`;}
@@ -135,7 +166,13 @@ const POMStudy = (() => {
         return `Step ${i+1}: ${q.question}\nStatus: ${POMCaseStudy.label(step)}\nEntered answer: ${raw?answer:'Not entered'}\n`;
       }).join('\n')+'\n';
     }).join('');
-    return '# My POM study notes\n\n'+notes+cases;
+    const attempts=Object.entries(records).filter(([key,r])=>key.startsWith('practice:')&&r&&typeof r.raw==='string'&&r.raw).map(([key,r])=>{
+      const [,c,t]=key.split(':'),q=Object.hasOwn(POM_PRACTICE,t)&&Number.isInteger(r.version)&&POMFresh.make(t,r.version);
+      if(!q)return '';
+      const scratch=document.createElement('div');scratch.innerHTML=q.question;
+      return `\n## Practice: ${c==='phd'?'PhD':'Session '+c} · ${POM_PRACTICE[t].title}\n${scratch.textContent}\nEntered answer: ${r.raw} ${q.unit}\n${r.attempted?'Last check: '+POMFresh.check(q,r.raw).message:'Not checked yet'}\n`;
+    }).join('');
+    return '# My POM study notes\n\n'+notes+cases+attempts;
   }
   function exportNotes(){const blob=new Blob([exportText()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='POM-study-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.getElementById('study-action-status').textContent='Notes exported';}
   return {init,sessionEntry,roadmap,decorate,workspaceURL,slideURL,exportText};

@@ -374,6 +374,8 @@ function prevSlide() {
 // ─── Keyboard Navigation ───
 function setupKeyboardNav() {
   document.addEventListener("keydown", (e) => {
+    // Leave browser/OS shortcuts (Back, Find, zoom, tab switching) untouched.
+    if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
     const helpOverlay = document.getElementById("presenter-help-overlay");
     if (helpOverlay) {
       if (typeof POMLearning !== 'undefined') POMLearning.trapOverlayKey(e,helpOverlay);
